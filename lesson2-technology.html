@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 2 – Technology</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffc93c,#1b1a30);--card:light-dark(#fffdf6,#2a2848);--ink:light-dark(#1d1b2e,#f6f3ff);--soft:light-dark(#5a5670,#bdb8d8);
+ --coral:#ff5a5f;--blue:light-dark(#2b59c3,#8fb0ff);--green:light-dark(#1f8a4c,#6fdc9a);--line:light-dark(#eadfc4,#3d3a63);
+ --tint:light-dark(#e6edff,#26305a);--warm:light-dark(#fff1e6,#3a2a20)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif}
+h1,h2,h3,.btn,.tab{font-family:Fredoka,Nunito,system-ui,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:clamp(18px,4vw,40px) max(4vw,14px) 60px}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.back{color:var(--ink);font-weight:700;text-decoration:none;opacity:.8}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.1;margin:10px 0 4px}
+.sub{margin:0 0 18px;opacity:.85}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:7px 14px;background:var(--card);color:var(--ink);font:700 15px Nunito,sans-serif;cursor:pointer;text-decoration:none;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.badge{background:var(--blue);color:#fff;border-radius:999px;padding:0 8px;font-size:13px}
+.tabs{display:flex;gap:8px;margin:18px 0 0;flex-wrap:wrap}
+.tab{border:0;border-radius:16px 16px 0 0;padding:12px 18px;background:light-dark(#ffe08a,#24223f);color:var(--ink);font-size:18px;font-weight:600;cursor:pointer}
+.tab[aria-selected=true]{background:var(--card)}
+.panel{background:var(--card);border-radius:0 22px 22px 22px;padding:clamp(16px,3vw,30px);box-shadow:0 6px 0 rgba(0,0,0,.08)}
+.panel[hidden]{display:none}
+h2{font-size:26px;margin:0 0 6px}
+h3{font-size:20px;margin:24px 0 8px}
+.how{color:var(--soft);margin:0 0 14px}
+.passage{background:var(--warm);border-radius:16px;padding:16px 20px}
+.passage h3{margin-top:0}
+.passage p{margin:0 0 12px}
+.passage .pn{display:inline-block;min-width:26px;font:700 13px Fredoka,sans-serif;color:var(--soft)}
+.passage .pn::before{content:attr(data-n)}
+.qs{display:grid;gap:14px;margin:0;padding:0;list-style:none;counter-reset:q}
+.qs li{counter-increment:q;border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+.qs li>label{display:block;font-weight:700;margin-bottom:6px}
+.qs li>label::before{content:counter(q) ". ";color:var(--blue)}
+.qs input{width:100%;font:inherit;padding:9px 12px;border-radius:10px;border:2px solid var(--line);background:light-dark(#fff,#1f1d38);color:var(--ink)}
+.qs li.ok{border-color:var(--green)}.qs li.no{border-color:var(--coral)}
+.fb{margin:6px 0 0;font-size:15px}
+.fb .y{color:var(--green);font-weight:700}.fb .n{color:var(--coral);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.btn{border:0;border-radius:14px;padding:11px 18px;font-size:17px;font-weight:600;cursor:pointer;background:var(--blue);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.btn.coral{background:var(--coral)}
+.btn.sm{padding:4px 10px;font-size:14px;border-radius:10px}
+.btn:disabled{opacity:.5;cursor:default}
+.score{font:600 20px Fredoka,sans-serif}
+.player{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--tint);border-radius:16px;padding:14px 16px}
+.player select{font:inherit;padding:6px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.note{font-size:14px;color:var(--soft)}
+.words{display:grid;gap:8px;padding:0;margin:0;list-style:none}
+.words li{display:flex;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px dashed var(--line);padding:6px 0}
+.words b{font-family:Fredoka,sans-serif;font-size:18px}
+.words .vi{color:var(--soft);font-size:15px}
+.transcript{background:var(--warm);border-radius:16px;padding:16px 20px}
+.transcript p{margin:0 0 10px}
+.hl{background:light-dark(#ffe08a,#5a4a10);border-radius:4px;padding:0 2px}
+.sel{-webkit-user-select:text;user-select:text}
+#pickPop{position:absolute;z-index:20;display:none;background:var(--ink);color:var(--card);border-radius:12px;padding:6px;gap:6px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#pickPop button{border:0;border-radius:9px;padding:7px 12px;font:700 15px Nunito,sans-serif;cursor:pointer;background:var(--card);color:var(--ink)}
+.speak{display:grid;gap:14px}
+.speak ol{margin:0;padding-left:22px}
+.bigbtn{display:inline-block;text-decoration:none;font-size:20px;padding:14px 24px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;z-index:30}
+.toast.on{opacity:1}
+dialog{border:0;border-radius:22px;padding:24px;background:var(--card);color:var(--ink);max-width:420px;width:92vw}
+dialog::backdrop{background:rgba(20,18,40,.55)}
+dialog input{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:2px solid var(--line);margin:4px 0 12px;background:light-dark(#fff,#1f1d38);color:var(--ink)}
+.err{color:var(--coral);font-weight:700;min-height:1.4em;margin:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="back" href="./">← All lessons</a>
+    <div class="pills">
+      <button class="pill" id="whoBtn" type="button">👤 <span id="who">Sign in</span></button>
+      <a class="pill" id="wordsLink" href="https://ipasslanguagehub.github.io/Ieltsspeakingmsdung/?open=words" target="_blank" rel="noopener">★ My words <span class="badge" id="wcount">0</span></a>
+    </div>
+  </div>
+  <h1>📱 Lesson 2 – Technology</h1>
+  <p class="sub">Read about the first cell phone, listen to a student talk about his phone habits, then roll the dice and speak.</p>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t1" aria-selected="true" data-p="p1">1 · Reading</button>
+    <button class="tab" role="tab" id="t2" aria-selected="false" data-p="p2">2 · Listening</button>
+    <button class="tab" role="tab" id="t3" aria-selected="false" data-p="p3">3 · Speaking</button>
+  </div>
+
+  <!-- ===== Activity 1: Reading ===== -->
+  <section class="panel" id="p1" role="tabpanel">
+    <h2>Activity 1 · Reading</h2>
+    <p class="how">Read the text, then answer the questions. Short answers are fine. Tip: select any word or phrase in the text to save it to <b>My words</b>.</p>
+    <article class="passage sel" id="reading">
+      <h3>The Brick That Changed the World</h3>
+      <p><span class="pn" data-n="1"></span>Today, most people in the world own a mobile phone. But fifty years ago, the idea of making a call while walking down the street sounded like science fiction. At that time, telephones were connected to the wall by a wire, and the only "mobile" phones were heavy radio telephones built into cars.</p>
+      <p><span class="pn" data-n="2"></span>That changed on 3 April 1973. Martin Cooper, an engineer at the American company Motorola, stood on a busy street in New York and made the first public call from a handheld cell phone. The person he called was Joel Engel, who worked for Bell Labs, Motorola's biggest rival. Both companies were racing to build a portable phone, and Cooper wanted his rival to know that Motorola had won.</p>
+      <p><span class="pn" data-n="3"></span>Cooper's phone was only a prototype. It weighed about 1.1 kilograms – as much as a bag of sugar – and it was more than 20 centimetres long. The battery lasted for only about 30 minutes of talking, and then it needed ten hours to recharge. Cooper later joked that this was not a real problem, because nobody could hold such a heavy phone up to their ear for longer than that.</p>
+      <p><span class="pn" data-n="4"></span>It took Motorola another ten years to turn the prototype into a real product. In 1983, the DynaTAC 8000X went on sale in the United States. People called it "the brick" because of its shape and size. It cost $3,995, so only rich business people could afford one.</p>
+      <p><span class="pn" data-n="5"></span>Since then, phones have become smaller, cheaper and much more powerful. The first text message was sent in 1992, and from 2007 touchscreen smartphones began to change the way we live, study and work. Today, an ordinary smartphone has far more computing power than the computers that helped astronauts land on the Moon. Cooper's "brick" started a revolution that now fits in the palm of your hand.</p>
+    </article>
+
+    <h3>A. Comprehension – answer in a few words</h3>
+    <ol class="qs" id="readQ"></ol>
+    <h3>B. Vocabulary – find a word in the text</h3>
+    <ol class="qs" id="vocQ"></ol>
+    <div class="row"><button class="btn" id="readCheck" type="button">✔ Check my answers</button><span class="score" id="readScore"></span></div>
+    <div id="readWords" hidden>
+      <h3>⭐ Save the new words</h3>
+      <ul class="words" id="readWordList"></ul>
+    </div>
+  </section>
+
+  <!-- ===== Activity 2: Listening ===== -->
+  <section class="panel" id="p2" role="tabpanel" hidden>
+    <h2>Activity 2 · Listening</h2>
+    <p class="how">Listen to Minh, a Grade 11 student, talking about how often he uses his phone. Read the questions first, then listen and answer. You can listen as many times as you like.</p>
+    <div class="player">
+      <button class="btn" id="play" type="button">▶ Listen</button>
+      <label>Speed <select id="rate"><option value="0.85">Slower</option><option value="1" selected>Normal</option></select></label>
+      <span class="note" id="listenInfo">Not played yet</span>
+    </div>
+    <p class="note" id="voiceNote"></p>
+    <h3>Questions</h3>
+    <ol class="qs" id="lisQ"></ol>
+    <div class="row"><button class="btn" id="lisCheck" type="button">✔ Check my answers</button><span class="score" id="lisScore"></span></div>
+    <div id="lisAfter" hidden>
+      <h3>📄 Transcript</h3>
+      <p class="how">Select any word or phrase to save it to My words. The highlighted phrases are useful for your own speaking.</p>
+      <div class="transcript sel" id="transcript"></div>
+      <h3>⭐ Useful words and phrases</h3>
+      <ul class="words" id="lisWordList"></ul>
+    </div>
+  </section>
+
+  <!-- ===== Activity 3: Speaking ===== -->
+  <section class="panel" id="p3" role="tabpanel" hidden>
+    <h2>Activity 3 · Speaking – Roll &amp; Speak</h2>
+    <div class="speak">
+      <p class="how" style="margin:0">Roll the dice and answer the question out loud. After each answer you can see a <b>sample answer</b>, save new words and press <b>✨ Upgrade my answer</b>. Questions 1–2 use what you learned in the reading!</p>
+      <ol>
+        <li>When was the first cell phone invented?</li>
+        <li>Who invented the first cell phone?</li>
+        <li>When did you get your current cell phone? Did you buy it yourself, or was it given to you by someone else?</li>
+        <li>What do you usually use your cell phone for?</li>
+        <li>How much time a day do you spend using your cell phone for studying?</li>
+        <li>How much time a day do you spend using your cell phone for entertainment?</li>
+      </ol>
+      <div><a class="btn bigbtn" href="https://ipasslanguagehub.github.io/Ieltsspeakingmsdung/?part=1&amp;topic=cellphones" target="_blank" rel="noopener">🎲 Start Roll &amp; Speak</a></div>
+      <p class="note">Opens in a new tab with the "Cell phones (Lesson 2)" questions. Use Chrome or Edge so the microphone works. Press 📖 Review there for ideas and vocabulary.</p>
+    </div>
+  </section>
+</div>
+
+<div id="pickPop" role="dialog" aria-label="Save words"><button type="button" id="pickSave">+ Save to My words</button><button type="button" id="pickHear">🔊</button></div>
+<div class="toast" id="toast"></div>
+
+<dialog id="signin">
+  <form method="dialog" id="signForm">
+    <h2 style="margin-top:0">👋 Who are you?</h2>
+    <p class="how">Type your name and class so your words go into <b>your</b> word bank (the same one as in Roll &amp; Speak).</p>
+    <label>Name<input id="sName" autocomplete="name" required></label>
+    <label>Class<input id="sCls" placeholder="e.g. 11A1" required></label>
+    <p class="err" id="sErr"></p>
+    <button class="btn" type="submit">Start</button>
+  </form>
+</dialog>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const norm = s => String(s).toLowerCase().replace(/[’']/g,"'").replace(/[^a-z0-9:.,'$ ]+/g,' ').replace(/\s+/g,' ').trim();
+
+// ---------- Student (shared with Roll & Speak: same website, same browser storage) ----------
+let student = null;
+try{ const s = JSON.parse(store.get('rs_student')||'null'); if(s && s.name && s.cls) student = s; }catch(e){}
+const bankKey = () => 'rs_vocab_' + (student.name+'|'+student.cls).toLowerCase();
+function bank(){ try{ return JSON.parse(store.get(bankKey())||'[]'); }catch(e){ return []; } }
+function showWho(){ $('who').textContent = student ? student.name+' · '+student.cls : 'Sign in'; $('wcount').textContent = student ? bank().length : 0; }
+function askName(){ $('sName').value = student ? student.name : ''; $('sCls').value = student ? student.cls : ''; $('sErr').textContent=''; $('signin').showModal(); }
+$('signForm').onsubmit = e => {
+  const name = $('sName').value.trim().replace(/\s+/g,' '), cls = $('sCls').value.trim().toUpperCase();
+  if(name.length < 2 || !cls){ e.preventDefault(); $('sErr').textContent = 'Please type your name and class.'; return; }
+  student = {name, cls}; store.set('rs_student', JSON.stringify(student)); showWho();
+};
+$('signin').addEventListener('cancel', e => { if(!student) e.preventDefault(); });
+$('whoBtn').onclick = askName;
+showWho(); if(!student) askName();
+
+function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),1800); }
+function saveWord(word, vi, example){
+  if(!student){ askName(); return false; }
+  word = String(word).trim().replace(/^[^\w$]+|[^\w$]+$/g,'');
+  if(!word) return false;
+  const b = bank();
+  if(b.some(x => norm(x.word)===norm(word))){ toast('Already in My words'); return false; }
+  b.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6), word, vi:vi||'', note:'',
+    example:example||'', topic:'Lesson 2 – Technology', added:Date.now(), box:1, due:Date.now(), right:0, wrong:0});
+  store.set(bankKey(), JSON.stringify(b)); showWho(); toast('★ Saved: '+word); return true;
+}
+function sentenceWith(text, w){
+  const sents = String(text).replace(/\s+/g,' ').match(/[^.!?]+[.!?]+["”]?/g) || [];
+  return (sents.find(s => norm(s).includes(norm(w))) || '').trim();
+}
+
+// ---------- Tabs ----------
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x => { x.setAttribute('aria-selected', x===t); $(x.dataset.p).hidden = x!==t; });
+  stopTalk(); hidePop();
+});
+
+// ---------- Questions + checking ----------
+// ok: list of groups; the answer must contain at least one item from every group.
+const READ_Q = [
+  {q:"Where was Martin Cooper when he made the first call?", ok:[["new york","manhattan","sixth avenue","6th avenue"]], a:"On a busy street in New York."},
+  {q:"Who did Cooper call?", ok:[["engel","rival","bell lab"]], a:"Joel Engel – his rival at Bell Labs."},
+  {q:"How long could you talk on the prototype before the battery ran out?", ok:[["30","thirty","half an hour","half hour"]], a:"About 30 minutes."},
+  {q:"Why did people call the DynaTAC 8000X \"the brick\"?", ok:[["shape","size","big","heavy","large","looked like"]], a:"Because of its shape and size."},
+  {q:"Why could only rich people buy one in 1983?", ok:[["expensive","3,995","3995","4,000","4000","cost","price","money","dollar"]], a:"Because it was very expensive – it cost $3,995."},
+];
+const VOC_Q = [
+  {q:"Paragraph 2: small enough to be held in your hand", ok:[["handheld","hand-held","hand held"]], a:"handheld", vi:"cầm tay"},
+  {q:"Paragraph 2: a person or company that you compete against", ok:[["rival"]], a:"rival", vi:"đối thủ"},
+  {q:"Paragraph 3: the first model of something, made to test it", ok:[["prototype"]], a:"prototype", vi:"mẫu thử đầu tiên"},
+  {q:"Paragraph 4: to have enough money to buy something", ok:[["afford"]], a:"afford", vi:"có đủ tiền mua"},
+  {q:"Paragraph 5: a very big change in the way people live or work", ok:[["revolution"]], a:"revolution", vi:"cuộc cách mạng"},
+];
+const LIS_Q = [
+  {q:"What time does Minh get his phone back at school?", ok:[["11:30","11.30","eleven thirty","half past eleven","half past 11"]], a:"At half past eleven (11:30)."},
+  {q:"Why does he check the class group on Zalo?", ok:[["homework","home work"]], a:"Because the teachers post homework there."},
+  {q:"How much time a day does he use his phone for studying?", ok:[["hour","60 min","sixty"]], a:"About an hour a day."},
+  {q:"What was his average screen time last month?", ok:[["5","five"]], a:"Five hours a day."},
+  {q:"What is his family's rule?", ok:[["10","ten","shelf","living room"]], a:"At ten o'clock, all phones go on the shelf in the living room."},
+];
+function buildQs(el, list, pre){
+  $(el).innerHTML = list.map((x,i)=>`<li id="${pre}${i}"><label for="${pre}in${i}">${esc(x.q)}</label><input id="${pre}in${i}" autocomplete="off"><p class="fb" hidden></p></li>`).join('');
+}
+function check(list, pre, showAnswer){
+  let right = 0;
+  list.forEach((x,i)=>{
+    const v = norm($(pre+'in'+i).value), li = $(pre+i), fb = li.querySelector('.fb');
+    const good = !!v && x.ok.every(g => g.some(k => v.includes(norm(k))));
+    if(good) right++;
+    li.className = good ? 'ok' : 'no'; fb.hidden = false;
+    fb.innerHTML = good ? '<span class="y">✓ Correct!</span> ' + (x.a.length > 15 ? esc(x.a) : '')
+      : (showAnswer ? '<span class="n">✗ Answer:</span> '+esc(x.a) : '<span class="n">✗ Not quite – read again and try once more.</span>');
+  });
+  return right;
+}
+buildQs('readQ', READ_Q, 'r'); buildQs('vocQ', VOC_Q, 'v'); buildQs('lisQ', LIS_Q, 'l');
+
+// ----- Reading -----
+let readTries = 0;
+$('readCheck').onclick = () => {
+  readTries++;
+  const show = readTries >= 2;
+  const n = check(READ_Q,'r',show) + check(VOC_Q,'v',show);
+  $('readScore').textContent = n + ' / 10' + (n===10 ? ' 🎉' : show ? '' : ' – fix the red ones and check again');
+  if(show || n===10){ $('readCheck').textContent = '✔ Check again'; showReadWords(); }
+};
+function showReadWords(){
+  const text = $('reading').innerText;
+  $('readWordList').innerHTML = VOC_Q.map(x => {
+    const ex = sentenceWith(text, x.a);
+    return `<li><span><b>${esc(x.a)}</b> <span class="vi">– ${esc(x.vi)}</span><br><span class="note">“${esc(ex)}”</span></span><button class="btn sm" type="button" data-w="${esc(x.a)}" data-vi="${esc(x.vi)}" data-ex="${esc(ex)}">+ Save</button></li>`;
+  }).join('');
+  $('readWords').hidden = false;
+}
+$('readWordList').onclick = e => { const b = e.target.closest('button[data-w]'); if(b && saveWord(b.dataset.w, b.dataset.vi, b.dataset.ex)) b.textContent = '✓ Saved'; };
+
+// ----- Listening -----
+const TALK = [
+  "Hi, my name's Minh, and I'm in Grade 11. Today I want to talk honestly about how often I use my phone.",
+  "On school days, I don't use it much in the morning, because phones aren't allowed in class. Our form teacher collects them in a box at the start of the day, and we get them back at half past eleven.",
+  "The afternoon and evening are a different story. As soon as I get home, I check our class group on Zalo, because that's where our teachers post homework. Then I usually watch one or two YouTube lessons, especially for Physics, which is my weakest subject. So I'd say I use my phone for studying for about an hour a day.",
+  "But I have to admit that I use it for entertainment much more. I watch football highlights, play games with my friends and scroll through short videos. Last month my phone told me that my average screen time was five hours a day. I was really shocked!",
+  "My parents weren't happy either. So now we have a family rule: at ten o'clock, all phones go on the shelf in the living room – including my dad's! At first I hated it, but now I fall asleep much faster, and I'm not so tired in the morning.",
+  "My goal for this term is to bring my screen time down to three hours a day. I've turned off notifications for games, and I keep my phone in my bag when I'm doing homework. Wish me luck!"
+];
+const LIS_WORDS = [
+  ["a different story", "lại là chuyện khác"],
+  ["my weakest subject", "môn yếu nhất của tôi"],
+  ["I have to admit", "tôi phải thừa nhận"],
+  ["highlights", "những pha nổi bật (của trận đấu)"],
+  ["scroll through", "lướt (qua)"],
+  ["screen time", "thời gian dùng màn hình"],
+  ["a family rule", "quy định của gia đình"],
+  ["fall asleep", "ngủ thiếp đi"],
+  ["bring my screen time down", "giảm thời gian dùng màn hình"],
+  ["turned off notifications", "tắt thông báo"],
+];
+// Voice: prefer natural / neural English voices, a male voice for Minh.
+let voices = [];
+function pickVoice(){
+  voices = (window.speechSynthesis ? speechSynthesis.getVoices() : []).filter(v => /^en[-_]/i.test(v.lang));
+  const male = /andrew|brian|guy|christopher|eric|roger|steffan|ryan|thomas|daniel|male|david|mark|george|liam/i;
+  const score = v => (/natural|neural|online/i.test(v.name)?4:0) + (male.test(v.name)?2:0) + (/en[-_](us|gb)/i.test(v.lang)?1:0) - (/female|zira|aria|jenny|samantha|sonia|libby|emma|ava/i.test(v.name)?2:0);
+  return voices.sort((a,b)=>score(b)-score(a))[0] || null;
+}
+function voiceNote(){
+  const v = pickVoice();
+  $('voiceNote').textContent = !window.speechSynthesis ? 'This browser cannot play the talk. Please open the page in Chrome or Edge.'
+    : v && /natural|neural|online/i.test(v.name) ? '' : 'Tip: for the most natural voice, open this page in Microsoft Edge.';
+}
+if(window.speechSynthesis){ speechSynthesis.onvoiceschanged = voiceNote; } voiceNote();
+let listens = 0, talking = false, keepAlive = null;
+function stopTalk(){
+  talking = false; clearInterval(keepAlive);
+  if(window.speechSynthesis) speechSynthesis.cancel();
+  $('play').textContent = '▶ Listen';
+}
+$('play').onclick = () => {
+  if(!window.speechSynthesis) return voiceNote();
+  if(talking){ stopTalk(); return; }
+  speechSynthesis.cancel();
+  const v = pickVoice(), rate = +$('rate').value;
+  talking = true; $('play').textContent = '⏹ Stop';
+  listens++; $('listenInfo').textContent = 'Listened ' + listens + (listens===1 ? ' time' : ' times');
+  TALK.forEach((t,i) => {
+    const u = new SpeechSynthesisUtterance(t);
+    if(v){ u.voice = v; u.lang = v.lang; } else u.lang = 'en-GB';
+    u.rate = rate;
+    if(i === TALK.length-1) u.onend = () => { if(talking) stopTalk(); };
+    speechSynthesis.speak(u);
+  });
+  // Chrome stops long speech after ~15 s unless nudged.
+  clearInterval(keepAlive);
+  keepAlive = setInterval(() => { if(!talking) return clearInterval(keepAlive); if(speechSynthesis.speaking && !speechSynthesis.paused){ speechSynthesis.pause(); speechSynthesis.resume(); } }, 10000);
+};
+let lisTries = 0;
+$('lisCheck').onclick = () => {
+  lisTries++;
+  const show = lisTries >= 2;
+  const n = check(LIS_Q,'l',show);
+  $('lisScore').textContent = n + ' / 5' + (n===5 ? ' 🎉' : show ? '' : ' – listen again and fix the red ones');
+  if(show || n===5){ $('lisCheck').textContent = '✔ Check again'; showTranscript(); }
+};
+function showTranscript(){
+  if(!$('lisAfter').hidden) return;
+  const phrases = LIS_WORDS.map(x=>x[0]).sort((a,b)=>b.length-a.length);
+  const re = new RegExp('(' + phrases.map(p => p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|') + ')', 'gi');
+  $('transcript').innerHTML = TALK.map(t => '<p>' + esc(t).replace(re, '<span class="hl">$1</span>') + '</p>').join('');
+  const all = TALK.join(' ');
+  $('lisWordList').innerHTML = LIS_WORDS.map(([w,vi]) => {
+    const ex = sentenceWith(all, w);
+    return `<li><span><b>${esc(w)}</b> <span class="vi">– ${esc(vi)}</span></span><button class="btn sm" type="button" data-w="${esc(w)}" data-vi="${esc(vi)}" data-ex="${esc(ex)}">+ Save</button></li>`;
+  }).join('');
+  $('lisAfter').hidden = false;
+}
+$('lisWordList').onclick = e => { const b = e.target.closest('button[data-w]'); if(b && saveWord(b.dataset.w, b.dataset.vi, b.dataset.ex)) b.textContent = '✓ Saved'; };
+
+// ---------- Select any text in the reading or transcript to save it ----------
+let picked = '', pickedEx = '';
+function hidePop(){ $('pickPop').style.display = 'none'; picked = ''; }
+function selectionInfo(){
+  const sel = window.getSelection(); if(!sel || sel.isCollapsed || !sel.rangeCount) return null;
+  const node = sel.anchorNode && (sel.anchorNode.nodeType===1 ? sel.anchorNode : sel.anchorNode.parentElement);
+  const box = node && node.closest('.sel'); if(!box) return null;
+  const text = sel.toString().replace(/\s+/g,' ').trim().replace(/^[^\w$]+|[^\w$]+$/g,'');
+  if(!text || text.split(' ').length > 8) return null;
+  return {text, box, rect: sel.getRangeAt(0).getBoundingClientRect()};
+}
+function showPop(){
+  const s = selectionInfo(); if(!s){ hidePop(); return; }
+  picked = s.text; pickedEx = sentenceWith(s.box.innerText, s.text);
+  const p = $('pickPop'); p.style.display = 'flex';
+  $('pickSave').textContent = '+ Save "' + (picked.length > 28 ? picked.slice(0,26)+'…' : picked) + '"';
+  const top = s.rect.top + window.scrollY - p.offsetHeight - 8;
+  p.style.top = (top < window.scrollY ? s.rect.bottom + window.scrollY + 8 : top) + 'px';
+  p.style.left = Math.max(8, Math.min(window.innerWidth - p.offsetWidth - 8, s.rect.left + window.scrollX + s.rect.width/2 - p.offsetWidth/2)) + 'px';
+}
+document.addEventListener('mouseup', () => setTimeout(showPop, 10));
+document.addEventListener('touchend', () => setTimeout(showPop, 300));
+document.addEventListener('selectionchange', () => { if(!window.getSelection().toString().trim()) setTimeout(()=>{ if(!window.getSelection().toString().trim()) hidePop(); }, 200); });
+// Double-tap / double-click selects one word – that works too.
+$('pickPop').addEventListener('mousedown', e => e.preventDefault());
+$('pickSave').onclick = () => {
+  if(!picked) return;
+  const known = LIS_WORDS.concat(VOC_Q.map(x=>[x.a,x.vi])).find(x => norm(x[0])===norm(picked));
+  saveWord(picked, known ? known[1] : '', pickedEx);
+  window.getSelection().removeAllRanges(); hidePop();
+};
+$('pickHear').onclick = () => {
+  if(!picked || !window.speechSynthesis) return;
+  speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(picked); const v = pickVoice(); if(v){ u.voice=v; u.lang=v.lang; } speechSynthesis.speak(u);
+};
+window.addEventListener('focus', showWho);
+}
+</script>
+</body>
+</html>
