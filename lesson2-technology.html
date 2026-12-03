@@ -174,7 +174,7 @@ dialog input{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border
   <!-- ===== Activity 3: Speaking ===== -->
   <section class="panel" id="p3" role="tabpanel" hidden>
     <h2>Activity 3 · Speaking – Roll &amp; Speak</h2>
-    <p class="how">Roll the dice to <b>hear</b> a question – it is not written on the screen, so listen carefully. Then press 🎤 and answer out loud (about 30 seconds). Questions 1–2 use what you learned in the reading!</p>
+    <p class="how">Roll the dice to <b>hear</b> a question – it is not written on the screen, so listen carefully. Then press 🎤 and answer out loud (up to 60 seconds). Questions 1–2 use what you learned in the reading!</p>
     <div class="rs">
       <div class="rs-dice">
         <div class="die" id="die" aria-live="polite" aria-label="Dice"></div>
@@ -478,7 +478,7 @@ if(window.WordSync) WordSync.watch(showWho);
 // =================== Activity 3: Roll & Speak (this lesson only) ===================
 const AI_URL = window.ROLL_SPEAK_CONFIG.aiUrl;
 const LIMIT_MSG = 'The free AI limit is used up. Please use this function (Upgrade my answer) tomorrow. You can still look at the 📄 Sample answer.';
-const SPEAK_SECS = 30;
+const SPEAK_SECS = 60;
 // Questions + ready-made sample answers ("phrase=meaning; ..." – each phrase appears in the answer).
 const SQ = [
   {q:"When was the first cell phone invented?",
