@@ -51,6 +51,8 @@ h3{font-size:20px;margin:24px 0 8px}
 .btn:disabled{opacity:.5;cursor:default}
 .score{font:600 20px Fredoka,sans-serif}
 .player{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--tint);border-radius:16px;padding:14px 16px}
+.player label{display:inline-flex;gap:6px;align-items:center}
+#voice{max-width:min(320px,60vw)}
 .player select{font:inherit;padding:6px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
 .note{font-size:14px;color:var(--soft)}
 .words{display:grid;gap:8px;padding:0;margin:0;list-style:none}
@@ -119,9 +121,11 @@ dialog input{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border
   <!-- ===== Activity 2: Listening ===== -->
   <section class="panel" id="p2" role="tabpanel" hidden>
     <h2>Activity 2 · Listening</h2>
-    <p class="how">Listen to Minh, a Grade 11 student, talking about how often he uses his phone. Read the questions first, then listen and answer. You can listen as many times as you like.</p>
+    <p class="how">Listen to Kien, a Grade 11 student, talking about how often he uses his phone. Read the questions first, then listen and answer. You can listen as many times as you like.</p>
     <div class="player">
       <button class="btn" id="play" type="button">▶ Listen</button>
+      <label>Voice <select id="voice" aria-label="Choose a voice"></select></label>
+      <button class="btn ghost sm" id="tryVoice" type="button">🔈 Try</button>
       <label>Speed <select id="rate"><option value="0.85">Slower</option><option value="1" selected>Normal</option></select></label>
       <span class="note" id="listenInfo">Not played yet</span>
     </div>
@@ -223,7 +227,7 @@ const VOC_Q = [
   {q:"Paragraph 5: a very big change in the way people live or work", ok:[["revolution"]], a:"revolution", vi:"cuộc cách mạng"},
 ];
 const LIS_Q = [
-  {q:"What time does Minh get his phone back at school?", ok:[["11:30","11.30","eleven thirty","half past eleven","half past 11"]], a:"At half past eleven (11:30)."},
+  {q:"What time does Kien get his phone back at school?", ok:[["11:30","11.30","eleven thirty","half past eleven","half past 11"]], a:"At half past eleven (11:30)."},
   {q:"Why does he check the class group on Zalo?", ok:[["homework","home work"]], a:"Because the teachers post homework there."},
   {q:"How much time a day does he use his phone for studying?", ok:[["hour","60 min","sixty"]], a:"About an hour a day."},
   {q:"What was his average screen time last month?", ok:[["5","five"]], a:"Five hours a day."},
@@ -267,7 +271,7 @@ $('readWordList').onclick = e => { const b = e.target.closest('button[data-w]');
 
 // ----- Listening -----
 const TALK = [
-  "Hi, my name's Minh, and I'm in Grade 11. Today I want to talk honestly about how often I use my phone.",
+  "Hi, my name's Kien, and I'm in Grade 11. Today I want to talk honestly about how often I use my phone.",
   "On school days, I don't use it much in the morning, because phones aren't allowed in class. Our form teacher collects them in a box at the start of the day, and we get them back at half past eleven.",
   "The afternoon and evening are a different story. As soon as I get home, I check our class group on Zalo, because that's where our teachers post homework. Then I usually watch one or two YouTube lessons, especially for Physics, which is my weakest subject. So I'd say I use my phone for studying for about an hour a day.",
   "But I have to admit that I use it for entertainment much more. I watch football highlights, play games with my friends and scroll through short videos. Last month my phone told me that my average screen time was five hours a day. I was really shocked!",
@@ -286,20 +290,49 @@ const LIS_WORDS = [
   ["bring my screen time down", "giảm thời gian dùng màn hình"],
   ["turned off notifications", "tắt thông báo"],
 ];
-// Voice: prefer natural / neural English voices, a male voice for Minh.
+// Voice: students choose any English voice on their device. Natural (neural) voices are listed first.
+// The choice is remembered on this device.
+const VOICE_KEY = 'l2_voice';
+const ACCENT = {gb:'British', us:'American', au:'Australian', ca:'Canadian', ie:'Irish', in:'Indian', nz:'New Zealand', za:'South African', sg:'Singapore', ph:'Philippine', hk:'Hong Kong', ng:'Nigerian', ke:'Kenyan', tz:'Tanzanian'};
+const MALE = /andrew|brian|guy|christopher|eric|roger|steffan|ryan|thomas|daniel|\bmale\b|david|mark|george|liam|william|connor|mitchell|prabhat|wayne|james|oliver|arthur|fred|alex|aaron|rishi/i;
+const FEMALE = /female|zira|aria|jenny|samantha|sonia|libby|emma|ava|michelle|ana|natasha|clara|emily|hazel|susan|karen|moira|tessa|fiona|victoria|serena|kate|neerja|maisie|sara|olivia|isla|mia|leah|molly|aisha|catherine|nicola|ivy|joanna|kimberly|salli|amy|nora|veena/i;
 let voices = [];
-function pickVoice(){
+const quality = v => (/natural|neural/i.test(v.name) ? 10 : /online|enhanced|premium/i.test(v.name) ? 7 : /google/i.test(v.name) ? 5 : 0) + (/en[-_](gb|us)/i.test(v.lang) ? 1 : 0);
+function niceName(v){
+  const acc = ACCENT[(v.lang.split(/[-_]/)[1] || '').toLowerCase()] || v.lang;
+  let n = v.name.replace(/^(Microsoft|Google|Apple)\s+/i,'').replace(/\s*Online\s*\(Natural\)\s*/i,'').replace(/\s*-\s*English.*$/i,'').replace(/\s*\(.*?\)\s*/g,' ').trim();
+  if(/^google/i.test(v.name)) n = 'Google voice';
+  const g = MALE.test(v.name) ? '♂ ' : FEMALE.test(v.name) ? '♀ ' : '';
+  return g + (n || v.name) + ' – ' + acc;
+}
+function loadVoices(){
   voices = (window.speechSynthesis ? speechSynthesis.getVoices() : []).filter(v => /^en[-_]/i.test(v.lang));
-  const male = /andrew|brian|guy|christopher|eric|roger|steffan|ryan|thomas|daniel|male|david|mark|george|liam/i;
-  const score = v => (/natural|neural|online/i.test(v.name)?4:0) + (male.test(v.name)?2:0) + (/en[-_](us|gb)/i.test(v.lang)?1:0) - (/female|zira|aria|jenny|samantha|sonia|libby|emma|ava/i.test(v.name)?2:0);
-  return voices.sort((a,b)=>score(b)-score(a))[0] || null;
+  voices.sort((a,b) => quality(b)-quality(a) || a.name.localeCompare(b.name));
+  const sel = $('voice'), saved = store.get(VOICE_KEY);
+  const best = voices.slice().sort((a,b) => (quality(b) + (MALE.test(b.name)?3:0)) - (quality(a) + (MALE.test(a.name)?3:0)))[0];
+  const chosen = voices.find(v => v.name===saved) || best;
+  const good = voices.filter(v => quality(v) >= 5), rest = voices.filter(v => quality(v) < 5);
+  const opt = v => `<option value="${esc(v.name)}"${v===chosen?' selected':''}>${esc(niceName(v))}</option>`;
+  sel.innerHTML = !voices.length ? '<option value="">(no English voice found)</option>'
+    : (good.length ? `<optgroup label="⭐ Natural voices">${good.map(opt).join('')}</optgroup>` : '') + (rest.length ? `<optgroup label="Other voices">${rest.map(opt).join('')}</optgroup>` : '');
+  voiceNote();
 }
+function pickVoice(){ return voices.find(v => v.name === $('voice').value) || voices[0] || null; }
 function voiceNote(){
-  const v = pickVoice();
+  const good = voices.some(v => quality(v) >= 7);
   $('voiceNote').textContent = !window.speechSynthesis ? 'This browser cannot play the talk. Please open the page in Chrome or Edge.'
-    : v && /natural|neural|online/i.test(v.name) ? '' : 'Tip: for the most natural voice, open this page in Microsoft Edge.';
+    : !voices.length ? 'No English voice found on this device. Please open the page in Microsoft Edge or Chrome.'
+    : good ? 'Choose a voice you like – press 🔈 Try to hear it. ⭐ voices sound the most natural.'
+    : 'Choose a voice and press 🔈 Try. For the most natural voices, open this page in Microsoft Edge.';
 }
-if(window.speechSynthesis){ speechSynthesis.onvoiceschanged = voiceNote; } voiceNote();
+$('voice').onchange = () => { store.set(VOICE_KEY, $('voice').value); stopTalk(); tryVoice(); };
+function tryVoice(){
+  if(!window.speechSynthesis) return;
+  stopTalk(); const u = new SpeechSynthesisUtterance("Hi, my name's Kien, and I'm in Grade 11.");
+  const v = pickVoice(); if(v){ u.voice = v; u.lang = v.lang; } u.rate = +$('rate').value; speechSynthesis.speak(u);
+}
+$('tryVoice').onclick = tryVoice;
+if(window.speechSynthesis){ speechSynthesis.onvoiceschanged = loadVoices; } loadVoices();
 let listens = 0, talking = false, keepAlive = null;
 function stopTalk(){
   talking = false; clearInterval(keepAlive);
