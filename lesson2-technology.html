@@ -97,6 +97,36 @@ h3{font-size:20px;margin:24px 0 8px}
 .live{color:var(--coral)}
 .live::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--coral);margin-right:6px;animation:blink 1s infinite}
 @keyframes blink{50%{opacity:.2}}
+#review{max-width:820px;width:94vw;max-height:90vh;padding:0;overflow:auto}
+.rv-head{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 20px;background:var(--card);border-bottom:2px solid var(--line)}
+.rv-head h2{margin:0;font-size:clamp(20px,5vw,26px)}
+.rv{padding:6px 20px 24px}
+.rv h3{margin:22px 0 10px}
+.rv .lead{margin:10px 0 0}
+.rv .idea{border:2px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;gap:8px;margin-bottom:10px}
+.rv .idea b{font:600 18px/1.3 Fredoka,sans-serif}
+.rv .ipts{margin:0;padding-left:20px;display:grid;gap:4px;line-height:1.5}
+.rv .say{margin:0;padding:8px 12px;border-radius:12px;background:var(--tint);font-style:italic;line-height:1.5}
+.rv .say .tag{display:block;font:700 12px Nunito,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--soft);margin-bottom:3px;font-style:normal}
+.rv .facts{margin:0;padding-left:20px;display:grid;gap:6px}
+.rv .facts a{color:var(--blue)}
+.rv .vw{list-style:none;border-bottom:1px dashed var(--line);padding:10px 0;display:grid;gap:3px}
+.rv .vw-top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.rv .vw-top b{font:600 19px Fredoka,sans-serif;cursor:pointer}
+.rv .vw-top b:hover{color:var(--blue)}
+.rv .ipa{font-family:"Lucida Sans Unicode","Segoe UI",sans-serif;color:var(--soft);font-size:15px;margin-left:6px}
+.rv .lowf{color:var(--coral);font-weight:700}
+.rv .vw-vi{color:var(--soft);font-size:15px}
+.rv .vw-syn{font-size:15px}
+.rv .vw-ex{font-style:italic;font-size:15px}
+.rv .lbl2{font-weight:700;color:var(--soft)}
+.rv .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.rv .st{background:var(--warm);border-radius:14px;padding:10px 14px}
+.rv .st h4{margin:0 0 6px;font:600 16px Fredoka,sans-serif}
+.rv .st p{margin:0 0 8px}
+.rv .st i{display:block;color:var(--soft)}
+.rv .links{margin:0;padding-left:20px}
+.rv .links a{color:var(--blue);font-weight:700}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;z-index:30}
 .toast.on{opacity:1}
 dialog{border:0;border-radius:22px;padding:24px;background:var(--card);color:var(--ink);max-width:420px;width:92vw}
@@ -174,6 +204,7 @@ dialog input{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border
   <!-- ===== Activity 3: Speaking ===== -->
   <section class="panel" id="p3" role="tabpanel" hidden>
     <h2>Activity 3 · Speaking – Roll &amp; Speak</h2>
+    <div class="row" style="margin:0 0 12px"><button class="btn green" id="reviewBtn" type="button">📖 Review: Ideas &amp; Vocabulary</button><span class="note">Read it before you roll – it helps you answer!</span></div>
     <p class="how">Roll the dice to <b>hear</b> a question – it is not written on the screen, so listen carefully. Then press 🎤 and answer out loud (up to 60 seconds). Questions 1–2 use what you learned in the reading!</p>
     <div class="rs">
       <div class="rs-dice">
@@ -217,6 +248,10 @@ dialog input{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border
   </section>
 </div>
 
+<dialog id="review" aria-labelledby="revTitle">
+  <div class="rv-head"><h2 id="revTitle">📖 Review: Cell phones</h2><button class="btn ghost" type="button" id="revClose">Close</button></div>
+  <div class="rv" id="revBody"></div>
+</dialog>
 <div id="pickPop" role="dialog" aria-label="Save words"><button type="button" id="pickSave">+ Save to My words</button><button type="button" id="pickHear">🔊</button></div>
 <div class="toast" id="toast"></div>
 
@@ -677,6 +712,104 @@ $('upBtn').onclick = async () => {
   }
   $('upBtn').disabled = false;
 };
+
+// =================== Review: Ideas & Vocabulary (for Activity 3) ===================
+const REVIEW = {
+  intro: "Questions 1–2 test what you learned in the reading, so answer with facts (dates and names). Questions 3–6 are about you, so give numbers and real examples. Change the ideas to match your own life!",
+  ideas: [
+    {q:"When was the first cell phone invented?", pts:[
+      "The first handheld phone call: 3 April 1973, on a street in New York.",
+      "The first phone people could buy: the Motorola DynaTAC 8000X in 1983, for $3,995 – nicknamed “the brick”.",
+      "Add one detail: it weighed about 1.1 kg, and the battery lasted only about 30 minutes."],
+      say:"The first handheld cell phone call was made in 1973, but it wasn't until 1983 that people could actually buy one."},
+    {q:"Who invented the first cell phone?", pts:[
+      "Martin Cooper, an American engineer at Motorola, and his team.",
+      "He made the first call himself – to Joel Engel, his rival at Bell Labs.",
+      "He's often called “the father of the cell phone”."],
+      say:"It was Martin Cooper, an engineer at Motorola. He's often called the father of the cell phone."},
+    {q:"When did you get your current cell phone? Did you buy it yourself, or was it given to you?", pts:[
+      "When: last year, after an exam, on your birthday, at Tet.",
+      "How: a present from your parents, a reward for good results, bought with your lucky money or savings, or a hand-me-down from a relative.",
+      "One feeling or detail: you were over the moon, it was your first smartphone, your old phone had a cracked screen."],
+      say:"I got it about a year and a half ago. It was a present from my parents after I passed the Grade 10 entrance exam."},
+    {q:"What do you usually use your cell phone for?", pts:[
+      "Studying: the class Zalo group, dictionary apps, YouTube lessons, online tests.",
+      "Keeping in touch: calls and messages with family and friends.",
+      "Entertainment: music, short videos, games, taking photos."],
+      say:"Mainly for school – my teachers post homework in our class Zalo group – but also for music and short videos."},
+    {q:"How much time a day do you spend using your cell phone for studying?", pts:[
+      "Give a number: “about an hour a day”, “maybe thirty minutes”.",
+      "Say what you do: check homework, look up words, watch lessons, quiz each other before tests.",
+      "Add a change: more before exams, less on normal days."],
+      say:"I'd say about an hour a day, although it's more before big tests."},
+    {q:"How much time a day do you spend using your cell phone for entertainment?", pts:[
+      "Be honest and compare: most students use their phone more for fun than for studying.",
+      "Say what you do: short videos, music, games, chatting with friends.",
+      "Add a problem or a plan: one video turns into an hour; you use a screen-time limit to cut down."],
+      say:"To be honest, much more than for studying – about two or three hours a day, and even more at weekends."},
+  ],
+  facts: [
+    ["Martin Cooper of Motorola made the first public handheld cell phone call on 3 April 1973 in New York, to Joel Engel of rival Bell Labs.", "Britannica, Martin Cooper", "https://www.britannica.com/biography/Martin-Cooper"],
+    ["The first phone you could buy, the Motorola DynaTAC 8000X (1983), cost $3,995, gave about 30 minutes of talk time and took about 10 hours to charge.", "Wikipedia, DynaTAC", "https://en.wikipedia.org/wiki/DynaTAC"],
+  ],
+  // [word, IPA (only for harder words), Vietnamese, synonyms, example, lower-frequency 0/1]
+  vocab: [
+    ["invent", "", "phát minh", "create", "The cell phone was invented by a team at Motorola. Before that, you could only make calls from a phone connected to a wire.", 0],
+    ["handheld", "/ˈhændheld/", "cầm tay", "portable", "Cooper's phone was the first handheld cell phone. Earlier mobile phones were built into cars because they were too big to carry.", 0],
+    ["a prototype", "/ˈprəʊtətaɪp/", "mẫu thử đầu tiên", "a first model", "The phone Cooper used in 1973 was only a prototype. It took another ten years before Motorola could sell a real version to the public.", 1],
+    ["a rival", "/ˈraɪvl/", "đối thủ", "a competitor", "Cooper made his first call to Joel Engel, his rival at Bell Labs. Both companies were racing to build the first cell phone.", 0],
+    ["battery life", "", "thời lượng pin", "", "The first phones had terrible battery life. You could only talk for about thirty minutes, and then you had to charge it for ten hours.", 0],
+    ["a reward", "", "phần thưởng", "a prize", "My parents bought me a new phone as a reward for passing the Grade 10 entrance exam, so it means a lot to me.", 0],
+    ["a hand-me-down", "/ˈhænd mi daʊn/", "đồ dùng lại của người khác", "a second-hand phone", "My first phone was a hand-me-down from my cousin. It was quite old and slow, but I was still really happy to have it.", 1],
+    ["over the moon", "", "vui sướng tột độ", "delighted, thrilled", "When I opened the box and saw a brand-new phone, I was over the moon. I couldn't stop smiling all day.", 0],
+    ["keep in touch", "", "giữ liên lạc", "stay in touch", "I use my phone to keep in touch with my grandparents in the village. We video-call every Sunday evening.", 0],
+    ["look up", "", "tra cứu", "search for", "When I don't know a word, I look it up in a dictionary app. It's much faster than a paper dictionary.", 0],
+    ["scroll through", "/skrəʊl θruː/", "lướt (mạng, video)", "browse", "I often scroll through short videos before bed, and suddenly it's midnight. It's a really bad habit.", 0],
+    ["entertainment", "/ˌentəˈteɪnmənt/", "giải trí", "fun", "I use my phone for entertainment much more than for studying – mostly music, games and short videos.", 0],
+    ["screen time", "", "thời gian dùng màn hình", "", "My screen time is about four hours a day, but only one hour of that is for studying. The rest is music and short videos.", 0],
+    ["cut down on", "", "cắt giảm", "reduce", "I'm trying to cut down on my screen time before bed, because it stops me from falling asleep.", 0],
+  ],
+  s6: [["It was invented in + year.", "The first cell phone was invented in 1973."], ["I use it for + -ing / noun.", "I use it for checking homework and listening to music."], ["I spend about ... a day + -ing.", "I spend about an hour a day studying on my phone."]],
+  s7: [["It wasn't until ... that ...", "It wasn't until 1983 that people could actually buy a cell phone."], ["I'd say about ..., although ...", "I'd say about an hour a day, although it's more before exams."], ["To be honest, ... much more ... than ...", "To be honest, I use it much more for fun than for studying."]],
+  links: [["Britannica: Martin Cooper, father of the cell phone", "https://www.britannica.com/biography/Martin-Cooper", "Read"], ["Wikipedia: Motorola DynaTAC", "https://en.wikipedia.org/wiki/DynaTAC", "Read"], ["British Council LearnEnglish Teens: speaking practice", "https://learnenglishteens.britishcouncil.org/skills/speaking", "Practise"]],
+};
+function sayOnce(text){
+  if(!window.speechSynthesis) return; stopTalk();
+  const u = new SpeechSynthesisUtterance(text); const v = pickVoice(); if(v){ u.voice=v; u.lang=v.lang; } u.rate = +$('rate').value; speechSynthesis.speak(u);
+}
+function renderReview(){
+  const R = REVIEW, inBank = w => student && bank().some(x => norm(x.word)===norm(w));
+  const syn = t => t.split(/,\s*/).map(x => `<span>${esc(x)}</span>`).join(', ');
+  $('revBody').innerHTML = `
+    <p class="lead">${esc(R.intro)}</p>
+    <h3>💡 Ideas for each question</h3>
+    ${R.ideas.map((it,i) => `<div class="idea"><b>${i+1}. ${esc(it.q)}</b><ul class="ipts">${it.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
+      <p class="say"><span class="tag">💬 You could say</span>“${esc(it.say)}” <button class="btn ghost sm" type="button" data-hear="${esc(it.say)}" title="Listen">🔊</button></p></div>`).join('')}
+    <h3>📌 Key facts</h3>
+    <ul class="facts">${R.facts.map(([f,src,url]) => `<li>${esc(f)} <span class="note">– <a href="${esc(url)}" target="_blank" rel="noopener">${esc(src)}</a></span></li>`).join('')}</ul>
+    <h3>📚 Topic vocabulary <span class="note" style="font-weight:500">(click a word to hear it · <span class="lowf">*</span> = less common)</span></h3>
+    <ul style="margin:0;padding:0">${R.vocab.map(([w,ipa,vi,sy,ex,low]) => `<li class="vw">
+      <div class="vw-top"><span><b data-hear="${esc(w)}">${esc(w)}</b>${low?'<sup class="lowf" title="less common">*</sup>':''}${ipa?`<span class="ipa">${esc(ipa)}</span>`:''}</span>
+        <button class="btn sm" type="button" data-w="${esc(w)}" data-vi="${esc(vi)}" data-ex="${esc(ex)}">${inBank(w)?'✓ Saved':'+ Save'}</button></div>
+      <div class="vw-vi">${esc(vi)}</div>
+      ${sy?`<div class="vw-syn"><span class="lbl2">Synonyms:</span> ${syn(sy)}</div>`:''}
+      <div class="vw-ex">“${esc(ex)}”</div></li>`).join('')}</ul>
+    <h3>🧱 Useful structures</h3>
+    <div class="two">
+      <div class="st"><h4>Simple</h4>${R.s6.map(([f,e]) => `<p><b>${esc(f)}</b><i>${esc(e)}</i></p>`).join('')}</div>
+      <div class="st"><h4>More advanced</h4>${R.s7.map(([f,e]) => `<p><b>${esc(f)}</b><i>${esc(e)}</i></p>`).join('')}</div>
+    </div>
+    <h3>🔗 Read more</h3>
+    <ul class="links">${R.links.map(([t,url,k]) => `<li><a href="${esc(url)}" target="_blank" rel="noopener">${esc(t)}</a> <span class="note">(${esc(k)})</span></li>`).join('')}</ul>`;
+}
+$('reviewBtn').onclick = () => { rsStop(); renderReview(); $('review').showModal(); $('revBody').scrollTop = 0; };
+$('revClose').onclick = () => { stopTalk(); $('review').close(); };
+$('review').addEventListener('close', stopTalk);
+$('review').addEventListener('click', e => {
+  if(e.target === $('review')) { $('review').close(); return; }
+  const h = e.target.closest('[data-hear]'); if(h){ sayOnce(h.dataset.hear); return; }
+  const b = e.target.closest('button[data-w]'); if(b && saveWord(b.dataset.w, b.dataset.vi, b.dataset.ex)) b.textContent = '✓ Saved';
+});
 }
 </script>
 </body>
