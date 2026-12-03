@@ -222,6 +222,7 @@ dialog input{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border
 
 
 
+<script>window.ROLL_SPEAK_CONFIG = {aiUrl: "https://ielts082026.dothithanhdung.workers.dev"};  // this lesson site's own Worker (AI + Google Sheet)</script>
 <script src="https://ipasslanguagehub.github.io/Ieltsspeakingmsdung/wordsync.js"></script>
 
 <script>
@@ -475,7 +476,7 @@ window.addEventListener('focus', showWho);
 if(window.WordSync) WordSync.watch(showWho);
 
 // =================== Activity 3: Roll & Speak (this lesson only) ===================
-const AI_URL = 'https://rollandspeak.dothithanhdung.workers.dev';
+const AI_URL = window.ROLL_SPEAK_CONFIG.aiUrl;
 const LIMIT_MSG = 'The free AI limit is used up. Please use this function (Upgrade my answer) tomorrow. You can still look at the 📄 Sample answer.';
 const SPEAK_SECS = 30;
 // Questions + ready-made sample answers ("phrase=meaning; ..." – each phrase appears in the answer).
