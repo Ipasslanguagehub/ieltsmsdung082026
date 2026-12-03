@@ -79,7 +79,7 @@ dialog input{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border
   <div class="top">
     <a class="back" href="./">← All lessons</a>
     <div class="pills">
-      <button class="pill" id="whoBtn" type="button">👤 <span id="who">Sign in</span></button>
+      <button class="pill" id="whoBtn" type="button" title="Go to the lessons homepage">👤 <span id="who">Log in</span></button>
       <a class="pill" id="wordsLink" href="./#words">★ My words <span class="badge" id="wcount">0</span></a>
     </div>
   </div>
@@ -160,16 +160,7 @@ dialog input{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border
 <div id="pickPop" role="dialog" aria-label="Save words"><button type="button" id="pickSave">+ Save to My words</button><button type="button" id="pickHear">🔊</button></div>
 <div class="toast" id="toast"></div>
 
-<dialog id="signin">
-  <form method="dialog" id="signForm">
-    <h2 style="margin-top:0">👋 Who are you?</h2>
-    <p class="how">Type your name and class so your words go into <b>your</b> word bank (the same one as in Roll &amp; Speak).</p>
-    <label>Name<input id="sName" autocomplete="name" required></label>
-    <label>Class<input id="sCls" placeholder="e.g. 11A1" required></label>
-    <p class="err" id="sErr"></p>
-    <button class="btn" type="submit">Start</button>
-  </form>
-</dialog>
+
 
 <script src="https://ipasslanguagehub.github.io/Ieltsspeakingmsdung/wordsync.js"></script>
 
@@ -181,20 +172,17 @@ const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}},
 const norm = s => String(s).toLowerCase().replace(/[’']/g,"'").replace(/[^a-z0-9:.,'$ ]+/g,' ').replace(/\s+/g,' ').trim();
 
 // ---------- Student (shared with Roll & Speak: same website, same browser storage) ----------
+// Students log in on the lessons homepage (name + class code). Not logged in → go there first.
+const CLASS_CODE = '082026';
 let student = null;
-try{ const s = JSON.parse(store.get('rs_student')||'null'); if(s && s.name && s.cls) student = s; }catch(e){}
+try{ const s = JSON.parse(store.get('rs_student')||'null'); if(s && s.name && String(s.cls)===CLASS_CODE) student = s; }catch(e){}
+if(!student){ location.replace('index.html?next=lesson2-technology.html'); }
 const bankKey = () => 'rs_vocab_' + (student.name+'|'+student.cls).toLowerCase();
 function bank(){ try{ return JSON.parse(store.get(bankKey())||'[]'); }catch(e){ return []; } }
-function showWho(){ $('who').textContent = student ? student.name+' · '+student.cls : 'Sign in'; $('wcount').textContent = student ? bank().length : 0; }
-function askName(){ $('sName').value = student ? student.name : ''; $('sCls').value = student ? student.cls : ''; $('sErr').textContent=''; $('signin').showModal(); }
-$('signForm').onsubmit = e => {
-  const name = $('sName').value.trim().replace(/\s+/g,' '), cls = $('sCls').value.trim().toUpperCase();
-  if(name.length < 2 || !cls){ e.preventDefault(); $('sErr').textContent = 'Please type your name and class.'; return; }
-  student = {name, cls}; store.set('rs_student', JSON.stringify(student)); showWho();
-};
-$('signin').addEventListener('cancel', e => { if(!student) e.preventDefault(); });
-$('whoBtn').onclick = askName;
-showWho(); if(!student) askName();
+function showWho(){ $('who').textContent = student ? student.name : 'Log in'; $('wcount').textContent = student ? bank().length : 0; }
+function askName(){ location.href = 'index.html?next=lesson2-technology.html'; }
+$('whoBtn').onclick = () => { location.href = 'index.html'; };
+showWho();
 
 function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),1800); }
 function saveWord(word, vi, example){
@@ -395,7 +383,6 @@ $('pickHear').onclick = () => {
 };
 window.addEventListener('focus', showWho);
 if(window.WordSync) WordSync.watch(showWho);
-$('signForm').addEventListener('submit', () => { if(window.WordSync) WordSync.schedule(100); });
 }
 </script>
 </body>

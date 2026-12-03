@@ -64,7 +64,7 @@ button.gap.ok{border:2px solid var(--ok);color:var(--ok)}
 .rbar textarea.on{display:block}
 </style></head><body>
 <header><h1>🎉 Festivals and Harvest – Practice</h1><div id="who" hidden>👤 <b id="whon"></b> <button id="chg" type="button">Change name</button></div></header>
-<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gt"><div class="card gcard"><h2 id="gt">👋 Welcome!</h2><p class="tip">Type your name, then press Start.</p>
+<div class="gate" id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gt"><div class="card gcard"><h2 id="gt">👋 Welcome!</h2><p class="tip">Type your name, then press Start.</p>
 <input class="t" id="nm" maxlength="40" autocomplete="off" placeholder="Your name" aria-label="Your name"><div class="msg" id="nmg" aria-live="polite"></div><button class="btn" id="nmgo" type="button">Start ➜</button></div></div>
 <main>
 <nav role="tablist">
@@ -252,6 +252,10 @@ function openGate(){$('#gate').hidden=false;$('#nm').value=student;$('#nmg').tex
 function startGate(){const n=$('#nm').value.replace(/\s+/g,' ').trim();if(!n){msg('#nmg','Please type your name.','bad');shake($('#nm'));return}
  student=n;$('#whon').textContent=n;$('#who').hidden=false;$('#gate').hidden=true;document.title='Festivals and Harvest – '+n}
 $('#nmgo').onclick=startGate;$('#nm').onkeydown=e=>{if(e.key=='Enter')startGate()};$('#chg').onclick=openGate;
+/* ===== name comes from the log-in on the lessons homepage (class code 082026) ===== */
+(function(){let s=null;try{s=JSON.parse(localStorage.getItem('rs_student')||'null')}catch(e){}
+ if(!s||!s.name||String(s.cls)!=='082026'){location.replace('index.html?next='+encodeURIComponent(decodeURIComponent(location.pathname.split('/').pop())));return}
+ student=s.name;$('#whon').textContent=s.name;$('#who').hidden=false;$('#gate').hidden=true;$('#chg').hidden=true;document.title='Festivals and Harvest – '+s.name})();
 
 /* ===== copy my results ===== */
 const ACT=['1. Match','2. Listen & choose','3. Listen & spell','4. Gap-fill','5. Say it','6. Say the missing word'];
@@ -261,6 +265,6 @@ $('#cpy').onclick=async()=>{const tx=resultsText(),ta=$('#cpt');ta.value=tx;let 
  try{await navigator.clipboard.writeText(tx);ok=true}catch(e){try{ta.classList.add('on');ta.select();ok=document.execCommand('copy')}catch(e2){}}
  if(ok){ta.classList.remove('on');msg('#cpm','✔ Copied! Now paste it to your teacher.','ok')}
  else{ta.classList.add('on');ta.focus();ta.select();msg('#cpm','Select the text below, copy it and send it to your teacher.','bad')}};
-openGate();
+/* the name box is no longer opened here – students log in on the lessons homepage */
 
 </script></body></html>

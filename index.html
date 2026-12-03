@@ -79,7 +79,7 @@ dialog input{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border
   <div class="top">
     <div><h1>🎒 English Lessons</h1><p class="sub">Ipass Language Hub · choose a lesson to start.</p></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="pill" id="whoBtn" type="button">👤 <span id="who">Sign in</span></button>
+      <button class="pill" id="whoBtn" type="button">👤 <span id="who">Log in</span></button>
       <a class="pill" href="#words">★ My words <span class="badge" id="wcount">0</span></a>
     </div>
   </div>
@@ -124,10 +124,10 @@ dialog input{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border
 
 <dialog id="signin">
   <form method="dialog" id="signForm">
-    <h2 style="margin-top:0;font-family:Fredoka,sans-serif">👋 Who are you?</h2>
-    <p class="note">Type your name and class to see <b>your</b> word bank. Use the same spelling in every lesson.</p>
-    <label>Name<input id="sName" autocomplete="name" required></label>
-    <label>Class<input id="sCls" placeholder="e.g. 11A1" required></label>
+    <h2 style="margin-top:0;font-family:Fredoka,sans-serif">👋 Log in</h2>
+    <p class="note">Type your full name and the class code from your teacher. Always type your name the same way, so your words follow you on every device.</p>
+    <label>Your name<input id="sName" autocomplete="name" placeholder="e.g. Nguyen Minh Anh" required></label>
+    <label>Class code<input id="sCls" inputmode="numeric" autocomplete="off" placeholder="6 numbers" required></label>
     <p class="err" id="sErr"></p>
     <button class="btn" type="submit">Start</button>
   </form>
@@ -144,17 +144,22 @@ const norm = s => String(s).toLowerCase().replace(/\s+/g,' ').trim();
 const BOX_DAYS = [0, 1, 2, 4, 7, 14];   // same spaced-repetition steps as Roll & Speak (box 5 = learned)
 
 // ---- Student (shared by all lessons and Roll & Speak) ----
+const CLASS_CODE = '082026';   // students must type this class code to log in
 let student = null;
-try{ const s = JSON.parse(store.get('rs_student')||'null'); if(s && s.name && s.cls) student = s; }catch(e){}
+try{ const s = JSON.parse(store.get('rs_student')||'null'); if(s && s.name && String(s.cls)===CLASS_CODE) student = s; }catch(e){}
+// After logging in, go back to the lesson the student came from (only pages of this site).
+const NEXT = (() => { const n = new URLSearchParams(location.search).get('next') || ''; return /^[\w\-. ()%]+\.html$/.test(n) ? n : ''; })();
 const key = () => 'rs_vocab_' + (student.name+'|'+student.cls).toLowerCase();
 let bank = [];
 function load(){ bank = []; if(student){ try{ bank = JSON.parse(store.get(key())||'[]'); }catch(e){} } }
 function save(){ if(window.WordSync) bank = WordSync.commit(student, bank); else store.set(key(), JSON.stringify(bank)); }
 function askName(){ $('sName').value = student ? student.name : ''; $('sCls').value = student ? student.cls : ''; $('sErr').textContent=''; $('signin').showModal(); }
 $('signForm').onsubmit = e => {
-  const name = $('sName').value.trim().replace(/\s+/g,' '), cls = $('sCls').value.trim().toUpperCase();
-  if(name.length < 2 || !cls){ e.preventDefault(); $('sErr').textContent = 'Please type your name and class.'; return; }
-  student = {name, cls}; store.set('rs_student', JSON.stringify(student)); refresh();
+  const name = $('sName').value.trim().replace(/\s+/g,' '), code = $('sCls').value.replace(/\s+/g,'');
+  if(name.length < 2){ e.preventDefault(); $('sErr').textContent = 'Please type your name.'; return; }
+  if(code !== CLASS_CODE){ e.preventDefault(); $('sErr').textContent = 'Wrong class code. Please check with your teacher.'; $('sCls').select(); return; }
+  student = {name, cls: CLASS_CODE}; store.set('rs_student', JSON.stringify(student)); refresh();
+  if(NEXT) setTimeout(() => location.href = NEXT, 50);
 };
 $('signin').addEventListener('cancel', e => { if(!student) e.preventDefault(); });
 $('whoBtn').onclick = askName;
@@ -183,7 +188,7 @@ function say(t){
 // ---- Rendering ----
 function refresh(){
   load();
-  $('who').textContent = student ? student.name+' · '+student.cls : 'Sign in';
+  $('who').textContent = student ? student.name : 'Log in';
   $('wcount').textContent = bank.length;
   if(!sources().includes(filter)) filter = 'All';
   const due = bank.filter(x => x.box<5 && x.due <= Date.now()).length, learned = bank.filter(x=>x.box>=5).length;
@@ -201,7 +206,7 @@ document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => {
 function renderList(){
   const q = norm($('search').value);
   const items = filtered().filter(x => !q || norm(x.word+' '+x.vi+' '+x.example).includes(q));
-  $('list').innerHTML = !student ? '<li class="empty">Sign in to see your words.</li>'
+  $('list').innerHTML = !student ? '<li class="empty">Log in to see your words.</li>'
     : !bank.length ? '<li class="empty">No words yet. Open a lesson and press <b>+ Save</b> on any word you like – it will appear here.</li>'
     : !items.length ? '<li class="empty">No words match.</li>'
     : items.map(x => `<li>
@@ -236,7 +241,7 @@ function startCards(){
 function showCard(){
   flipped = false;
   const x = deck[0];
-  if(!student || !x){ $('mCards').innerHTML = `<p class="empty">${!student ? 'Sign in first.' : 'No words here yet – save some words in a lesson first.'}</p>`; return; }
+  if(!student || !x){ $('mCards').innerHTML = `<p class="empty">${!student ? 'Log in first.' : 'No words here yet – save some words in a lesson first.'}</p>`; return; }
   $('mCards').innerHTML = `<p class="note">${deck.length} card${deck.length>1?'s':''} left · tap the card to see the meaning</p>
     <div class="card" id="fc"><div class="big">${esc(x.word)}</div></div>
     <div class="fcrow" id="fcBtns" hidden><button class="btn coral" type="button" id="fcNo">✗ Not yet</button><button class="btn green" type="button" id="fcYes">✓ I knew it</button></div>`;
@@ -259,7 +264,7 @@ function refreshStatsOnly(){ const keepMode = mode; mode = 'none'; refresh(); mo
 let qList = [], qi = 0, qRight = 0;
 function startQuiz(){
   const pool = filtered().filter(x => x.vi);
-  if(!student || pool.length < 4){ $('mQuiz').innerHTML = `<p class="empty">${!student ? 'Sign in first.' : 'You need at least 4 words with a Vietnamese meaning for the quiz.'}</p>`; return; }
+  if(!student || pool.length < 4){ $('mQuiz').innerHTML = `<p class="empty">${!student ? 'Log in first.' : 'You need at least 4 words with a Vietnamese meaning for the quiz.'}</p>`; return; }
   qList = pool.slice().sort(() => Math.random()-.5).slice(0, 10); qi = 0; qRight = 0; showQ(pool);
 }
 function showQ(pool){
@@ -280,7 +285,7 @@ function showQ(pool){
 }
 
 refresh();
-if(!student) askName();
+if(!student) askName(); else if(NEXT) location.replace(NEXT);
 const SYNC_TXT = {syncing:'☁ Syncing…', synced:'☁ Saved to your account', offline:'⚠ Offline – saved on this device only'};
 if(window.WordSync) WordSync.watch(() => { if(mode==='list') refresh(); else $('wcount').textContent = JSON.parse(store.get(key())||'[]').length; },
   st => { $('syncState').textContent = SYNC_TXT[st] || ''; });
