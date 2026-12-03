@@ -5,30 +5,84 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ipass Language Hub – Lessons</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffc93c,#1b1a30);--card:light-dark(#fffdf6,#2a2848);--ink:light-dark(#1d1b2e,#f6f3ff);--soft:light-dark(#5a5670,#bdb8d8);--blue:light-dark(#2b59c3,#8fb0ff)}
-*{box-sizing:border-box}
+:root{color-scheme:light dark;--bg:light-dark(#ffc93c,#1b1a30);--card:light-dark(#fffdf6,#2a2848);--ink:light-dark(#1d1b2e,#f6f3ff);--soft:light-dark(#5a5670,#bdb8d8);
+ --blue:light-dark(#2b59c3,#8fb0ff);--coral:#ff5a5f;--green:light-dark(#1f8a4c,#6fdc9a);--line:light-dark(#eadfc4,#3d3a63);--tint:light-dark(#e6edff,#26305a);--warm:light-dark(#fff1e6,#3a2a20)}
+*{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif}
-.wrap{max-width:820px;margin:0 auto;padding:clamp(24px,5vw,56px) max(4vw,14px)}
+h1,h2,h3,.btn,.chip{font-family:Fredoka,Nunito,system-ui,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:clamp(24px,5vw,56px) max(4vw,14px) 60px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
 h1{font:700 clamp(34px,6vw,52px)/1.05 Fredoka,sans-serif;margin:0 0 6px}
 p.sub{margin:0 0 26px;opacity:.85}
+.pill{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:7px 14px;background:var(--card);color:var(--ink);font:700 15px Nunito,sans-serif;cursor:pointer;text-decoration:none;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.badge{background:var(--blue);color:#fff;border-radius:999px;padding:0 8px;font-size:13px}
 .lessons{display:grid;gap:16px}
 a.lesson{display:flex;gap:18px;align-items:center;background:var(--card);color:var(--ink);text-decoration:none;border-radius:22px;padding:20px 22px;box-shadow:0 6px 0 rgba(0,0,0,.08);transition:transform .15s}
 a.lesson:hover{transform:translateY(-3px)}
 .ico{font-size:44px;line-height:1}
 .n{font:600 14px Fredoka,sans-serif;color:var(--blue);text-transform:uppercase;letter-spacing:.05em}
-h2{font:600 26px/1.15 Fredoka,sans-serif;margin:2px 0 4px}
+a.lesson h2{font:600 26px/1.15 Fredoka,sans-serif;margin:2px 0 4px}
 .what{margin:0;color:var(--soft);font-size:15px}
 .go{margin-left:auto;font:700 26px Fredoka,sans-serif;color:var(--blue)}
-.more{margin-top:26px;font-size:15px}
+.more{margin:18px 0 0;font-size:15px}
 .more a{color:var(--ink);font-weight:700}
+/* word bank */
+.bankbox{margin-top:36px;background:var(--card);border-radius:24px;padding:clamp(16px,3vw,28px);box-shadow:0 6px 0 rgba(0,0,0,.08)}
+.bankbox h2{font:600 30px/1.1 Fredoka,sans-serif;margin:0 0 4px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.stat{background:var(--tint);border-radius:14px;padding:8px 14px;font-size:15px}
+.stat b{font:700 22px Fredoka,sans-serif;margin-right:4px}
+.modes{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+.btn{border:0;border-radius:14px;padding:10px 16px;font-size:17px;font-weight:600;cursor:pointer;background:var(--blue);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.btn.coral{background:var(--coral)}.btn.green{background:var(--green)}
+.btn.sm{padding:4px 10px;font-size:14px;border-radius:10px}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--card);box-shadow:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.chip{border:0;border-radius:999px;padding:6px 13px;font-size:15px;font-weight:500;cursor:pointer;background:var(--tint);color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--blue);color:#fff}
+.search{width:100%;font:inherit;padding:9px 12px;border-radius:12px;border:2px solid var(--line);background:light-dark(#fff,#1f1d38);color:var(--ink);margin-bottom:10px}
+.list{list-style:none;margin:0;padding:0;display:grid}
+.list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.w{font:600 19px Fredoka,sans-serif;cursor:pointer}
+.w:hover{color:var(--blue)}
+.vi{color:var(--soft);font-size:15px;margin-left:6px}
+.ex{grid-column:1/2;font-size:15px;font-style:italic;opacity:.9}
+.src{grid-column:1/2;font-size:13px;color:var(--soft)}
+.lvl{font-size:13px;color:var(--green);font-weight:700}
+.acts{grid-row:1/3;grid-column:2;display:flex;gap:6px;align-items:flex-start}
+.empty{color:var(--soft);padding:16px 0}
+.addrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;margin-top:14px}
+.addrow input{font:inherit;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:light-dark(#fff,#1f1d38);color:var(--ink)}
+@media(max-width:560px){.addrow{grid-template-columns:1fr}}
+.card{background:var(--warm);border-radius:20px;padding:28px 20px;text-align:center;min-height:220px;display:grid;place-items:center;cursor:pointer}
+.card .big{font:700 clamp(28px,6vw,40px)/1.15 Fredoka,sans-serif}
+.card .back{display:grid;gap:8px}
+.fcrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.quiz{display:grid;gap:10px}
+.quiz .qq{font:600 20px/1.35 Fredoka,sans-serif;background:var(--warm);border-radius:16px;padding:16px}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:12px;padding:10px 14px;font:inherit;cursor:pointer}
+.opts button.right{border-color:var(--green);background:light-dark(#e3f6ea,#1d3a2a)}
+.opts button.wrong{border-color:var(--coral);background:light-dark(#ffe6e6,#3a1d22)}
+.note{font-size:14px;color:var(--soft)}
+dialog{border:0;border-radius:22px;padding:24px;background:var(--card);color:var(--ink);max-width:420px;width:92vw}
+dialog::backdrop{background:rgba(20,18,40,.55)}
+dialog input{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:2px solid var(--line);margin:4px 0 12px;background:light-dark(#fff,#1f1d38);color:var(--ink)}
+.err{color:var(--coral);font-weight:700;min-height:1.4em;margin:0}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>🎒 English Lessons</h1>
-  <p class="sub">Ipass Language Hub · choose a lesson to start.</p>
+  <div class="top">
+    <div><h1>🎒 English Lessons</h1><p class="sub">Ipass Language Hub · choose a lesson to start.</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="pill" id="whoBtn" type="button">👤 <span id="who">Sign in</span></button>
+      <a class="pill" href="#words">★ My words <span class="badge" id="wcount">0</span></a>
+    </div>
+  </div>
   <div class="lessons">
     <a class="lesson" href="festival_practice%20(1).html">
       <span class="ico">🎉</span>
@@ -42,6 +96,191 @@ h2{font:600 26px/1.15 Fredoka,sans-serif;margin:2px 0 4px}
     </a>
   </div>
   <p class="more">More speaking practice: <a href="https://ipasslanguagehub.github.io/Ieltsspeakingmsdung/" target="_blank" rel="noopener">🎲 Roll &amp; Speak</a></p>
+
+  <section class="bankbox" id="words">
+    <h2>★ My word bank</h2>
+    <p class="note" style="margin:0">Every word you save in any lesson or in Roll &amp; Speak comes here. Click a word to hear it.</p>
+    <div class="stats" id="stats"></div>
+    <div class="modes">
+      <button class="btn" type="button" data-mode="list" aria-pressed="true">📋 List</button>
+      <button class="btn ghost" type="button" data-mode="cards">🃏 Flashcards</button>
+      <button class="btn ghost" type="button" data-mode="quiz">❓ Quiz</button>
+    </div>
+    <div class="chips" id="chips"></div>
+
+    <div id="mList">
+      <input class="search" id="search" type="search" placeholder="🔎 Search my words">
+      <ul class="list" id="list"></ul>
+      <form class="addrow" id="addForm">
+        <input id="newW" placeholder="Add your own word or phrase" required>
+        <input id="newVi" placeholder="Meaning (Vietnamese)">
+        <button class="btn" type="submit">+ Add</button>
+      </form>
+    </div>
+    <div id="mCards" hidden></div>
+    <div id="mQuiz" hidden></div>
+  </section>
 </div>
+
+<dialog id="signin">
+  <form method="dialog" id="signForm">
+    <h2 style="margin-top:0;font-family:Fredoka,sans-serif">👋 Who are you?</h2>
+    <p class="note">Type your name and class to see <b>your</b> word bank. Use the same spelling in every lesson.</p>
+    <label>Name<input id="sName" autocomplete="name" required></label>
+    <label>Class<input id="sCls" placeholder="e.g. 11A1" required></label>
+    <p class="err" id="sErr"></p>
+    <button class="btn" type="submit">Start</button>
+  </form>
+</dialog>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const norm = s => String(s).toLowerCase().replace(/\s+/g,' ').trim();
+const BOX_DAYS = [0, 1, 2, 4, 7, 14];   // same spaced-repetition steps as Roll & Speak (box 5 = learned)
+
+// ---- Student (shared by all lessons and Roll & Speak) ----
+let student = null;
+try{ const s = JSON.parse(store.get('rs_student')||'null'); if(s && s.name && s.cls) student = s; }catch(e){}
+const key = () => 'rs_vocab_' + (student.name+'|'+student.cls).toLowerCase();
+let bank = [];
+function load(){ bank = []; if(student){ try{ bank = JSON.parse(store.get(key())||'[]'); }catch(e){} } }
+function save(){ store.set(key(), JSON.stringify(bank)); }
+function askName(){ $('sName').value = student ? student.name : ''; $('sCls').value = student ? student.cls : ''; $('sErr').textContent=''; $('signin').showModal(); }
+$('signForm').onsubmit = e => {
+  const name = $('sName').value.trim().replace(/\s+/g,' '), cls = $('sCls').value.trim().toUpperCase();
+  if(name.length < 2 || !cls){ e.preventDefault(); $('sErr').textContent = 'Please type your name and class.'; return; }
+  student = {name, cls}; store.set('rs_student', JSON.stringify(student)); refresh();
+};
+$('signin').addEventListener('cancel', e => { if(!student) e.preventDefault(); });
+$('whoBtn').onclick = askName;
+
+// ---- Where each word came from ----
+const LESSONS = {1:'Festivals', 2:'Technology'};   // add new lessons here
+function source(x){
+  const t = x.topic || '';
+  const m = t.match(/Lesson\s*(\d+)/i);
+  if(m) return 'Lesson ' + m[1] + (LESSONS[m[1]] ? ' – ' + LESSONS[m[1]] : '');
+  if(/my own/i.test(t) || !t) return 'My own words';
+  return 'Roll & Speak';
+}
+let filter = 'All', mode = 'list';
+function sources(){ return ['All', ...[...new Set(bank.map(source))].sort()]; }
+function filtered(){ return bank.filter(x => filter==='All' || source(x)===filter); }
+
+// ---- Pronunciation ----
+function say(t){
+  if(!window.speechSynthesis) return;
+  speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t);
+  const v = speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang)).sort((a,b)=>(/natural|neural|online/i.test(b.name)?1:0)-(/natural|neural|online/i.test(a.name)?1:0))[0];
+  if(v){ u.voice=v; u.lang=v.lang; } else u.lang='en-GB'; u.rate=.9; speechSynthesis.speak(u);
+}
+
+// ---- Rendering ----
+function refresh(){
+  load();
+  $('who').textContent = student ? student.name+' · '+student.cls : 'Sign in';
+  $('wcount').textContent = bank.length;
+  if(!sources().includes(filter)) filter = 'All';
+  const due = bank.filter(x => x.box<5 && x.due <= Date.now()).length, learned = bank.filter(x=>x.box>=5).length;
+  $('stats').innerHTML = `<span class="stat"><b>${bank.length}</b>words</span><span class="stat"><b>${due}</b>to review today</span><span class="stat"><b>${learned}</b>learned</span>`;
+  $('chips').innerHTML = sources().map(s => `<button class="chip" type="button" data-s="${esc(s)}" aria-pressed="${s===filter}">${esc(s)}${s==='All'?'':' ('+bank.filter(x=>source(x)===s).length+')'}</button>`).join('');
+  if(mode==='list') renderList(); else if(mode==='cards') startCards(); else startQuiz();
+}
+$('chips').onclick = e => { const b = e.target.closest('.chip'); if(b){ filter = b.dataset.s; refresh(); } };
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => {
+  mode = b.dataset.mode;
+  document.querySelectorAll('[data-mode]').forEach(x => { x.setAttribute('aria-pressed', x===b); x.classList.toggle('ghost', x!==b); });
+  $('mList').hidden = mode!=='list'; $('mCards').hidden = mode!=='cards'; $('mQuiz').hidden = mode!=='quiz';
+  refresh();
+});
+function renderList(){
+  const q = norm($('search').value);
+  const items = filtered().filter(x => !q || norm(x.word+' '+x.vi+' '+x.example).includes(q));
+  $('list').innerHTML = !student ? '<li class="empty">Sign in to see your words.</li>'
+    : !bank.length ? '<li class="empty">No words yet. Open a lesson and press <b>+ Save</b> on any word you like – it will appear here.</li>'
+    : !items.length ? '<li class="empty">No words match.</li>'
+    : items.map(x => `<li>
+        <div><span class="w" data-say="${esc(x.word)}">${esc(x.word)}</span>${x.vi?`<span class="vi">– ${esc(x.vi)}</span>`:''} ${x.box>=5?'<span class="lvl">✓ learned</span>':''}</div>
+        <div class="acts"><button class="btn ghost sm" type="button" data-say="${esc(x.word)}" title="Listen">🔊</button><button class="btn ghost sm" type="button" data-del="${esc(x.id)}" title="Delete">🗑</button></div>
+        ${x.example?`<div class="ex">“${esc(x.example)}”</div>`:''}
+        ${x.note?`<div class="src">${esc(x.note)}</div>`:''}
+        <div class="src">${esc(source(x))}${x.topic && source(x)!=='My own words' && x.topic!==source(x) ? ' · '+esc(x.topic) : ''}</div></li>`).join('');
+}
+$('search').oninput = renderList;
+$('list').onclick = e => {
+  const s = e.target.closest('[data-say]'); if(s) return say(s.dataset.say);
+  const d = e.target.closest('[data-del]');
+  if(d){ const x = bank.find(w=>w.id===d.dataset.del); if(x && confirm('Delete "'+x.word+'" from My words?')){ bank = bank.filter(w=>w!==x); save(); refresh(); } }
+};
+$('addForm').onsubmit = e => {
+  e.preventDefault(); if(!student) return askName();
+  const w = $('newW').value.trim(); if(!w) return;
+  if(bank.some(x=>norm(x.word)===norm(w))){ $('newW').select(); return; }
+  bank.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6), word:w, vi:$('newVi').value.trim(), note:'', example:'', topic:'My own word', added:Date.now(), box:1, due:Date.now(), right:0, wrong:0});
+  save(); $('newW').value=''; $('newVi').value=''; refresh(); $('newW').focus();
+};
+
+// ---- Flashcards (spaced repetition, shared with Roll & Speak) ----
+let deck = [], flipped = false;
+function startCards(){
+  const pool = filtered();
+  deck = pool.filter(x => x.box<5 && x.due <= Date.now());
+  if(!deck.length) deck = pool.slice().sort(() => Math.random()-.5).slice(0, 10);
+  showCard();
+}
+function showCard(){
+  flipped = false;
+  const x = deck[0];
+  if(!student || !x){ $('mCards').innerHTML = `<p class="empty">${!student ? 'Sign in first.' : 'No words here yet – save some words in a lesson first.'}</p>`; return; }
+  $('mCards').innerHTML = `<p class="note">${deck.length} card${deck.length>1?'s':''} left · tap the card to see the meaning</p>
+    <div class="card" id="fc"><div class="big">${esc(x.word)}</div></div>
+    <div class="fcrow" id="fcBtns" hidden><button class="btn coral" type="button" id="fcNo">✗ Not yet</button><button class="btn green" type="button" id="fcYes">✓ I knew it</button></div>`;
+  $('fc').onclick = () => {
+    say(x.word); if(flipped) return; flipped = true;
+    $('fc').innerHTML = `<div class="back"><div class="big">${esc(x.word)}</div>${x.vi?`<div>${esc(x.vi)}</div>`:''}${x.example?`<div style="font-style:italic">“${esc(x.example)}”</div>`:''}</div>`;
+    $('fcBtns').hidden = false;
+  };
+  const grade = knew => {
+    x.box = knew ? Math.min(x.box+1, 5) : 1; x[knew?'right':'wrong']++;
+    x.due = Date.now() + BOX_DAYS[x.box]*86400000; save();
+    deck.shift(); if(!knew) deck.push(x);
+    if(deck.length) showCard(); else { $('mCards').innerHTML = '<p class="empty">🎉 Done for now! Come back tomorrow for the next review.</p>'; refreshStatsOnly(); }
+  };
+  $('fcNo').onclick = () => grade(false); $('fcYes').onclick = () => grade(true);
+}
+function refreshStatsOnly(){ const keepMode = mode; mode = 'none'; refresh(); mode = keepMode; }
+
+// ---- Quiz: choose the right meaning ----
+let qList = [], qi = 0, qRight = 0;
+function startQuiz(){
+  const pool = filtered().filter(x => x.vi);
+  if(!student || pool.length < 4){ $('mQuiz').innerHTML = `<p class="empty">${!student ? 'Sign in first.' : 'You need at least 4 words with a Vietnamese meaning for the quiz.'}</p>`; return; }
+  qList = pool.slice().sort(() => Math.random()-.5).slice(0, 10); qi = 0; qRight = 0; showQ(pool);
+}
+function showQ(pool){
+  if(qi >= qList.length){ $('mQuiz').innerHTML = `<div class="quiz"><div class="qq">🏁 You got ${qRight} / ${qList.length}!</div><div><button class="btn" type="button" id="qAgain">Try again</button></div></div>`; $('qAgain').onclick = startQuiz; return; }
+  const x = qList[qi];
+  const opts = [x, ...pool.filter(y => y!==x && y.vi!==x.vi).sort(() => Math.random()-.5).slice(0,3)].sort(() => Math.random()-.5);
+  $('mQuiz').innerHTML = `<div class="quiz"><p class="note">Question ${qi+1} of ${qList.length}</p><div class="qq">What does “${esc(x.word)}” mean?</div>
+    <div class="opts">${opts.map(o => `<button type="button" data-id="${esc(o.id)}">${esc(o.vi)}</button>`).join('')}</div><div id="qNext"></div></div>`;
+  $('mQuiz').querySelector('.opts').onclick = e => {
+    const b = e.target.closest('button'); if(!b || $('qNext').innerHTML) return;
+    const ok = b.dataset.id === x.id; if(ok) qRight++;
+    $('mQuiz').querySelectorAll('.opts button').forEach(o => { if(o.dataset.id===x.id) o.classList.add('right'); });
+    if(!ok) b.classList.add('wrong');
+    say(x.word);
+    $('qNext').innerHTML = `${x.example?`<p style="font-style:italic">“${esc(x.example)}”</p>`:''}<button class="btn" type="button">Next ›</button>`;
+    $('qNext').querySelector('button').onclick = () => { qi++; showQ(pool); };
+  };
+}
+
+refresh();
+if(!student) askName();
+window.addEventListener('focus', () => { if(mode==='list') refresh(); else { const n = bank.length; load(); if(bank.length!==n) refresh(); } });
+}
+</script>
 </body>
 </html>
