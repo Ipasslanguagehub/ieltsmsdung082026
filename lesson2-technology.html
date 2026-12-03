@@ -655,7 +655,8 @@ $('upBtn').onclick = async () => {
       if(wait){ box.innerHTML = '<p class="rs-status">The AI is busy. Trying again…</p>'; await new Promise(r => setTimeout(r, wait)); }
       const r = await fetch(AI_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({question:SQ[cur].q, answer:said, part:1, secs:SPEAK_SECS})});
       if(r.ok){ data = await r.json(); break; }
-      err = r.status; if(r.status!==503 && r.status!==504) break;
+      let t = ''; try{ t = await r.text(); }catch(_){}
+      err = {status:r.status, detail:'HTTP '+r.status+' '+t.slice(0,300)}; if(r.status!==503 && r.status!==504) break;
     }
     if(!data) throw err;
     const changes = (data.changes||[]).map(c => `<li><span class="from">${esc(c.from)}</span> → <span class="to">${esc(c.to)}</span> <button class="btn sm" type="button" data-w="${esc(c.to)}" data-vi="" data-ex="${esc(sentenceWith(data.upgraded||'', c.to))}">+ Save</button><span class="why">${esc(c.why||'')}</span></li>`).join('');
@@ -669,7 +670,10 @@ $('upBtn').onclick = async () => {
     const id = attemptId;
     Promise.resolve(logged).then(() => sendLog({type:'upgrade', id, topic:'Lesson 2 Speaking', answer:said, upgraded:data.upgraded||''}));
   }catch(e){
-    box.innerHTML = '<p class="rs-status">' + esc(e===429 ? LIMIT_MSG : [500,502,503,504].includes(e) ? 'The AI is very busy right now. Wait 1 minute and press Upgrade again.' : 'Something went wrong. Press Upgrade again.') + '</p>';
+    const st = e && e.status;
+    const detail = e && e.detail ? e.detail : 'Could not reach the AI service (blocked or offline): ' + (e && e.message || e);
+    box.innerHTML = '<p class="rs-status">' + esc(st===429 ? LIMIT_MSG : [500,502,503,504].includes(st) ? 'The AI is very busy right now. Wait 1 minute and press Upgrade again.' : 'Something went wrong. Press Upgrade again.') + '</p>'
+      + (st===429 ? '' : '<p class="note">Details for teacher: ' + esc(detail) + '</p>');
   }
   $('upBtn').disabled = false;
 };
