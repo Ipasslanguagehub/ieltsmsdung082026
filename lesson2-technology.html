@@ -68,6 +68,35 @@ h3{font-size:20px;margin:24px 0 8px}
 .speak{display:grid;gap:14px}
 .speak ol{margin:0;padding-left:22px}
 .bigbtn{display:inline-block;text-decoration:none;font-size:20px;padding:14px 24px}
+.rs{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:640px){.rs{grid-template-columns:minmax(0,1fr)}}
+.rs-dice{display:grid;gap:12px;justify-items:center;text-align:center}
+#voice3{max-width:170px;font:inherit;font-size:14px;padding:4px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.die{width:120px;height:120px;border-radius:24px;background:light-dark(#fff,#f4f1ff);box-shadow:inset 0 -6px 0 rgba(0,0,0,.12),0 8px 18px rgba(0,0,0,.15);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:16px;gap:4px}
+.die i{width:20px;height:20px;border-radius:50%;background:#1d1b2e;place-self:center;visibility:hidden}
+.die i.on{visibility:visible}
+.die.spin{animation:spin .7s ease-out}
+@keyframes spin{0%{transform:rotate(0) scale(.9)}50%{transform:rotate(200deg) scale(1.08)}100%{transform:rotate(360deg) scale(1)}}
+.dots{display:flex;gap:6px;justify-content:center}
+.dots span{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);font:700 12px/18px Fredoka,sans-serif;color:var(--soft)}
+.dots span.done{background:var(--green);border-color:var(--green);color:#fff}
+.rs-card{border:2px solid var(--line);border-radius:18px;padding:16px 18px;min-height:200px}
+.rs-status{font:600 19px/1.4 Fredoka,sans-serif;margin:0 0 10px}
+.qtext{font:600 20px/1.4 Fredoka,sans-serif;background:var(--tint);border-radius:12px;padding:10px 14px;margin:12px 0 0}
+.timebar{height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:10px}
+.timebar span{display:block;height:100%;width:100%;background:var(--coral);transition:width 1s linear}
+#ans{width:100%;font:inherit;padding:10px 12px;border-radius:12px;border:2px dashed var(--line);background:light-dark(#fff,#1f1d38);color:var(--ink);resize:vertical}
+.yours{background:var(--warm);border-radius:12px;padding:10px 14px;margin-top:12px}
+.tag2{display:block;font:700 12px Nunito,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--soft);margin-bottom:3px}
+.panel2{margin-top:14px;border-top:2px dashed var(--line);padding-top:12px}
+.panel2 h3{margin:0 0 8px}
+.better{background:light-dark(#e3f6ea,#1d3a2a);border-radius:12px;padding:10px 14px;margin:8px 0}
+.changes{margin:6px 0;padding-left:20px}
+.changes .from{text-decoration:line-through;opacity:.7}.changes .to{font-weight:700;color:var(--green)}
+.changes .why{display:block;font-size:14px;color:var(--soft)}
+.live{color:var(--coral)}
+.live::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--coral);margin-right:6px;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;z-index:30}
 .toast.on{opacity:1}
 dialog{border:0;border-radius:22px;padding:24px;background:var(--card);color:var(--ink);max-width:420px;width:92vw}
@@ -145,19 +174,46 @@ dialog input{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border
   <!-- ===== Activity 3: Speaking ===== -->
   <section class="panel" id="p3" role="tabpanel" hidden>
     <h2>Activity 3 · Speaking – Roll &amp; Speak</h2>
-    <div class="speak">
-      <p class="how" style="margin:0">Roll the dice and answer the question out loud. After each answer you can see a <b>sample answer</b>, save new words and press <b>✨ Upgrade my answer</b>. Questions 1–2 use what you learned in the reading!</p>
-      <ol>
-        <li>When was the first cell phone invented?</li>
-        <li>Who invented the first cell phone?</li>
-        <li>When did you get your current cell phone? Did you buy it yourself, or was it given to you by someone else?</li>
-        <li>What do you usually use your cell phone for?</li>
-        <li>How much time a day do you spend using your cell phone for studying?</li>
-        <li>How much time a day do you spend using your cell phone for entertainment?</li>
-      </ol>
-      <div><a class="btn bigbtn" href="https://ipasslanguagehub.github.io/Ieltsspeakingmsdung/?part=1&amp;topic=cellphones" target="_blank" rel="noopener">🎲 Start Roll &amp; Speak</a></div>
-      <p class="note">Opens in a new tab with the "Cell phones (Lesson 2)" questions. Use Chrome or Edge so the microphone works. Press 📖 Review there for ideas and vocabulary.</p>
+    <p class="how">Roll the dice to <b>hear</b> a question – it is not written on the screen, so listen carefully. Then press 🎤 and answer out loud (about 30 seconds). Questions 1–2 use what you learned in the reading!</p>
+    <div class="rs">
+      <div class="rs-dice">
+        <div class="die" id="die" aria-live="polite" aria-label="Dice"></div>
+        <button class="btn bigbtn" id="rollBtn" type="button">🎲 Roll the dice</button>
+        <div class="dots" id="doneDots" aria-label="Questions answered"></div>
+        <label class="note" style="display:flex;gap:6px;align-items:center">Voice <select id="voice3" aria-label="Question voice"></select></label>
+      </div>
+      <div class="rs-card" id="rsCard">
+        <p class="rs-status" id="rsStatus">Roll the dice to hear your first question.</p>
+        <div id="rsQ" hidden>
+          <div class="row" style="margin-top:0">
+            <button class="btn ghost" id="again" type="button">🔁 Listen again</button>
+            <button class="btn ghost" id="showQ" type="button" disabled title="Listen two times first">💡 Show the question</button>
+            <span class="note" id="listenCount"></span>
+          </div>
+          <p class="qtext" id="qText" hidden></p>
+          <div class="row"><button class="btn coral bigbtn" id="startAns" type="button">🎤 Start answering</button></div>
+        </div>
+        <div id="rsRec" hidden>
+          <div class="timebar"><span id="timeFill"></span></div>
+          <p class="rs-status" id="micStatus"></p>
+          <textarea id="ans" readonly rows="4" placeholder="Your words will appear here while you speak…"></textarea>
+          <div class="row"><button class="btn" id="stopAns" type="button">⏹ I've finished</button><span class="score" id="timeLeft"></span></div>
+        </div>
+        <div id="rsAfter" hidden>
+          <p class="qtext" id="qText2"></p>
+          <div class="yours"><span class="tag2">You said</span><span id="saidText"></span></div>
+          <div class="row">
+            <button class="btn" id="sampleBtn" type="button">📄 Sample answer</button>
+            <button class="btn coral" id="upBtn" type="button">✨ Upgrade my answer</button>
+            <button class="btn ghost" id="retryBtn" type="button">🔁 Say it again</button>
+            <button class="btn ghost" id="nextBtn" type="button">🎲 Next question</button>
+          </div>
+          <div id="sampleBox" class="panel2" hidden></div>
+          <div id="upBox" class="panel2" hidden></div>
+        </div>
+      </div>
     </div>
+    <p class="note">Use Google Chrome or Microsoft Edge and allow the microphone. You can't type – you have to speak!</p>
   </section>
 </div>
 
@@ -207,7 +263,7 @@ function sentenceWith(text, w){
 // ---------- Tabs ----------
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
   document.querySelectorAll('.tab').forEach(x => { x.setAttribute('aria-selected', x===t); $(x.dataset.p).hidden = x!==t; });
-  stopTalk(); hidePop();
+  stopTalk(); hidePop(); if(typeof rsStop==='function') rsStop();
 });
 
 // ---------- Questions + checking ----------
@@ -308,13 +364,14 @@ function niceName(v){
 function loadVoices(){
   voices = (window.speechSynthesis ? speechSynthesis.getVoices() : []).filter(v => /^en[-_]/i.test(v.lang));
   voices.sort((a,b) => quality(b)-quality(a) || a.name.localeCompare(b.name));
-  const sel = $('voice'), saved = store.get(VOICE_KEY);
+  const saved = store.get(VOICE_KEY);
   const best = voices.slice().sort((a,b) => (quality(b) + (MALE.test(b.name)?3:0)) - (quality(a) + (MALE.test(a.name)?3:0)))[0];
   const chosen = voices.find(v => v.name===saved) || best;
   const good = voices.filter(v => quality(v) >= 5), rest = voices.filter(v => quality(v) < 5);
   const opt = v => `<option value="${esc(v.name)}"${v===chosen?' selected':''}>${esc(niceName(v))}</option>`;
-  sel.innerHTML = !voices.length ? '<option value="">(no English voice found)</option>'
+  const html = !voices.length ? '<option value="">(no English voice found)</option>'
     : (good.length ? `<optgroup label="⭐ Natural voices">${good.map(opt).join('')}</optgroup>` : '') + (rest.length ? `<optgroup label="Other voices">${rest.map(opt).join('')}</optgroup>` : '');
+  $('voice').innerHTML = html; $('voice3').innerHTML = html;   // Listening and Speaking use the same voice
   voiceNote();
 }
 function pickVoice(){ return voices.find(v => v.name === $('voice').value) || voices[0] || null; }
@@ -325,7 +382,7 @@ function voiceNote(){
     : good ? 'Choose a voice you like – press 🔈 Try to hear it. ⭐ voices sound the most natural.'
     : 'Choose a voice and press 🔈 Try. For the most natural voices, open this page in Microsoft Edge.';
 }
-$('voice').onchange = () => { store.set(VOICE_KEY, $('voice').value); stopTalk(); tryVoice(); };
+$('voice').onchange = $('voice3').onchange = e => { $('voice').value = $('voice3').value = e.target.value; store.set(VOICE_KEY, e.target.value); stopTalk(); tryVoice(); };
 function tryVoice(){
   if(!window.speechSynthesis) return;
   stopTalk(); const u = new SpeechSynthesisUtterance("Hi, my name's Kien, and I'm in Grade 11.");
@@ -406,7 +463,7 @@ document.addEventListener('selectionchange', () => { if(!window.getSelection().t
 $('pickPop').addEventListener('mousedown', e => e.preventDefault());
 $('pickSave').onclick = () => {
   if(!picked) return;
-  const known = LIS_WORDS.concat(VOC_Q.map(x=>[x.a,x.vi])).find(x => norm(x[0])===norm(picked));
+  const known = LIS_WORDS.concat(VOC_Q.map(x=>[x.a,x.vi]), SQ.flatMap(x=>x.v)).find(x => norm(x[0])===norm(picked));
   saveWord(picked, known ? known[1] : '', pickedEx);
   window.getSelection().removeAllRanges(); hidePop();
 };
@@ -416,6 +473,205 @@ $('pickHear').onclick = () => {
 };
 window.addEventListener('focus', showWho);
 if(window.WordSync) WordSync.watch(showWho);
+
+// =================== Activity 3: Roll & Speak (this lesson only) ===================
+const AI_URL = 'https://rollandspeak.dothithanhdung.workers.dev';
+const LIMIT_MSG = 'The free AI limit is used up. Please use this function (Upgrade my answer) tomorrow. You can still look at the 📄 Sample answer.';
+const SPEAK_SECS = 30;
+// Questions + ready-made sample answers ("phrase=meaning; ..." – each phrase appears in the answer).
+const SQ = [
+  {q:"When was the first cell phone invented?",
+   a:"The first handheld cell phone was invented in the early 1970s. The famous first call was made on the third of April, 1973, on a street in New York. But ordinary people couldn't buy one until 1983, and even then it cost almost four thousand dollars, so only rich business people had them at first.",
+   v:"was invented=được phát minh; The famous first call=cuộc gọi đầu tiên nổi tiếng; ordinary people=người bình thường; even then=ngay cả khi đó"},
+  {q:"Who invented the first cell phone?",
+   a:"It was an American engineer called Martin Cooper, who worked for Motorola. He led the team that built the first handheld phone, and he made the first call himself – to a rival engineer at another company, which I think is quite funny. Today he's often called the father of the cell phone.",
+   v:"an American engineer=một kỹ sư người Mỹ; led the team=dẫn dắt nhóm; a rival engineer=một kỹ sư đối thủ; the father of=cha đẻ của"},
+  {q:"When did you get your current cell phone? Did you buy it yourself, or was it given to you by someone else?",
+   a:"I got my current phone about a year and a half ago, just after I passed the Grade 10 entrance exam. I didn't buy it myself – it was a present from my parents, a reward for all my hard work. Before that, I used my mum's old phone with a cracked screen, so I was over the moon when I opened the box.",
+   v:"my current phone=điện thoại hiện tại của tôi; the Grade 10 entrance exam=kỳ thi vào lớp 10; a reward for=phần thưởng cho; over the moon=vui sướng tột độ"},
+  {q:"What do you usually use your cell phone for?",
+   a:"I use it for lots of things, but mainly for school and keeping in touch. My teachers post homework in our class Zalo group, I look up new words in a dictionary app, and I watch YouTube lessons when I'm stuck. In my free time, I listen to music, scroll through TikTok and sometimes play games with my classmates.",
+   v:"keeping in touch=giữ liên lạc; look up=tra cứu; when I'm stuck=khi tôi bị bí; scroll through=lướt"},
+  {q:"How much time a day do you spend using your cell phone for studying?",
+   a:"Probably about an hour a day on school days. Most of that time is checking homework in the class group, looking up words and watching short lessons on YouTube. Before big tests it's more, maybe two hours, because my friends and I share notes and quiz each other online.",
+   v:"about an hour a day=khoảng một tiếng mỗi ngày; on school days=vào ngày đi học; share notes=chia sẻ vở ghi; quiz each other=đố nhau"},
+  {q:"How much time a day do you spend using your cell phone for entertainment?",
+   a:"To be honest, much more than for studying – about two or three hours a day, and even more at weekends. I mostly watch short videos and listen to music. The problem is that one short video quickly turns into an hour, so I've started using a screen-time limit to stop myself.",
+   v:"To be honest=Thành thật mà nói; much more than=nhiều hơn nhiều so với; turns into=biến thành; a screen-time limit=giới hạn thời gian dùng màn hình"},
+].map(x => ({...x, v: x.v.split(/;\s*/).map(p => { const i = p.indexOf('='); return [p.slice(0,i).trim(), p.slice(i+1).trim()]; })}));
+
+const PIPS = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+function drawDie(n){ $('die').innerHTML = Array.from({length:9},(_,i)=>`<i class="${(PIPS[n]||[]).includes(i)?'on':''}"></i>`).join(''); $('die').setAttribute('aria-label', n ? 'Dice: '+n : 'Dice'); }
+const doneSet = new Set(JSON.parse(store.get('l2_done')||'[]'));
+function drawDots(){ $('doneDots').innerHTML = SQ.map((_,i)=>`<span class="${doneSet.has(i)?'done':''}" title="Question ${i+1}">${i+1}</span>`).join(''); }
+drawDie(5); drawDots();
+
+let cur = -1, qListens = 0, hint = false, tRolled = 0, tStart = 0, timer = null, left = 0, rec = null, recOn = false, heard = false, attemptId = '', logged = null, lastSaid = '';
+let pool = [];
+function show(id){ ['rsQ','rsRec','rsAfter'].forEach(x => $(x).hidden = x!==id); }
+function sayQ(){
+  if(!window.speechSynthesis){ $('rsStatus').textContent = 'This browser cannot read the question aloud. Please use Chrome or Edge.'; return; }
+  stopTalk(); const u = new SpeechSynthesisUtterance(SQ[cur].q); const v = pickVoice();
+  if(v){ u.voice = v; u.lang = v.lang; } else u.lang = 'en-GB'; u.rate = +$('rate').value;
+  speechSynthesis.speak(u);
+  qListens++; $('listenCount').textContent = 'Listened ' + qListens + (qListens===1?' time':' times');
+  $('showQ').disabled = qListens < 2;
+}
+$('rollBtn').onclick = () => {
+  rsStop();
+  if(!pool.length){   // a new round: all 6 questions in a random order, never the same question twice in a row
+    pool = SQ.map((_,i)=>i).sort(()=>Math.random()-.5);
+    if(pool[0]===cur) pool.push(pool.shift());
+  }
+  cur = pool.shift(); qListens = 0; hint = false; lastSaid = '';
+  $('rollBtn').disabled = true; $('die').classList.remove('spin'); void $('die').offsetWidth; $('die').classList.add('spin');
+  let k = 0; const shuffle = setInterval(() => drawDie(1 + (k++ % 6)), 90);
+  setTimeout(() => {
+    clearInterval(shuffle); drawDie(cur+1); $('rollBtn').disabled = false; $('rollBtn').textContent = '🎲 Roll again';
+    $('rsStatus').textContent = '🎧 Question ' + (cur+1) + ' – listen…';
+    $('qText').hidden = true; $('qText').textContent = SQ[cur].q; show('rsQ'); tRolled = Date.now();
+    sayQ();
+  }, 700);
+};
+$('again').onclick = sayQ;
+$('showQ').onclick = () => { hint = true; $('qText').hidden = false; };
+
+// ----- Speaking (speech-to-text, no typing) -----
+function micMsg(t){ $('micStatus').textContent = t; }
+function badBrowser(code){
+  const ua = navigator.userAgent;
+  const name = /coc_coc/i.test(ua) ? 'Cốc Cốc' : navigator.brave ? 'Brave' : /OPR\//.test(ua) ? 'Opera' : /firefox/i.test(ua) ? 'Firefox' : 'this browser';
+  return 'Speech-to-text does not work in '+name+'. Please open the page in Google Chrome or Microsoft Edge. (code: '+code+')';
+}
+function startRec(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ micMsg('Speech-to-text does not work in this browser. Please open the page in Google Chrome or Microsoft Edge.'); return; }
+  let base = '', fails = 0; heard = false;
+  try{
+    rec = new SR(); rec.lang = 'en-US'; rec.continuous = true; rec.interimResults = true;
+    rec.onresult = ev => {
+      heard = true; fails = 0; let fin = '', part = '';
+      for(let i=ev.resultIndex;i<ev.results.length;i++){ const r = ev.results[i]; r.isFinal ? fin += r[0].transcript+' ' : part += r[0].transcript; }
+      if(fin) base = (base+' '+fin).replace(/\s+/g,' ').trim();
+      $('ans').value = (base+' '+part).trim();
+    };
+    rec.onerror = ev => {
+      const c = ev && ev.error || '';
+      if(c==='not-allowed') micMsg('The microphone is blocked. Click the 🔒 or 🎤 icon in the address bar, allow the microphone, then press 🔁 Say it again.');
+      else if(c==='audio-capture') micMsg('No microphone found. Check it is plugged in.');
+      else if(c==='service-not-allowed') micMsg(badBrowser(c));
+      else if((c==='network' || c==='language-not-supported') && ++fails >= 2 && !heard) micMsg(badBrowser(c));
+    };
+    // Pauses are normal: keep listening until the time is up.
+    rec.onend = () => { if(recOn && rec){ setTimeout(() => { if(recOn && rec){ try{ rec.start(); }catch(e){} } }, 250); } };
+    rec.start(); recOn = true;
+    $('micStatus').innerHTML = '<span class="live">Listening… speak now</span>';
+  }catch(e){ micMsg('Could not start the microphone. Please use Chrome or Edge.'); }
+}
+function stopRec(){ recOn = false; if(rec){ const r = rec; rec = null; try{ r.stop(); }catch(e){} } }
+$('startAns').onclick = () => {
+  stopTalk(); show('rsRec'); $('ans').value = '';
+  $('rsStatus').textContent = '🎤 Answer question ' + (cur+1) + ' out loud';
+  tStart = Date.now(); left = SPEAK_SECS; $('timeLeft').textContent = left + 's';
+  $('timeFill').style.transition = 'none'; $('timeFill').style.width = '100%'; void $('timeFill').offsetWidth; $('timeFill').style.transition = '';
+  attemptId = Date.now().toString(36) + Math.random().toString(36).slice(2,6); logged = null;
+  startRec();
+  clearInterval(timer);
+  timer = setInterval(() => {
+    left--; $('timeLeft').textContent = Math.max(0,left) + 's'; $('timeFill').style.width = Math.max(0, left/SPEAK_SECS*100) + '%';
+    if(left <= 0) finishAns();
+  }, 1000);
+};
+$('stopAns').onclick = () => finishAns();
+function finishAns(){
+  clearInterval(timer); timer = null;
+  // give the last words a moment to arrive
+  setTimeout(() => {
+    stopRec();
+    const said = $('ans').value.trim();
+    show('rsAfter'); $('qText2').textContent = 'Question ' + (cur+1) + ': ' + SQ[cur].q;
+    $('sampleBox').hidden = true; $('upBox').hidden = true;
+    if(!said){
+      $('rsStatus').textContent = '🤔 I didn\'t hear anything.';
+      $('saidText').textContent = '(nothing) – check your microphone, then press 🔁 Say it again.';
+      $('upBtn').disabled = true; $('sampleBtn').disabled = true; return;
+    }
+    lastSaid = said; $('upBtn').disabled = false; $('sampleBtn').disabled = false;
+    $('rsStatus').textContent = '👏 Well done! Look at the sample answer or upgrade your answer.';
+    $('saidText').textContent = said;
+    doneSet.add(cur); store.set('l2_done', JSON.stringify([...doneSet])); drawDots();
+    const speakSecs = Math.round((Date.now()-tStart)/1000);
+    logged = sendLog({type:'attempt', id:attemptId, name:student.name, cls:student.cls, topic:'Lesson 2 Speaking', group:'Lesson 2 – Technology',
+      question:SQ[cur].q, listens:qListens, hint, thinkSecs:Math.round((tStart-tRolled)/1000), speakSecs, limitSecs:SPEAK_SECS,
+      words:said.split(/\s+/).filter(Boolean).length, answer:said});
+  }, 600);
+}
+function rsStop(){ clearInterval(timer); timer = null; stopRec(); }
+$('retryBtn').onclick = () => { show('rsQ'); $('rsStatus').textContent = '🎧 Question ' + (cur+1) + ' – listen again if you need to, then press 🎤'; };
+$('nextBtn').onclick = () => $('rollBtn').click();
+function sendLog(data){
+  return fetch(AI_URL+'/log', {method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify(data), keepalive:true}).catch(()=>{});
+}
+
+// ----- Sample answer -----
+function saveBtns(list, text){ return '<ul class="words">' + list.map(([w,vi]) => `<li><span><b>${esc(w)}</b> <span class="vi">– ${esc(vi)}</span></span><button class="btn sm" type="button" data-w="${esc(w)}" data-vi="${esc(vi)}" data-ex="${esc(sentenceWith(text, w))}">+ Save</button></li>`).join('') + '</ul>'; }
+function hlText(text, phrases){
+  const ps = phrases.slice().sort((a,b)=>b.length-a.length).map(p => p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+  return ps.length ? esc(text).replace(new RegExp('(' + ps.map(p=>esc(p)).join('|') + ')','g'), '<span class="hl">$1</span>') : esc(text);
+}
+$('sampleBtn').onclick = () => {
+  const x = SQ[cur], box = $('sampleBox');
+  if(!box.hidden){ box.hidden = true; return; }
+  box.innerHTML = `<h3>📄 Sample answer</h3><p class="better sel">${hlText(x.a, x.v.map(p=>p[0]))}</p>
+    <div class="row" style="margin-top:6px"><button class="btn ghost sm" type="button" id="hearSample">🔊 Listen</button><span class="note">Select any other words in the answer to save them.</span></div>
+    <h3 style="margin-top:14px">⭐ Useful phrases</h3>${saveBtns(x.v, x.a)}`;
+  box.hidden = false;
+  $('hearSample').onclick = () => readAloud(x.a, $('hearSample'));
+};
+function readAloud(text, btn){
+  if(!window.speechSynthesis) return;
+  if(btn.dataset.on){ stopTalk(); btn.textContent = '🔊 Listen'; delete btn.dataset.on; return; }
+  stopTalk(); const v = pickVoice();
+  const parts = text.match(/[^.!?]+[.!?]*/g) || [text];
+  btn.dataset.on = '1'; btn.textContent = '⏹ Stop';
+  parts.forEach((t,i) => { const u = new SpeechSynthesisUtterance(t.trim()); if(v){ u.voice=v; u.lang=v.lang; } u.rate = +$('rate').value;
+    if(i===parts.length-1) u.onend = () => { btn.textContent = '🔊 Listen'; delete btn.dataset.on; };
+    speechSynthesis.speak(u); });
+}
+$('p3').addEventListener('click', e => {
+  const b = e.target.closest('button[data-w]');
+  if(b && saveWord(b.dataset.w, b.dataset.vi, b.dataset.ex)) b.textContent = '✓ Saved';
+});
+
+// ----- Upgrade my answer (AI) -----
+$('upBtn').onclick = async () => {
+  const said = lastSaid; if(!said) return;
+  const box = $('upBox'); box.hidden = false; box.innerHTML = '<p class="rs-status">✨ Upgrading your answer…</p>';
+  $('upBtn').disabled = true;
+  try{
+    let data = null, err = null;
+    for(const wait of [0, 5000]){
+      if(wait){ box.innerHTML = '<p class="rs-status">The AI is busy. Trying again…</p>'; await new Promise(r => setTimeout(r, wait)); }
+      const r = await fetch(AI_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({question:SQ[cur].q, answer:said, part:1, secs:SPEAK_SECS})});
+      if(r.ok){ data = await r.json(); break; }
+      err = r.status; if(r.status!==503 && r.status!==504) break;
+    }
+    if(!data) throw err;
+    const changes = (data.changes||[]).map(c => `<li><span class="from">${esc(c.from)}</span> → <span class="to">${esc(c.to)}</span> <button class="btn sm" type="button" data-w="${esc(c.to)}" data-vi="" data-ex="${esc(sentenceWith(data.upgraded||'', c.to))}">+ Save</button><span class="why">${esc(c.why||'')}</span></li>`).join('');
+    box.innerHTML = `<h3>✨ Your upgraded answer</h3>${data.praise?`<p>⭐ ${esc(data.praise)}</p>`:''}
+      <p class="better sel">${esc(data.upgraded||'')}</p>
+      <div class="row" style="margin-top:6px"><button class="btn ghost sm" type="button" id="hearUp">🔊 Listen</button><span class="note">Select any words to save them.</span></div>
+      ${changes?`<h3 style="margin-top:14px">What changed</h3><ul class="changes">${changes}</ul>`:''}
+      ${(data.words||[]).length?`<h3 style="margin-top:14px">⭐ New words</h3>${saveBtns((data.words||[]).map(w=>[w.word, w.vi||'']), data.upgraded||'')}`:''}
+      ${data.tip?`<h3 style="margin-top:14px">Tip for next time</h3><p style="margin:0">${esc(data.tip)}</p>`:''}`;
+    $('hearUp').onclick = () => readAloud(data.upgraded||'', $('hearUp'));
+    const id = attemptId;
+    Promise.resolve(logged).then(() => sendLog({type:'upgrade', id, topic:'Lesson 2 Speaking', answer:said, upgraded:data.upgraded||''}));
+  }catch(e){
+    box.innerHTML = '<p class="rs-status">' + esc(e===429 ? LIMIT_MSG : [500,502,503,504].includes(e) ? 'The AI is very busy right now. Wait 1 minute and press Upgrade again.' : 'Something went wrong. Press Upgrade again.') + '</p>';
+  }
+  $('upBtn').disabled = false;
+};
 }
 </script>
 </body>
