@@ -99,7 +99,7 @@ dialog input{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border
 
   <section class="bankbox" id="words">
     <h2>★ My word bank</h2>
-    <p class="note" style="margin:0">Every word you save in any lesson or in Roll &amp; Speak comes here. Click a word to hear it.</p>
+    <p class="note" style="margin:0">Every word you save in any lesson or in Roll &amp; Speak comes here – on any phone or computer where you use the same name and class. Click a word to hear it. <span id="syncState"></span></p>
     <div class="stats" id="stats"></div>
     <div class="modes">
       <button class="btn" type="button" data-mode="list" aria-pressed="true">📋 List</button>
@@ -133,6 +133,8 @@ dialog input{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border
   </form>
 </dialog>
 
+<script src="https://ipasslanguagehub.github.io/Ieltsspeakingmsdung/wordsync.js"></script>
+
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -147,7 +149,7 @@ try{ const s = JSON.parse(store.get('rs_student')||'null'); if(s && s.name && s.
 const key = () => 'rs_vocab_' + (student.name+'|'+student.cls).toLowerCase();
 let bank = [];
 function load(){ bank = []; if(student){ try{ bank = JSON.parse(store.get(key())||'[]'); }catch(e){} } }
-function save(){ store.set(key(), JSON.stringify(bank)); }
+function save(){ if(window.WordSync) bank = WordSync.commit(student, bank); else store.set(key(), JSON.stringify(bank)); }
 function askName(){ $('sName').value = student ? student.name : ''; $('sCls').value = student ? student.cls : ''; $('sErr').textContent=''; $('signin').showModal(); }
 $('signForm').onsubmit = e => {
   const name = $('sName').value.trim().replace(/\s+/g,' '), cls = $('sCls').value.trim().toUpperCase();
@@ -213,7 +215,7 @@ $('search').oninput = renderList;
 $('list').onclick = e => {
   const s = e.target.closest('[data-say]'); if(s) return say(s.dataset.say);
   const d = e.target.closest('[data-del]');
-  if(d){ const x = bank.find(w=>w.id===d.dataset.del); if(x && confirm('Delete "'+x.word+'" from My words?')){ bank = bank.filter(w=>w!==x); save(); refresh(); } }
+  if(d){ const x = bank.find(w=>w.id===d.dataset.del); if(x && confirm('Delete "'+x.word+'" from My words?')){ if(window.WordSync) WordSync.remove(student, x.word); bank = bank.filter(w=>w!==x); save(); refresh(); } }
 };
 $('addForm').onsubmit = e => {
   e.preventDefault(); if(!student) return askName();
@@ -279,6 +281,10 @@ function showQ(pool){
 
 refresh();
 if(!student) askName();
+const SYNC_TXT = {syncing:'☁ Syncing…', synced:'☁ Saved to your account', offline:'⚠ Offline – saved on this device only'};
+if(window.WordSync) WordSync.watch(() => { if(mode==='list') refresh(); else $('wcount').textContent = JSON.parse(store.get(key())||'[]').length; },
+  st => { $('syncState').textContent = SYNC_TXT[st] || ''; });
+$('signForm').addEventListener('submit', () => { if(window.WordSync) WordSync.schedule(100); });
 window.addEventListener('focus', () => { if(mode==='list') refresh(); else { const n = bank.length; load(); if(bank.length!==n) refresh(); } });
 }
 </script>
