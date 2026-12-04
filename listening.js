@@ -40,7 +40,7 @@ window.LISTENING = [
   function showPractice(p){
     const keySet = p.questions.every(q => q.a !== null && q.a !== undefined);
     root.innerHTML = `<div class="gtop"><button type="button" class="btn ghost sm gback">← All practices</button><h2 class="colh" style="margin:0">🎧 ${esc(p.title)}</h2></div>
-      <div class="two-side">
+      <div class="two-side lview">
         <div class="left">
           <div class="lplayer">
             <p class="note" style="margin:0 0 8px">${esc(p.instructions)} Read the questions on the right first, then press ▶.</p>
@@ -54,6 +54,7 @@ window.LISTENING = [
           </div>
         </div>
         <div class="right">
+          <p class="lq-hint note">⇅ Scroll here to see all the questions.</p>
           <ol class="lq">${p.questions.map((q,i) => `<li class="lqi" data-i="${i}" value="${q.n || i+1}"><p class="lctx">${esc(q.context)}</p><p class="lqq">${esc(q.q)}</p>
             <div class="lopts">${q.opts.map((o,k) => `<button type="button" class="lopt" data-k="${k}"><b>${LET[k]}</b> ${esc(o)}</button>`).join('')}</div><p class="mwhy" hidden></p></li>`).join('')}</ol>
           <div class="row"><button class="btn" type="button" id="lqCheck">✔ Check</button><button class="btn ghost" type="button" id="lqReset">↺ Start again</button><span class="score" id="lqScore"></span></div>
