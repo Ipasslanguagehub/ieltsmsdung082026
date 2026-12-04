@@ -127,6 +127,11 @@ h3{font-size:20px;margin:24px 0 8px}
 .rv .st i{display:block;color:var(--soft)}
 .rv .links{margin:0;padding-left:20px}
 .rv .links a{color:var(--blue);font-weight:700}
+/* Reading: text on one side, exercise on the other */
+.wrap:has(#p1:not([hidden])){max-width:1280px}
+.split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.split-text{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;border-radius:16px}
+@media(max-width:860px){.split{grid-template-columns:minmax(0,1fr)}.split-text{position:static;max-height:none;overflow:visible}}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;z-index:30}
 .toast.on{opacity:1}
 dialog{border:0;border-radius:22px;padding:24px;background:var(--card);color:var(--ink);max-width:420px;width:92vw}
@@ -156,7 +161,9 @@ dialog input{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border
   <!-- ===== Activity 1: Reading ===== -->
   <section class="panel" id="p1" role="tabpanel">
     <h2>Activity 1 · Reading</h2>
-    <p class="how">Read the text, then answer the questions. Short answers are fine. Tip: select any word or phrase in the text to save it to <b>My words</b>.</p>
+    <p class="how">Read the text on the left and answer the questions on the right. Short answers are fine. Tip: select any word or phrase in the text to save it to <b>My words</b>.</p>
+    <div class="split">
+    <div class="split-text">
     <article class="passage sel" id="reading">
       <h3>The Brick That Changed the World</h3>
       <p><span class="pn" data-n="1"></span>Today, most people in the world own a mobile phone. But fifty years ago, the idea of making a call while walking down the street sounded like science fiction. At that time, telephones were connected to the wall by a wire, and the only "mobile" phones were heavy radio telephones built into cars.</p>
@@ -165,8 +172,9 @@ dialog input{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border
       <p><span class="pn" data-n="4"></span>It took Motorola another ten years to turn the prototype into a real product. In 1983, the DynaTAC 8000X went on sale in the United States. People called it "the brick" because of its shape and size. It cost $3,995, so only rich business people could afford one.</p>
       <p><span class="pn" data-n="5"></span>Since then, phones have become smaller, cheaper and much more powerful. The first text message was sent in 1992, and from 2007 touchscreen smartphones began to change the way we live, study and work. Today, an ordinary smartphone has far more computing power than the computers that helped astronauts land on the Moon. Cooper's "brick" started a revolution that now fits in the palm of your hand.</p>
     </article>
-
-    <h3>A. Comprehension – answer in a few words</h3>
+    </div>
+    <div class="split-ex">
+    <h3 style="margin-top:0">A. Comprehension – answer in a few words</h3>
     <ol class="qs" id="readQ"></ol>
     <h3>B. Vocabulary – find a word in the text</h3>
     <ol class="qs" id="vocQ"></ol>
@@ -174,6 +182,8 @@ dialog input{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border
     <div id="readWords" hidden>
       <h3>⭐ Save the new words</h3>
       <ul class="words" id="readWordList"></ul>
+    </div>
+    </div>
     </div>
   </section>
 
