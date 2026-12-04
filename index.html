@@ -645,7 +645,7 @@ window.addEventListener('hashchange', route); route();
   function itemHTML(kind, text, idx){
     const toks = tokens(text), passed = (done[cur.ipa]||{})[idx];
     return `<div class="pitem${passed?' ok':''}" data-i="${idx}"><div class="prow"><span class="ptext">${toks.map((t,k)=> t.sp!==undefined ? t.sp : `<span class="tk" data-k="${k}">${esc(t.raw)}</span>`).join('')}${kind==='w' ? ipaHTML(text, cur.ipa) : ''}</span>
-      <span class="pbtns"><button type="button" data-a="hear" title="Listen">🔊</button><button type="button" data-a="rec" title="Read aloud">🎤</button>${kind==='w' ? `<button type="button" data-a="dict" title="Dictionary">📖</button>` : ''}</span></div>
+      <span class="pbtns"><button type="button" data-a="hear" title="Listen">🔊</button><button type="button" data-a="rec" title="Read aloud">🎤</button></span></div>
       <div class="pres">${passed ? '✅ Done' : ''}</div></div>`;
   }
   function drawSound(){
@@ -699,7 +699,6 @@ window.addEventListener('hashchange', route); route();
   $('soundBox').addEventListener('click', e => {
     const b = e.target.closest('[data-a]'); if(!b) return; const box = b.closest('.pitem');
     if(b.dataset.a==='hear'){ stopRec(); speak(items(cur)[+box.dataset.i][1]); }
-    else if(b.dataset.a==='dict'){ stopRec(); window.openDict && openDict(items(cur)[+box.dataset.i][1]); }
     else record(box);
   });
   document.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => {
