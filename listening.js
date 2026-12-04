@@ -16,6 +16,31 @@ window.LISTENING = [
    {n: 20, context: "You will hear someone speaking to customers in a supermarket.", q: "What's cheaper in the supermarket this week?",
     opts: ["desserts", "soft drinks", "fruit"], a: 2},
   ]},
+ {id: "practice2", title: "Practice 2", level: "B1",
+  instructions: "For each question, choose the correct answer. You will hear a man, Ben, and a woman, Emma, talking about Ben's new flat.",
+  audio: "audio/listening-practice2.mp3",
+  questions: [
+   {n: 11, context: "", q: "When did Ben go to live in his new flat?", opts: ["two days ago", "two weeks ago", "two months ago"], a: null},
+   {n: 12, context: "", q: "How is Ben's new flat different from his old one?", opts: ["It is nearer to his job.", "It has better views.", "It is larger."], a: null},
+   {n: 13, context: "", q: "Which room in the new flat does Ben like best?", opts: ["the bathroom", "the living room", "the bedroom"], a: null},
+   {n: 14, context: "", q: "What has Emma given Ben for his new flat?", opts: ["shelves", "carpets", "curtains"], a: null},
+   {n: 15, context: "", q: "Who lives in the flat next to Ben's?", opts: ["a mechanic", "a journalist", "a police officer"], a: null},
+  ]},
+ {id: "practice3", title: "Practice 3", level: "B1",
+  instructions: "For each question, choose the correct answer.",
+  audio: "audio/listening-practice3.mp3",
+  questions: [
+   {n: 16, context: "You will hear a man asking for help with his computer.", q: "What's the problem with it?",
+    opts: ["The computer won't turn off.", "The keyboard isn't working.", "The screen isn't bright enough."], a: null},
+   {n: 17, context: "You will hear a woman talking to her husband.", q: "Where are they planning to meet the woman's brother?",
+    opts: ["at the railway station", "at the airport", "at their home"], a: null},
+   {n: 18, context: "You will hear an explorer talking on the radio.", q: "What was the last place that he visited?",
+    opts: ["a mountain", "a desert", "an island"], a: null},
+   {n: 19, context: "You will hear a man talking to his sister about his new phone.", q: "Why did he choose this phone?",
+    opts: ["because it's really light", "because it looks modern", "because it has a good camera"], a: null},
+   {n: 20, context: "You will hear two colleagues talking about a meeting.", q: "How do they feel after the meeting?",
+    opts: ["pleased", "worried", "tired"], a: null},
+  ]},
 ];
 
 // ------------------------------------------------------------------ engine
@@ -55,7 +80,7 @@ window.LISTENING = [
         </div>
         <div class="right">
           <p class="lq-hint note">⇅ Scroll here to see all the questions.</p>
-          <ol class="lq">${p.questions.map((q,i) => `<li class="lqi" data-i="${i}" value="${q.n || i+1}"><p class="lctx">${esc(q.context)}</p><p class="lqq">${esc(q.q)}</p>
+          <ol class="lq">${p.questions.map((q,i) => `<li class="lqi" data-i="${i}" value="${q.n || i+1}">${q.context ? `<p class="lctx">${esc(q.context)}</p>` : ''}<p class="lqq">${esc(q.q)}</p>
             <div class="lopts">${q.opts.map((o,k) => `<button type="button" class="lopt" data-k="${k}"><b>${LET[k]}</b> ${esc(o)}</button>`).join('')}</div><p class="mwhy" hidden></p></li>`).join('')}</ol>
           <div class="row"><button class="btn" type="button" id="lqCheck">✔ Check</button><button class="btn ghost" type="button" id="lqReset">↺ Start again</button><span class="score" id="lqScore"></span></div>
           ${keySet ? '' : '<p class="note">ℹ Your teacher will add the answers soon – you can already listen and choose.</p>'}
