@@ -1,0 +1,110 @@
+// Listening practices (English skills → Listening).
+// Each practice: an audio file + multiple-choice questions. "a" = the correct option (0 = A, 1 = B, 2 = C); null = answer key not set yet.
+window.LISTENING = [
+ {id: "practice1", title: "Practice 1", level: "B1",
+  instructions: "For each question, choose the correct answer.",
+  audio: "audio/listening-practice1.mp3",
+  questions: [
+   {n: 16, context: "You will hear a woman talking to a friend about getting to work.", q: "Why did the woman arrive at the office late?",
+    opts: ["The road was closed.", "There was a problem with her car.", "She couldn't find her car keys."], a: null},
+   {n: 17, context: "You will hear a man, Peter, talking to a friend about his plans.", q: "Where will Peter be this Saturday?",
+    opts: ["at a party", "in another country", "on a boat"], a: null},
+   {n: 18, context: "You will hear a man talking about a music festival.", q: "What's different about the festival this year?",
+    opts: ["how long it is", "where it is", "when it is"], a: null},
+   {n: 19, context: "You will hear two people talking about their school days.", q: "Which subject did they both enjoy at school?",
+    opts: ["history", "geography", "science"], a: null},
+   {n: 20, context: "You will hear someone speaking to customers in a supermarket.", q: "What's cheaper in the supermarket this week?",
+    opts: ["desserts", "soft drinks", "fruit"], a: null},
+  ]},
+];
+
+// ------------------------------------------------------------------ engine
+(function(){
+  const root = document.getElementById('listening'); if(!root || !window.LISTENING) return;
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const L = window.LISTENING, LET = 'ABCDEFG';
+  let audio = null;
+
+  function showList(){
+    if(audio){ audio.pause(); audio = null; }
+    root.innerHTML = `<h2 class="colh" style="margin-bottom:6px">🎧 Listening</h2>
+      <p class="note" style="margin:0 0 14px">Choose a practice. Read the questions first, then listen and choose the answers.</p>
+      <div class="gcards">${L.map(p => `<button type="button" class="gcard" data-p="${esc(p.id)}"><b>${esc(p.title)}</b><span class="gmeta">${p.level ? esc(p.level) + ' · ' : ''}${p.questions.length} questions</span><span class="go">›</span></button>`).join('')}</div>`;
+  }
+  root.addEventListener('click', e => {
+    const c = e.target.closest('.gcard'); if(c){ showPractice(L.find(p => p.id === c.dataset.p)); return; }
+    if(e.target.closest('.gback')) showList();
+  });
+
+  function fmtT(t){ t = Math.max(0, Math.floor(t || 0)); return Math.floor(t/60) + ':' + String(t%60).padStart(2,'0'); }
+  function showPractice(p){
+    const keySet = p.questions.every(q => q.a !== null && q.a !== undefined);
+    root.innerHTML = `<div class="gtop"><button type="button" class="btn ghost sm gback">← All practices</button><h2 class="colh" style="margin:0">🎧 ${esc(p.title)}</h2></div>
+      <div class="two-side">
+        <div class="left">
+          <div class="lplayer">
+            <p class="note" style="margin:0 0 8px">${esc(p.instructions)} Read the questions on the right first, then press ▶.</p>
+            <div class="lp-row"><button type="button" class="btn lp-play" id="lpPlay">▶ Play</button>
+              <button type="button" class="btn ghost sm" id="lpBack" title="Back 5 seconds">⏪ 5s</button>
+              <button type="button" class="btn ghost sm" id="lpFwd" title="Forward 5 seconds">5s ⏩</button>
+              <label class="note">Speed <select id="lpRate"><option value="0.85">0.85×</option><option value="1" selected>1×</option><option value="1.15">1.15×</option></select></label></div>
+            <input type="range" id="lpSeek" min="0" max="1000" value="0" aria-label="Position in the recording">
+            <div class="lp-time"><span id="lpNow">0:00</span><span id="lpLen">0:00</span></div>
+            <p class="note" id="lpMsg"></p>
+          </div>
+        </div>
+        <div class="right">
+          <ol class="lq">${p.questions.map((q,i) => `<li class="lqi" data-i="${i}" value="${q.n || i+1}"><p class="lctx">${esc(q.context)}</p><p class="lqq">${esc(q.q)}</p>
+            <div class="lopts">${q.opts.map((o,k) => `<button type="button" class="lopt" data-k="${k}"><b>${LET[k]}</b> ${esc(o)}</button>`).join('')}</div><p class="mwhy" hidden></p></li>`).join('')}</ol>
+          <div class="row"><button class="btn" type="button" id="lqCheck">✔ Check</button><button class="btn ghost" type="button" id="lqReset">↺ Start again</button><span class="score" id="lqScore"></span></div>
+          ${keySet ? '' : '<p class="note">ℹ Your teacher will add the answers soon – you can already listen and choose.</p>'}
+        </div>
+      </div>`;
+    // ----- audio -----
+    audio = new Audio(p.audio); audio.preload = 'metadata';
+    const $ = id => root.querySelector('#' + id);
+    const sync = () => { $('lpNow').textContent = fmtT(audio.currentTime); if(audio.duration) $('lpSeek').value = Math.round(audio.currentTime / audio.duration * 1000); };
+    audio.addEventListener('loadedmetadata', () => { $('lpLen').textContent = fmtT(audio.duration); });
+    audio.addEventListener('timeupdate', sync);
+    audio.addEventListener('play', () => $('lpPlay').textContent = '⏸ Pause');
+    audio.addEventListener('pause', () => $('lpPlay').textContent = '▶ Play');
+    audio.addEventListener('ended', () => $('lpPlay').textContent = '▶ Play again');
+    audio.addEventListener('error', () => $('lpMsg').textContent = '⚠ The recording could not be loaded. Check the internet and reload the page.');
+    $('lpPlay').onclick = () => audio.paused ? audio.play().catch(() => {}) : audio.pause();
+    $('lpBack').onclick = () => { audio.currentTime = Math.max(0, audio.currentTime - 5); };
+    $('lpFwd').onclick = () => { audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + 5); };
+    $('lpRate').onchange = e => audio.playbackRate = +e.target.value;
+    $('lpSeek').oninput = e => { if(audio.duration) audio.currentTime = e.target.value / 1000 * audio.duration; };
+    // ----- questions -----
+    let pick = p.questions.map(() => null), tries = 0;
+    const list = root.querySelector('.lq');
+    list.onclick = e => {
+      const b = e.target.closest('.lopt'); if(!b) return;
+      const li = b.closest('.lqi'), i = +li.dataset.i; pick[i] = +b.dataset.k;
+      li.querySelectorAll('.lopt').forEach(o => o.setAttribute('aria-pressed', o === b)); li.classList.remove('ok','no'); li.querySelector('.mwhy').hidden = true;
+    };
+    $('lqCheck').onclick = () => {
+      if(!keySet){ $('lqScore').textContent = 'The answers are not ready yet – your teacher will add them soon.'; return; }
+      tries++; let right = 0;
+      list.querySelectorAll('.lqi').forEach(li => {
+        const i = +li.dataset.i, q = p.questions[i], ok = pick[i] === q.a; if(ok) right++;
+        li.classList.toggle('ok', ok); li.classList.toggle('no', !ok && pick[i] !== null);
+        const w = li.querySelector('.mwhy'); w.hidden = !(tries >= 2 && !ok); w.innerHTML = '✗ Answer: <b>' + LET[q.a] + ' – ' + esc(q.opts[q.a]) + '</b>' + (q.why ? ' – ' + esc(q.why) : '');
+      });
+      const total = p.questions.length;
+      $('lqScore').textContent = `${right} / ${total}` + (right === total ? ' 🎉' : tries < 2 ? ' – listen again and change the red ones' : '');
+      window.Assign && Assign.report('listening:' + p.id, right, total);
+    };
+    $('lqReset').onclick = () => { pick = p.questions.map(() => null); tries = 0; $('lqScore').textContent = '';
+      list.querySelectorAll('.lqi').forEach(li => { li.classList.remove('ok','no'); li.querySelector('.mwhy').hidden = true; li.querySelectorAll('.lopt').forEach(o => o.setAttribute('aria-pressed', false)); }); };
+    window.scrollTo(0, root.getBoundingClientRect().top + window.scrollY - 10);
+  }
+
+  showList();
+  // deep link #listening/<practice id>; stop the audio when leaving the part
+  document.addEventListener('partchange', e => {
+    const path = (e.detail && e.detail.path) || [];
+    if(path[0] !== 'listening'){ if(audio) audio.pause(); return; }
+    if(path[1]){ const p = L.find(x => x.id === path[1]); if(p) showPractice(p); }
+  });
+})();

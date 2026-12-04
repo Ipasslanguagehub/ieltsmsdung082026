@@ -281,6 +281,23 @@ a.part .what{display:block;color:var(--soft);font-size:15px}
 .asg-prog{margin:8px 0 0;font:600 14px Fredoka,sans-serif;color:var(--soft)}
 .asg-empty{border-left-color:var(--line);color:var(--soft);font-size:15px;max-width:560px}
 .asg-err{display:block;font-size:12px;margin-top:4px;opacity:.8}
+.lplayer{background:var(--tint);border-radius:18px;padding:14px 16px}
+.lp-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lp-play{font-size:18px;padding:10px 20px}
+#lpSeek{width:100%;margin:12px 0 2px;accent-color:var(--blue)}
+.lp-time{display:flex;justify-content:space-between;font:600 13px Fredoka,sans-serif;color:var(--soft)}
+#lpRate{font:inherit;padding:3px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.lq{margin:0 0 12px;padding-left:30px;display:grid;gap:12px}
+.lqi{border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+.lqi::marker{font:700 17px Fredoka,sans-serif;color:var(--blue)}
+.lqi.ok{border-color:var(--green);background:light-dark(#f0faf3,#1d3a2a)}.lqi.no{border-color:var(--coral);background:light-dark(#fff3f3,#3a1d22)}
+.lctx{margin:0;font-size:14.5px;color:var(--soft);font-style:italic}
+.lqq{margin:2px 0 8px;font:600 17px/1.35 Fredoka,sans-serif}
+.lopts{display:grid;gap:6px}
+.lopt{text-align:left;border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:6px 12px;font:inherit;font-size:15.5px;cursor:pointer}
+.lopt b{display:inline-block;width:22px;color:var(--blue)}
+.lopt[aria-pressed=true]{border-color:var(--blue);background:var(--blue);color:#fff}
+.lopt[aria-pressed=true] b{color:#fff}
 </style>
 </head>
 <body>
@@ -408,9 +425,7 @@ a.part .what{display:block;color:var(--soft);font-size:15px}
         </div>
         </div>
       </section>
-      <section class="spanel" id="listening" role="tabpanel" hidden>
-        <div class="soon"><span class="big">🎧</span><h3>Listening</h3><p>Coming soon – your teacher is preparing listening practice here.</p></div>
-      </section>
+      <section class="spanel" id="listening" role="tabpanel" hidden></section>
       <section class="spanel" id="reading" role="tabpanel" hidden>
         <div class="soon"><span class="big">📖</span><h3>Reading</h3><p>Coming soon – your teacher is preparing reading practice here.</p></div>
       </section>
@@ -822,6 +837,7 @@ async function lookUp(word){
 }
 </script>
 <script src="grammar.js"></script>
+<script src="listening.js"></script>
 <script src="assign.js"></script>
 </body>
 </html>
