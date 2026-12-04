@@ -247,6 +247,11 @@ a.part .what{display:block;color:var(--soft);font-size:15px}
 .dsyn{margin:2px 0;font-size:14px}
 .dlinks{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .dlinks a{background:var(--tint);color:var(--blue);font-weight:700;text-decoration:none;border-radius:10px;padding:6px 12px;font-size:14px}
+.dmain{margin:2px 0 4px;font-size:16.5px}
+.dmore{margin-top:10px;border-top:1px dashed var(--line);padding-top:6px}
+.dmore summary{cursor:pointer;font:600 15px Fredoka,sans-serif;color:var(--soft)}
+.dmore ul{margin:6px 0;padding-left:20px;display:grid;gap:3px;font-size:14.5px;color:var(--soft)}
+.dpos2{font-style:italic;color:var(--blue)}
 </style>
 </head>
 <body>
@@ -737,11 +742,17 @@ async function lookUp(word){
   const pron = [['🇺🇸 US', us], ['🇬🇧 UK', uk]].filter(([,p]) => p).map(([l,p]) => `<button type="button" class="dpr" data-au="${esc(p.audio)}">🔊 ${l} <span class="ipa">${esc(p.text || (any && any.text) || '')}</span></button>`).join('')
     || (any ? `<span class="ipa">${esc(any.text)}</span> <button type="button" class="dpr" data-tts="${esc(w)}">🔊</button>` : `<button type="button" class="dpr" data-tts="${esc(w)}">🔊 Listen</button>`);
   const meanings = data.flatMap(d => d.meanings || []);
+  // Only the main (first) meaning of each part of speech; the rest go under "More meanings".
+  const mainMeanings = ms => { const seen = new Set(); return ms.filter(m => m.definitions && m.definitions.length && !seen.has(m.partOfSpeech) && seen.add(m.partOfSpeech)).slice(0, 3); };
+  const mains = new Set(mainMeanings(meanings).map(m => m.definitions[0]));
+  const extra = meanings.flatMap(m => (m.definitions||[]).filter(d => !mains.has(d)).map(d => [m.partOfSpeech, d])).slice(0, 12);
   const first = meanings[0] && meanings[0].definitions[0] ? meanings[0].definitions[0] : null;
   out.innerHTML = `<div class="dword"><h3>${esc(data[0].word)}</h3><div class="dprs">${pron}</div>
       <button class="btn sm" type="button" id="dictSave">+ Save to My words</button></div>
-    ${meanings.slice(0, 4).map(m => `<div class="dmean"><p class="dpos">${esc(m.partOfSpeech)}</p><ol>${m.definitions.slice(0, 3).map(d => `<li>${esc(d.definition)}${d.example ? `<i>“${esc(d.example)}”</i>` : ''}</li>`).join('')}</ol>
-      ${(m.synonyms||[]).length ? `<p class="dsyn"><b>Synonyms:</b> ${m.synonyms.slice(0,6).map(esc).join(', ')}</p>` : ''}</div>`).join('')}
+    ${mainMeanings(meanings).map(m => `<div class="dmean"><p class="dpos">${esc(m.partOfSpeech)}</p><p class="dmain">${esc(m.definitions[0].definition)}${m.definitions[0].example ? `<i>“${esc(m.definitions[0].example)}”</i>` : ''}</p>
+      ${(m.synonyms||[]).length ? `<p class="dsyn"><b>Synonyms:</b> ${m.synonyms.slice(0,4).map(esc).join(', ')}</p>` : ''}</div>`).join('')}
+    ${extra.length ? `<details class="dmore"><summary>More meanings (${extra.length})</summary><p class="note">⚠ These can be rare, old-fashioned or very specialised meanings. Check Cambridge if you are not sure.</p>
+      <ul>${extra.map(([pos,d]) => `<li><span class="dpos2">${esc(pos)}</span> ${esc(d.definition)}</li>`).join('')}</ul></details>` : ''}
     ${links}`;
   out.querySelectorAll('.dpr').forEach(b => b.onclick = () => b.dataset.au ? playUrl(b.dataset.au) : say(b.dataset.tts));
   $('dictSave').onclick = () => {
