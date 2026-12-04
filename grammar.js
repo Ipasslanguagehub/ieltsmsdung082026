@@ -3,6 +3,141 @@
 // To add a topic, add an object to GRAMMAR below.
 window.GRAMMAR = [
 {section: "⏱ Tenses", topics: [
+ {id: "pp-simple", title: "Present Perfect Simple",
+  rules: [
+   {name: "Form", form: "have / has + past participle (V3)",
+    table: [["", "I / you / we / they", "he / she / it"],
+            ["✔ Positive", "I've (have) finished.", "She's (has) finished."],
+            ["✘ Negative", "I haven't finished.", "She hasn't finished."],
+            ["? Question", "Have you finished?", "Has she finished?"],
+            ["Short answer", "Yes, I have. / No, I haven't.", "Yes, she has. / No, she hasn't."]],
+    use: "Regular verbs: <b>-ed</b> (worked, played). Many common verbs are irregular: go → <b>gone</b>, see → <b>seen</b>, eat → <b>eaten</b>, write → <b>written</b>.",
+    ex: ["Short answers never use contractions: Yes, I have. (not Yes, I've.)"], keys: ""},
+   {name: "Use 1 · From the past until now", form: "for + a period · since + a starting point",
+    use: "An action or situation that <b>started in the past and is still true now</b>. Vietnamese often uses the present here, but English uses the Present Perfect.",
+    ex: ["I've lived in this town for ten years. (I still live here.)", "We've been friends since Grade 6.", "✘ I live here for ten years. → ✔ I've lived here for ten years."], keys: "for, since, How long…?"},
+   {name: "Use 2 · Life experience", form: "no time is given – it's some time in your life",
+    use: "What you have or haven't done <b>in your life up to now</b>. When? is not important (or not known).",
+    ex: ["I've visited Ha Long Bay three times.", "Have you ever eaten durian? – No, I've never tried it."], keys: "ever (questions), never, before, … times"},
+   {name: "Use 3 · Recent action, result now", form: "a past action that matters now",
+    use: "Something happened recently and we can see the <b>result now</b>.",
+    ex: ["I've lost my keys. (I can't get into the house!)", "She's just finished her test. (She's free now.)", "Have you done your homework yet?"], keys: "just, already (positive), yet (questions and negatives, at the end)"},
+  ],
+  note: "<b>been</b> or <b>gone</b>? <i>Nam has been to Da Nang</i> = he went and came back. <i>Nam has gone to Da Nang</i> = he is there now.",
+  exercises: [
+   {type: "choose", title: "1 · for or since?",
+    help: "Tap the right word. for + a period of time (six years) · since + a point in time (2019, Monday, I was born).",
+    items: [
+     {s: "I've lived in this town ___ I was born.", opts: ["for", "since"], a: 1, why: "since + a starting point (when I was born)."},
+     {s: "We've had our dog ___ six years.", opts: ["for", "since"], a: 0, why: "for + a period (six years)."},
+     {s: "She's been my best friend ___ Grade 6.", opts: ["for", "since"], a: 1, why: "since + a starting point (Grade 6)."},
+     {s: "They've known each other ___ a long time.", opts: ["for", "since"], a: 0, why: "for + a period (a long time)."},
+     {s: "I haven't eaten anything ___ breakfast.", opts: ["for", "since"], a: 1, why: "since + a point in time (breakfast)."},
+     {s: "My uncle has worked in Hanoi ___ ten months.", opts: ["for", "since"], a: 0, why: "for + a period (ten months)."},
+     {s: "We haven't seen our cousins ___ Tet.", opts: ["for", "since"], a: 1, why: "since + a point in time (Tet)."},
+     {s: "My parents have been married ___ twenty years.", opts: ["for", "since"], a: 0, why: "for + a period (twenty years)."},
+    ]},
+   {type: "choose", title: "2 · just, already, yet, ever or never?",
+    help: "Tap the best word for each sentence.",
+    items: [
+     {s: "Have you ___ been to Ha Long Bay?", opts: ["ever", "never", "yet"], a: 0, why: "ever in questions about life experience."},
+     {s: "I've ___ tried durian – and I don't want to!", opts: ["never", "ever", "yet"], a: 0, why: "never = not at any time in my life."},
+     {s: "“Is Lan here?” “No, she's ___ left – you missed her by a minute!”", opts: ["just", "yet", "ever"], a: 0, why: "just = a very short time ago."},
+     {s: "Have you finished your homework ___?", opts: ["yet", "already", "just"], a: 0, why: "yet at the end of questions."},
+     {s: "Don't tell me the ending – I haven't watched the film ___.", opts: ["yet", "already", "never"], a: 0, why: "yet at the end of negatives."},
+     {s: "“Let's buy Mum a birthday present.” “I've ___ bought one!”", opts: ["already", "yet", "ever"], a: 0, why: "already = sooner than expected (positive sentences)."},
+     {s: "This is the best phở I've ___ eaten!", opts: ["ever", "never", "just"], a: 0, why: "the best … I've ever …"},
+     {s: "We've ___ finished the test, and it's only eight o'clock!", opts: ["already", "yet", "ever"], a: 0, why: "already in positive sentences – earlier than expected."},
+    ]},
+   {type: "boxfill", title: "3 · Complete the school magazine interview",
+    help: "Tap a gap, then tap a phrase. Number 1 is an example.",
+    textName: "Interview",
+    boxes: [
+     {name: "Questions", items: ["Have you ever been", "have you lived", "Have you finished"]},
+     {name: "Answers", items: ["haven't", "have visited", "have lived", "have just finished", "haven't done", "have ever done", "have won"]},
+    ],
+    header: "🎤 <b>Student of the Month</b> – an interview with Hoa, Grade 11",
+    text: "Reporter: [[Have you ever been]] abroad, Hoa?\nHoa: No, I [[haven't]], but I [[have visited]] lots of places in Vietnam.\nReporter: How long [[have you lived]] in this town?\nHoa: I [[have lived]] here since I was five.\nReporter: [[Have you finished]] your exams yet?\nHoa: Not yet! I [[have just finished]] Maths, but I [[haven't done]] English yet.\nReporter: What's the best thing you [[have ever done]]?\nHoa: I [[have won]] two English speaking contests – that was amazing!",
+    why: {
+     "haven't": "Short answer: No, I haven't. (never No, I haven't been.)",
+     "have visited": "Life experience – no time is given.",
+     "have you lived": "How long…? + Present Perfect: from the past until now.",
+     "have lived": "since I was five – she still lives here.",
+     "Have you finished": "Question with yet – recent action, result now.",
+     "have just finished": "just = a very short time ago.",
+     "haven't done": "Negative + yet: it hasn't happened up to now.",
+     "have ever done": "the best thing you have ever done – life experience.",
+     "have won": "Life experience with a number of times – no time given.",
+    }},
+  ]},
+
+ {id: "pp-past", title: "Present Perfect vs Past Simple",
+  rules: [
+   {name: "Past Simple", form: "verb + -ed / 2nd form (went, saw)",
+    use: "A <b>finished</b> action at a <b>definite time in the past</b>. The time is over. Questions with <b>When…?</b> use the Past Simple.",
+    ex: ["I went to Da Lat in 2023.", "When did you get your phone? – I got it last year."], keys: "yesterday, last week, … ago, in 2019, on 3 April, when I was a child"},
+   {name: "Present Perfect", form: "have / has + past participle",
+    use: "The action is <b>connected to now</b>: it is still true, it's a life experience (no time given), or it has a result now.",
+    ex: ["I've been to Da Lat twice. (in my life)", "I've lost my phone. (I can't call you now.)"], keys: "since, ever, never, just, already, yet, so far, recently"},
+   {name: "Compare", form: "same words, different meaning",
+    use: "",
+    ex: ["I lived in Hue for three years. (I don't live there now.)", "I've lived in Hanoi for three years. (I still live here.)",
+         "Conversation: “Have you ever eaten durian?” “Yes, I have.” “When did you eat it?” “I ate it last summer.” – start with the Present Perfect, give details with the Past Simple."], keys: ""},
+   {name: "Time expressions", form: "",
+    table: [["Past Simple", "Present Perfect"], ["yesterday", "since Monday"], ["last week", "ever / never"], ["three months ago", "just / already / yet"], ["in 2019", "so far / up to now"], ["when I was ten", "this week (not finished)"], ["for two weeks (finished)", "for two weeks (still going on)"]],
+    use: "", ex: [], keys: ""},
+  ],
+  note: "Don't use the Present Perfect with a finished time: ✘ <s>I have seen him yesterday.</s> → ✔ I saw him yesterday.",
+  exercises: [
+   {type: "choose", title: "1 · Past Simple or Present Perfect?",
+    help: "Tap the right verb form. Look for time words!",
+    items: [
+     {s: "I ___ my phone last night, but I found it this morning.", opts: ["lost", "have lost"], a: 0, why: "last night = finished time → Past Simple."},
+     {s: "Oh no! I ___ my phone – I can't find it anywhere.", opts: ["have lost", "lost"], a: 0, why: "Result now (I can't find it) → Present Perfect."},
+     {s: "My grandparents ___ in Hue since 1990.", opts: ["have lived", "lived"], a: 0, why: "since 1990 – still true now → Present Perfect."},
+     {s: "My grandparents ___ in Hue for ten years, but then they moved to Hanoi.", opts: ["lived", "have lived"], a: 0, why: "Finished – they don't live there now → Past Simple."},
+     {s: "When ___ your current phone?", opts: ["did you get", "have you got"], a: 0, why: "When…? asks for a definite time → Past Simple."},
+     {s: "We ___ three tests so far this week.", opts: ["have had", "had"], a: 0, why: "so far this week – the week isn't finished → Present Perfect."},
+     {s: "The writer Nguyễn Du ___ The Tale of Kiều.", opts: ["wrote", "has written"], a: 0, why: "He lived long ago – a finished life → Past Simple."},
+     {s: "My favourite singer ___ three albums – I can't wait for the next one!", opts: ["has made", "made"], a: 0, why: "Up to now, and more may come → Present Perfect."},
+     {s: "I ___ to Da Lat two years ago.", opts: ["went", "have gone"], a: 0, why: "two years ago = definite past time → Past Simple."},
+     {s: "Kien ___ his homework yet.", opts: ["hasn't done", "didn't do"], a: 0, why: "yet → Present Perfect."},
+    ]},
+   {type: "match", title: "2 · Match a line in A with a line in B",
+    help: "Drag each ending from the box into the gap after the right line (or tap a card, then tap a gap).",
+    groups: [
+     {a: ["I lived in Hue for three years,", "I've lived in Hanoi for three years,"], b: ["but then we moved to Hanoi.", "and I still love it here."],
+      why: ["Past Simple: finished – I don't live in Hue now.", "Present Perfect: still true now."]},
+     {a: ["Have you ever eaten durian?", "When did you eat durian?"], b: ["Yes, I have – I love it!", "Last summer, at my grandma's house."],
+      why: ["Life experience question → short answer Yes, I have.", "When…? → a definite past time."]},
+     {a: ["I've lost my phone.", "I lost my phone last week,"], b: ["Can you call it for me?", "but I found it the next day."],
+      why: ["Present Perfect: the result is now – I don't have it.", "Past Simple: last week, and the story is finished."]},
+     {a: ["She's been to Da Lat", "She went to Da Lat"], b: ["three times – she loves it.", "in 2023 with her class."],
+      why: ["Present Perfect: experience, no time given (three times).", "Past Simple: a definite time (in 2023)."]},
+    ]},
+   {type: "boxfill", title: "3 · Complete the chat between Mai and Nam",
+    help: "Tap a gap, then tap a phrase. Number 1 is an example.",
+    textName: "Chat",
+    boxes: [
+     {name: "Past Simple", items: ["spent", "did you get", "flew", "took", "did they book", "booked"]},
+     {name: "Present Perfect", items: ["Have you ever been", "have", "have never flown", "have flown", "have just booked"]},
+    ],
+    header: "💬 Mai ↔ Nam",
+    text: "Mai: [[Have you ever been]] to Phu Quoc?\nNam: Yes, I [[have]]. I [[spent]] a week there last summer with my family.\nMai: Really? How [[did you get]] there?\nNam: We [[flew]] from Hanoi. It [[took]] about two hours.\nMai: Wow! I [[have never flown]] before. I'm a bit scared of planes.\nNam: Don't worry. I [[have flown]] three times now, and it's really safe.\nMai: Guess what – my parents [[have just booked]] a trip to Da Nang for Tet!\nNam: Great! When [[did they book]] it?\nMai: They [[booked]] it yesterday.",
+    why: {
+     "have": "Short answer to a Present Perfect question: Yes, I have.",
+     "spent": "last summer = definite past time → Past Simple.",
+     "did you get": "Details about a finished trip → Past Simple question.",
+     "flew": "Details of the trip (past) → Past Simple.",
+     "took": "Details of the trip (past) → Past Simple.",
+     "have never flown": "Life experience: never … before.",
+     "have flown": "Experience with a number of times, up to now.",
+     "have just booked": "Recent news with a result now → Present Perfect + just.",
+     "did they book": "When…? → Past Simple.",
+     "booked": "yesterday = definite past time → Past Simple.",
+    }},
+  ]},
+
  {id: "pp-ppc", title: "Present Perfect Simple vs Present Perfect Continuous",
   rules: [
    {name: "Present Perfect Simple", form: "have / has + past participle", use: "Focus on the <b>result</b> or <b>how many / how much</b>: the action is finished.",
@@ -69,14 +204,20 @@ window.GRAMMAR = [
     if(e.target.closest('.gback')) showList();
   });
 
+  function ruleHTML(r){
+    return `<div class="grule"><h4>${esc(r.name)}</h4>${r.form ? `<p class="gform">${esc(r.form)}</p>` : ''}
+      ${r.table ? `<div class="gtable-wrap"><table class="gtable">${r.table.map((row,ri) => `<tr>${row.map(c => ri===0 ? `<th>${esc(c)}</th>` : `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>` : ''}
+      ${r.use ? `<p>${r.use}</p>` : ''}${r.ex && r.ex.length ? `<ul>${r.ex.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+      ${r.keys ? `<p class="gkeys"><b>Key words:</b> ${esc(r.keys)}</p>` : ''}</div>`;
+  }
+
   function showTopic(t){
     root.innerHTML = `<div class="gtop"><button type="button" class="btn ghost sm gback">← All topics</button><h2 class="colh" style="margin:0">${esc(t.title)}</h2></div>
       <div class="two-side gtwo">
         <div class="left">
           <div class="ltabs"><button type="button" class="chip" data-l="rules" aria-pressed="true">📘 Rules</button><button type="button" class="chip" data-l="text" aria-pressed="false" hidden>📄 Text</button></div>
           <div class="lpane" data-pane="rules">
-            ${t.rules.map(r => `<div class="grule"><h4>${esc(r.name)}</h4><p class="gform">${esc(r.form)}</p><p>${r.use}</p>
-              <ul>${r.ex.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="gkeys"><b>Key words:</b> ${esc(r.keys)}</p></div>`).join('')}
+            ${t.rules.map(ruleHTML).join('')}
             ${t.note ? `<p class="gnote">⚠ ${t.note}</p>` : ''}
           </div>
           ${t.exercises.map((ex,i) => ex.text ? `<div class="lpane" data-pane="text${i}" hidden></div>` : '').join('')}
@@ -101,9 +242,42 @@ window.GRAMMAR = [
     }
     L.querySelector('.ltabs').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if(!b) return; leftShow(b.dataset.l==='rules' ? 'rules' : b.dataset.target); });
     R.querySelector('.extabs').addEventListener('click', e => { const b = e.target.closest('[data-ex]'); if(b) exShow(+b.dataset.ex); });
-    R.querySelectorAll('.gex').forEach(box => { const i = +box.dataset.i, ex = t.exercises[i]; ex.type === 'match' ? matchEx(box, ex) : fillEx(box, ex, L.querySelector(`[data-pane=text${i}]`)); });
+    R.querySelectorAll('.gex').forEach(box => { const i = +box.dataset.i, ex = t.exercises[i]; ex.type === 'match' ? matchEx(box, ex) : ex.type === 'choose' ? chooseEx(box, ex) : fillEx(box, ex, L.querySelector(`[data-pane=text${i}]`)); });
     exShow(0);
     window.scrollTo(0, root.getBoundingClientRect().top + window.scrollY - 10);
+  }
+
+  // ---------- Choose: tap the right word / form for each sentence ----------
+  function chooseEx(box, ex){
+    const area = box.querySelector('.gexbody'); let pick, tries;
+    function draw(){
+      pick = ex.items.map(() => null); tries = 0;
+      area.innerHTML = `<ol class="clist">${ex.items.map((it,i) => {
+        const order = shuffle(it.opts.map((_,k) => k));
+        return `<li class="citem" data-i="${i}"><p class="cs">${esc(it.s).replace('___', '<span class="cgap">_____</span>')}</p>
+          <div class="copts">${order.map(k => `<button type="button" class="copt" data-k="${k}">${esc(it.opts[k])}</button>`).join('')}</div><p class="mwhy" hidden></p></li>`; }).join('')}</ol>`;
+      box.querySelector('.score').textContent = '';
+    }
+    area.addEventListener('click', e => {
+      const b = e.target.closest('.copt'); if(!b) return;
+      const li = b.closest('.citem'), i = +li.dataset.i, k = +b.dataset.k;
+      pick[i] = k;
+      li.querySelectorAll('.copt').forEach(o => o.setAttribute('aria-pressed', o === b));
+      li.querySelector('.cgap').textContent = ex.items[i].opts[k]; li.querySelector('.cgap').classList.add('filled');
+      li.classList.remove('ok','no'); li.querySelector('.mwhy').hidden = true;
+    });
+    box.querySelector('[data-act=check]').onclick = () => {
+      tries++; let right = 0;
+      area.querySelectorAll('.citem').forEach(li => {
+        const i = +li.dataset.i, it = ex.items[i], ok = pick[i] === it.a; if(ok) right++;
+        li.classList.toggle('ok', ok); li.classList.toggle('no', !ok && pick[i] !== null);
+        const w = li.querySelector('.mwhy'); w.hidden = !(ok || tries >= 2);
+        w.innerHTML = ok ? '✓ ' + esc(it.why) : '✗ Answer: <b>' + esc(it.opts[it.a]) + '</b> – ' + esc(it.why);
+      });
+      box.querySelector('.score').textContent = `${right} / ${ex.items.length}` + (right === ex.items.length ? ' 🎉' : tries < 2 ? ' – fix the red ones and check again' : '');
+    };
+    box.querySelector('[data-act=reset]').onclick = draw;
+    draw();
   }
 
   // ---------- Match (drag and drop): drag each ending from the box into the gap after the right start ----------
