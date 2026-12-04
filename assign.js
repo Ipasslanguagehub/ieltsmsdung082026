@@ -36,14 +36,14 @@
 
   // ---------- load ----------
   let state = (() => { try{ return JSON.parse(localStorage.getItem(CACHE)||'null'); }catch(e){ return null; } })() || {assignments: [], results: []};
-  let loaded = null;
+  let loaded = null, lastError = '', everLoaded = false;
   function load(){
     const st = student(); if(!st) return Promise.resolve(state);
     loaded = call({type:'asg_list', name: st.name, cls: st.cls}).then(j => {
-      state = {assignments: j.assignments || [], results: j.results || [], who: st.name + '|' + st.cls};
+      state = {assignments: j.assignments || [], results: j.results || [], who: st.name + '|' + st.cls}; everLoaded = true; lastError = '';
       try{ localStorage.setItem(CACHE, JSON.stringify(state)); }catch(e){}
       render(); return state;
-    }).catch(() => { render(true); return state; });
+    }).catch(e => { lastError = e.message; render(true); return state; });
     return loaded;
   }
   const active = () => state.assignments;   // started assignments; past ones stay visible (marked late) until the teacher deletes them
@@ -72,8 +72,14 @@
   function render(offline){
     const box = document.getElementById('myAsg'); if(!box) return;
     const st = student(); const list = active();
-    if(!st || !list.length){ box.hidden = true; return; }
+    if(!st){ box.hidden = true; return; }
     box.hidden = false;
+    if(!list.length){
+      box.innerHTML = `<h2 class="colh">📌 My assignments</h2><div class="asg asg-empty">${
+        offline && !everLoaded ? `⚠ Couldn't load your assignments right now. Check the internet and reload the page.<span class="asg-err">${esc(lastError)}</span>`
+        : everLoaded ? '🎉 No assignments right now. When your teacher gives you homework, it will appear here.' : 'Loading your assignments…'}</div>`;
+      return;
+    }
     const sorted = list.slice().sort((a,b) => new Date(a.due||8e15) - new Date(b.due||8e15));
     box.innerHTML = `<h2 class="colh">📌 My assignments</h2><div class="asg-list">${sorted.map(a => {
       const done = a.items.filter(i => best(i)).length, late = a.due && new Date(a.due) < Date.now();
