@@ -61,6 +61,10 @@ table.rep{border-collapse:separate;border-spacing:0;font-size:14px;min-width:100
 .late{color:var(--coral);font-weight:700}
 dialog{border:0;border-radius:22px;padding:24px;background:var(--card);color:var(--ink);max-width:420px;width:92vw}
 dialog::backdrop{background:rgba(20,18,40,.55)}
+.savebar{position:sticky;bottom:0;z-index:5;display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px -10px -10px;padding:12px 10px;background:var(--card);border-top:2px solid var(--line);box-shadow:0 -6px 12px -8px rgba(0,0,0,.25);border-radius:0 0 18px 18px}
+#saveMsg{font-weight:700}
+#saveMsg.bad{color:var(--coral)}#saveMsg.good{color:var(--green)}
+.toast{position:fixed;left:50%;top:20px;transform:translateX(-50%);background:var(--green);color:#fff;padding:12px 20px;border-radius:14px;font:600 17px Fredoka,sans-serif;z-index:50;box-shadow:0 8px 20px rgba(0,0,0,.2)}
 </style>
 </head>
 <body>
@@ -104,7 +108,7 @@ dialog::backdrop{background:rgba(20,18,40,.55)}
         <label class="f" style="margin-top:12px">Note for students (optional)<textarea id="fNote" rows="2" placeholder="e.g. Do Exercise 1 and 2 before Friday's lesson."></textarea></label>
         <h3 style="margin:16px 0 0">Exercises <span class="badge" id="pickCount">0 selected</span></h3>
         <div id="picker"></div>
-        <div class="row" style="margin-top:16px"><button class="btn green" type="submit" id="saveBtn">💾 Save assignment</button><button class="btn ghost" type="button" id="cancelEdit">Cancel</button><span class="note" id="saveMsg"></span></div>
+        <div class="savebar"><button class="btn green" type="submit" id="saveBtn">💾 Save assignment</button><button class="btn ghost" type="button" id="cancelEdit">Cancel</button><span id="saveMsg"></span><span class="note" id="saveHint"></span></div>
       </form>
     </div>
 
@@ -120,6 +124,7 @@ dialog::backdrop{background:rgba(20,18,40,.55)}
   </div>
 </div>
 
+<div class="toast" id="toast" hidden></div>
 <script>window.ROLL_SPEAK_CONFIG = {aiUrl: "https://ielts082026.dothithanhdung.workers.dev"};</script>
 <script src="pron-data.js"></script>
 <script src="grammar.js"></script>
@@ -150,7 +155,7 @@ function view(v){
   $('vList').hidden = v !== 'list'; $('vEdit').hidden = v !== 'edit'; $('vReport').hidden = v !== 'report';
   window.scrollTo(0, 0);
 }
-document.querySelectorAll('.tab').forEach(t => t.onclick = () => { if(t.dataset.v === 'edit') openEdit(null); else view('list'); });
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => { if(!leaveEdit()) return; dirty = false; if(t.dataset.v === 'edit') openEdit(null); else view('list'); });
 
 // ---------- list ----------
 async function reloadList(){ $('listMsg').textContent = 'Loading…'; try{ list = (await api({type:'asg_all'})).assignments || []; $('listMsg').textContent = ''; drawList(); }catch(e){ $('listMsg').textContent = '❌ ' + e.message; } }
@@ -193,8 +198,14 @@ function drawPicker(sel){
   function opt(c, text){ return `<label class="opt"><input type="checkbox" value="${esc(c.id)}" ${sel.has(c.id)?'checked':''}>${esc(text)}</label>`; }
   count();
 }
-function count(){ $('pickCount').textContent = $('picker').querySelectorAll('input:checked').length + ' selected'; }
-$('picker').addEventListener('change', count);
+let dirty = false;
+function count(){ const n = $('picker').querySelectorAll('input:checked').length; $('pickCount').textContent = n + ' selected'; $('saveHint').textContent = n ? n + ' exercise' + (n>1?'s':'') + ' selected' : 'Tick at least one exercise above'; }
+$('picker').addEventListener('change', () => { dirty = true; count(); });
+$('aform').addEventListener('input', () => { dirty = true; });
+function msg(t, kind){ $('saveMsg').textContent = t; $('saveMsg').className = kind || ''; }
+function toast(t){ const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(el._t); el._t = setTimeout(() => el.hidden = true, 3500); }
+function leaveEdit(){ return !dirty || $('vEdit').hidden || confirm("You haven't saved this assignment. Leave without saving?"); }
+window.addEventListener('beforeunload', e => { if(dirty && !$('vEdit').hidden){ e.preventDefault(); e.returnValue = ''; } });
 $('picker').addEventListener('click', e => { const b = e.target.closest('[data-none]'); if(b){ b.closest('.pick').querySelectorAll('input').forEach(i => i.checked = false); count(); } });
 function openEdit(a){
   editing = a && a.id ? a.id : null;
@@ -202,22 +213,28 @@ function openEdit(a){
   const now = new Date(), due = new Date(now.getTime() + 7*86400000); due.setHours(21, 0, 0, 0);
   $('fTitle').value = a ? a.title : ''; $('fCls').value = a ? a.cls : '082026';
   $('fStart').value = local(a && a.start ? a.start : now); $('fDue').value = local(a && a.due ? a.due : due);
-  $('fNote').value = a ? a.note : ''; $('saveMsg').textContent = '';
+  $('fNote').value = a ? a.note : ''; msg(''); dirty = false;
   drawPicker(new Set(a ? a.items : [])); view('edit');
   document.querySelectorAll('.tab')[1].setAttribute('aria-selected', 'true'); document.querySelectorAll('.tab')[0].setAttribute('aria-selected', 'false');
 }
-$('cancelEdit').onclick = () => view('list');
+$('cancelEdit').onclick = () => { if(leaveEdit()){ dirty = false; view('list'); } };
+$('aform').addEventListener('invalid', () => msg('❌ Fill in the title, class code, start and deadline.', 'bad'), true);
 $('aform').onsubmit = async e => {
   e.preventDefault();
   const items = [...$('picker').querySelectorAll('input:checked')].map(i => i.value);
-  if(!items.length){ $('saveMsg').textContent = '❌ Choose at least one exercise.'; return; }
+  if(!items.length){ msg('❌ Tick at least one exercise first.', 'bad'); return; }
   const start = new Date($('fStart').value), due = new Date($('fDue').value);
-  if(due <= start){ $('saveMsg').textContent = '❌ The deadline must be after the start.'; return; }
-  $('saveBtn').disabled = true; $('saveMsg').textContent = 'Saving…';
+  if(isNaN(start) || isNaN(due)){ msg('❌ Choose a start and a deadline.', 'bad'); return; }
+  if(due <= start){ msg('❌ The deadline must be after the start.', 'bad'); return; }
+  $('saveBtn').disabled = true; msg('Saving…');
   try{
-    await api({type:'asg_save', assignment:{id: editing, title: $('fTitle').value.trim(), cls: $('fCls').value.trim(), start: start.toISOString(), due: due.toISOString(), note: $('fNote').value.trim(), items}});
-    $('saveMsg').textContent = '✅ Saved'; await reloadList(); view('list');
-  }catch(err){ $('saveMsg').textContent = '❌ ' + err.message; }
+    const r = await api({type:'asg_save', assignment:{id: editing, title: $('fTitle').value.trim(), cls: $('fCls').value.trim(), start: start.toISOString(), due: due.toISOString(), note: $('fNote').value.trim(), items}});
+    dirty = false; msg('✅ Saved', 'good');
+    await reloadList();
+    if(!list.some(a => a.id === r.id)){ msg('⚠ Saved, but it does not come back in the list – check the Assignments tab in the Google Sheet.', 'bad'); $('saveBtn').disabled = false; return; }
+    view('list');
+    toast(start <= new Date() ? '✅ Saved – students can see it now' : '✅ Saved – students will see it from ' + fmt(start));
+  }catch(err){ msg('❌ Not saved: ' + err.message, 'bad'); }
   $('saveBtn').disabled = false;
 };
 
