@@ -133,6 +133,52 @@ dialog input{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border
 .pres{font-size:14px;color:var(--soft)}
 .pres b{color:var(--ink)}
 .pprog{font:600 14px Fredoka,sans-serif;color:var(--green)}
+.gsech{font:600 20px Fredoka,sans-serif;margin:6px 0 8px}
+.gtopic{border:2px solid var(--line);border-radius:16px;margin-bottom:10px;background:var(--card)}
+.gtopic>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 14px;font:600 18px/1.3 Fredoka,sans-serif}
+.gtopic>summary::-webkit-details-marker{display:none}
+.gtopic>summary::after{content:"▸";color:var(--blue);font-size:20px;transition:transform .2s}
+.gtopic[open]>summary::after{transform:rotate(90deg)}
+.gmeta{margin-left:auto;font:600 13px Nunito,sans-serif;color:var(--soft)}
+.gbody{padding:0 14px 16px}
+.grules{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.grule{background:var(--tint);border-radius:14px;padding:10px 12px;font-size:15px}
+.grule h4{margin:0;font:600 17px Fredoka,sans-serif}
+.grule p{margin:4px 0}
+.grule ul{margin:4px 0;padding-left:18px;font-style:italic}
+.gform{font-weight:700;color:var(--blue)}
+.gkeys{color:var(--soft)}
+.gnote{background:var(--warm);border-radius:12px;padding:8px 12px;font-size:15px;margin:10px 0 0}
+.gex{border-top:2px dashed var(--line);margin-top:16px;padding-top:12px}
+.gex h4{margin:0 0 4px;font:600 18px Fredoka,sans-serif}
+.mgroup{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;border:2px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px}
+.mnum{font:700 18px Fredoka,sans-serif;color:var(--blue)}
+.mrows{display:grid;gap:10px}
+.mrow{display:grid;gap:6px;border-radius:10px;padding:4px 6px}
+.mrow.ok{background:light-dark(#e3f6ea,#1d3a2a)}.mrow.no{background:light-dark(#ffe6e6,#3a1d22)}
+.mA{font-weight:700}
+.mB{display:flex;flex-wrap:wrap;gap:6px}
+.mopt{border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:5px 10px;font:inherit;font-size:15px;cursor:pointer;text-align:left}
+.mopt[aria-pressed=true]{border-color:var(--blue);background:var(--blue);color:#fff}
+.mwhy{margin:0;font-size:14px}
+.fboxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:12px}
+.fbox{border:2px solid var(--line);border-radius:14px;padding:8px 10px}
+.fboxh{margin:0 0 6px;font:600 15px Fredoka,sans-serif}
+.fchips{display:flex;flex-wrap:wrap;gap:6px}
+.fchip{border:0;border-radius:999px;padding:5px 12px;background:var(--tint);color:var(--ink);font:600 15px Nunito,sans-serif;cursor:pointer}
+.fchip:hover:not(:disabled){background:var(--blue);color:#fff}
+.fchip:disabled{opacity:.35;text-decoration:line-through;cursor:default}
+.femail{background:light-dark(#fff,#1f1d38);border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-size:16px;line-height:2}
+.fhead{margin:0 0 8px;font-size:14px;line-height:1.5;color:var(--soft);border-bottom:1px solid var(--line);padding-bottom:6px}
+.ftext p{margin:0 0 4px}
+.fgap{border:0;border-bottom:2px solid var(--ink);background:light-dark(#fff8e0,#3a3520);color:var(--ink);font:600 15px Nunito,sans-serif;padding:1px 6px;border-radius:6px 6px 0 0;cursor:pointer;min-width:110px}
+.fgap sup{color:var(--soft);margin-right:3px;font-size:11px}
+.fgap.sel{outline:3px solid var(--blue);outline-offset:1px}
+.fgap.ex{font-style:italic;cursor:default;background:transparent}
+.fgap.ok{background:light-dark(#e3f6ea,#1d3a2a);border-color:var(--green)}
+.fgap.no{background:light-dark(#ffe6e6,#3a1d22);border-color:var(--coral)}
+.fwhy{font-size:14px;line-height:1.5;margin:12px 0 0;padding-left:22px}
+.fwhy li.ok::marker{color:var(--green)}.fwhy li.no::marker{color:var(--coral)}
 </style>
 </head>
 <body>
@@ -194,7 +240,7 @@ dialog input{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border
     <div id="mQuiz" hidden></div>
       </section>
       <section class="spanel" id="grammar" role="tabpanel" hidden>
-        <div class="soon"><span class="big">📐</span><h3>Grammar</h3><p>Coming soon – your teacher is preparing grammar lessons and practice here.</p></div>
+
       </section>
       <section class="spanel" id="pron" role="tabpanel" hidden>
         <h2 class="colh" style="margin-bottom:8px">🔊 Pronunciation</h2>
@@ -548,5 +594,6 @@ window.addEventListener('hashchange', fromHash); fromHash();
 })();
 }
 </script>
+<script src="grammar.js"></script>
 </body>
 </html>
