@@ -227,6 +227,26 @@ a.part .what{display:block;color:var(--soft);font-size:15px}
 .copts{display:flex;flex-wrap:wrap;gap:6px}
 .copt{border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:4px 12px;font:600 15px Nunito,sans-serif;cursor:pointer}
 .copt[aria-pressed=true]{border-color:var(--blue);background:var(--blue);color:#fff}
+.wipa{display:block;font:500 15px "Lucida Sans Unicode","Segoe UI",sans-serif;color:var(--soft);margin-top:2px}
+.wipa b{color:var(--coral);font-weight:700}
+#dict{max-width:640px;width:94vw;max-height:88vh;padding:0;overflow:auto}
+.dhead{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:var(--card);border-bottom:2px solid var(--line);z-index:2}
+.dhead h2{margin:0;font:600 22px Fredoka,sans-serif}
+.dsearch{display:flex;gap:8px;padding:14px 18px 0}
+.dsearch input{flex:1;font:inherit;padding:9px 12px;border-radius:12px;border:2px solid var(--line);background:light-dark(#fff,#1f1d38);color:var(--ink)}
+#dictOut{padding:8px 18px 20px}
+.dword{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0 6px}
+.dword h3{margin:0;font:700 30px Fredoka,sans-serif}
+.dprs{display:flex;gap:6px;flex-wrap:wrap}
+.dpr{border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:4px 10px;font:600 14px Nunito,sans-serif;cursor:pointer}
+.ipa{font-family:"Lucida Sans Unicode","Segoe UI",sans-serif;color:var(--soft);font-weight:500}
+.dmean{border-top:1px dashed var(--line);padding-top:6px;margin-top:6px}
+.dpos{margin:0;font:600 15px Fredoka,sans-serif;color:var(--blue);font-style:italic}
+.dmean ol{margin:4px 0;padding-left:22px;display:grid;gap:4px}
+.dmean i{display:block;color:var(--soft)}
+.dsyn{margin:2px 0;font-size:14px}
+.dlinks{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.dlinks a{background:var(--tint);color:var(--blue);font-weight:700;text-decoration:none;border-radius:10px;padding:6px 12px;font-size:14px}
 </style>
 </head>
 <body>
@@ -235,6 +255,7 @@ a.part .what{display:block;color:var(--soft);font-size:15px}
     <div><h1>🎒 English Lessons</h1><p class="sub">Ipass Language Hub · choose a lesson to start.</p></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="pill" id="whoBtn" type="button">👤 <span id="who">Log in</span></button>
+      <button class="pill" type="button" id="dictBtn">📖 Dictionary</button>
       <a class="pill" href="#words">★ My words <span class="badge" id="wcount">0</span></a>
     </div>
   </div>
@@ -343,6 +364,11 @@ a.part .what{display:block;color:var(--soft);font-size:15px}
   </div>
 </div>
 
+<dialog id="dict" aria-labelledby="dictTitle">
+  <div class="dhead"><h2 id="dictTitle">📖 Dictionary</h2><button class="btn ghost sm" type="button" id="dictClose">Close</button></div>
+  <form class="dsearch" id="dictForm"><input id="dictQ" type="search" placeholder="Type an English word…" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" type="submit">Search</button></form>
+  <div id="dictOut"><p class="note">Look up any English word: pronunciation (US / UK), meanings, examples – and open it in the Cambridge Dictionary.</p></div>
+</dialog>
 <dialog id="signin">
   <form method="dialog" id="signForm">
     <h2 style="margin-top:0;font-family:Fredoka,sans-serif">👋 Log in</h2>
@@ -434,7 +460,7 @@ function renderList(){
     : !items.length ? '<li class="empty">No words match.</li>'
     : items.map(x => `<li>
         <div><span class="w" data-say="${esc(x.word)}">${esc(x.word)}</span>${x.vi?`<span class="vi">– ${esc(x.vi)}</span>`:''} ${x.box>=5?'<span class="lvl">✓ learned</span>':''}</div>
-        <div class="acts"><button class="btn ghost sm" type="button" data-say="${esc(x.word)}" title="Listen">🔊</button><button class="btn ghost sm" type="button" data-del="${esc(x.id)}" title="Delete">🗑</button></div>
+        <div class="acts"><button class="btn ghost sm" type="button" data-say="${esc(x.word)}" title="Listen">🔊</button><button class="btn ghost sm" type="button" data-dict="${esc(x.word)}" title="Dictionary">📖</button><button class="btn ghost sm" type="button" data-del="${esc(x.id)}" title="Delete">🗑</button></div>
         ${x.example?`<div class="ex">“${esc(x.example)}”</div>`:''}
         ${x.note?`<div class="src">${esc(x.note)}</div>`:''}
         <div class="src">${esc(source(x))}${x.topic && source(x)!=='My own words' && x.topic!==source(x) ? ' · '+esc(x.topic) : ''}</div></li>`).join('');
@@ -442,6 +468,7 @@ function renderList(){
 $('search').oninput = renderList;
 $('list').onclick = e => {
   const s = e.target.closest('[data-say]'); if(s) return say(s.dataset.say);
+  const dk = e.target.closest('[data-dict]'); if(dk) return openDict(dk.dataset.dict);
   const d = e.target.closest('[data-del]');
   if(d){ const x = bank.find(w=>w.id===d.dataset.del); if(x && confirm('Delete "'+x.word+'" from My words?')){ if(window.WordSync) WordSync.remove(student, x.word); bank = bank.filter(w=>w!==x); save(); refresh(); } }
 };
@@ -593,10 +620,27 @@ window.addEventListener('hashchange', route); route();
       const i = SOUNDS.indexOf(x), full = doneCount(x) >= 18;
       return `<button type="button" class="sbtn${full?' full':''}" data-s="${i}" aria-pressed="${x===cur}" title="${esc(x.key)}">/${esc(x.ipa)}/<small>${esc(x.key)}</small></button>`; }).join('')}</div></div>`).join('');
   }
+  // IPA with the target sound highlighted (same symbols as the chart)
+  const SYM = ['ɜːr','tʃ','dʒ','eɪ','aɪ','ɔɪ','aʊ','oʊ','iː','ɑː','ɔː','uː','ər'], VOW = 'iɪeæɑɔʊuʌəao';
+  function ipaTokens(ipa){
+    const out = []; let i = 0;
+    while(i < ipa.length){
+      const c = ipa[i]; if(c==='ˈ' || c==='ˌ'){ out.push([c, false]); i++; continue; }
+      let m = SYM.find(x => ipa.startsWith(x, i)); const nx = ipa[i + (m||'').length];
+      if(m && (m==='ər' || m==='ɜːr') && nx && VOW.includes(nx)) m = m==='ər' ? 'ə' : 'ɜː';   // r starts the next syllable
+      if(!m) m = c; out.push([m, true]); i += m.length;
+    }
+    return out;
+  }
+  function ipaHTML(word, target){
+    const ipa = (window.PRON_IPA||{})[word.toLowerCase()]; if(!ipa) return '';
+    const t = target.replace(/g/g,'ɡ');
+    return `<span class="wipa">/${ipaTokens(ipa).map(([x,ph]) => ph && x===t ? `<b>${esc(x)}</b>` : esc(x)).join('')}/</span>`;
+  }
   function itemHTML(kind, text, idx){
     const toks = tokens(text), passed = (done[cur.ipa]||{})[idx];
-    return `<div class="pitem${passed?' ok':''}" data-i="${idx}"><div class="prow"><span class="ptext">${toks.map((t,k)=> t.sp!==undefined ? t.sp : `<span class="tk" data-k="${k}">${esc(t.raw)}</span>`).join('')}</span>
-      <span class="pbtns"><button type="button" data-a="hear" title="Listen">🔊</button><button type="button" data-a="rec" title="Read aloud">🎤</button></span></div>
+    return `<div class="pitem${passed?' ok':''}" data-i="${idx}"><div class="prow"><span class="ptext">${toks.map((t,k)=> t.sp!==undefined ? t.sp : `<span class="tk" data-k="${k}">${esc(t.raw)}</span>`).join('')}${kind==='w' ? ipaHTML(text, cur.ipa) : ''}</span>
+      <span class="pbtns"><button type="button" data-a="hear" title="Listen">🔊</button><button type="button" data-a="rec" title="Read aloud">🎤</button>${kind==='w' ? `<button type="button" data-a="dict" title="Dictionary">📖</button>` : ''}</span></div>
       <div class="pres">${passed ? '✅ Done' : ''}</div></div>`;
   }
   function drawSound(){
@@ -650,6 +694,7 @@ window.addEventListener('hashchange', route); route();
   $('soundBox').addEventListener('click', e => {
     const b = e.target.closest('[data-a]'); if(!b) return; const box = b.closest('.pitem');
     if(b.dataset.a==='hear'){ stopRec(); speak(items(cur)[+box.dataset.i][1]); }
+    else if(b.dataset.a==='dict'){ stopRec(); window.openDict && openDict(items(cur)[+box.dataset.i][1]); }
     else record(box);
   });
   document.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => {
@@ -660,6 +705,52 @@ window.addEventListener('hashchange', route); route();
   window.__pronTest = {words, tokens, compare};
   drawPicker(); drawSound();
 })();
+
+// =================== Dictionary (Free Dictionary API + links to Cambridge) ===================
+const DICT_CACHE = {};
+function cambridge(w, vi){ return 'https://dictionary.cambridge.org/dictionary/' + (vi ? 'english-vietnamese/' : 'english/') + encodeURIComponent(w.toLowerCase().trim().replace(/\s+/g,'-')); }
+function openDict(word){ $('dict').showModal(); if(word){ $('dictQ').value = word; lookUp(word); } else { $('dictQ').focus(); } }
+window.openDict = openDict;
+$('dictBtn').onclick = () => openDict('');
+$('dictClose').onclick = () => $('dict').close();
+$('dict').addEventListener('click', e => { if(e.target === $('dict')) $('dict').close(); });
+$('dictForm').onsubmit = e => { e.preventDefault(); const w = $('dictQ').value.trim(); if(w) lookUp(w); };
+function playUrl(u){ try{ new Audio(u).play(); }catch(e){} }
+async function lookUp(word){
+  const w = word.trim(), out = $('dictOut'), key = w.toLowerCase();
+  const links = `<div class="dlinks"><a href="${cambridge(w,false)}" target="_blank" rel="noopener">Cambridge English ↗</a><a href="${cambridge(w,true)}" target="_blank" rel="noopener">Cambridge English–Vietnamese ↗</a></div>`;
+  out.innerHTML = '<p class="note">Looking up “' + esc(w) + '”…</p>';
+  let data = DICT_CACHE[key];
+  if(!data){
+    try{
+      const r = await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(key));
+      data = r.ok ? await r.json() : null; if(data) DICT_CACHE[key] = data;
+    }catch(e){ data = undefined; }
+  }
+  if(!data){
+    out.innerHTML = `<p>${data === undefined ? 'The dictionary could not be reached (check the internet).' : 'Sorry, “' + esc(w) + '” was not found here.'} Try the Cambridge Dictionary:</p>` + links; return;
+  }
+  // pronunciations: prefer one US and one UK entry with audio
+  const ph = data.flatMap(d => d.phonetics || []).filter(p => p.text || p.audio);
+  const pick = re => ph.find(p => p.audio && re.test(p.audio)) || null;
+  const us = pick(/-us\.mp3|_us_/i), uk = pick(/-uk\.mp3|_gb_|-gb\.mp3/i), any = ph.find(p => p.text);
+  const pron = [['🇺🇸 US', us], ['🇬🇧 UK', uk]].filter(([,p]) => p).map(([l,p]) => `<button type="button" class="dpr" data-au="${esc(p.audio)}">🔊 ${l} <span class="ipa">${esc(p.text || (any && any.text) || '')}</span></button>`).join('')
+    || (any ? `<span class="ipa">${esc(any.text)}</span> <button type="button" class="dpr" data-tts="${esc(w)}">🔊</button>` : `<button type="button" class="dpr" data-tts="${esc(w)}">🔊 Listen</button>`);
+  const meanings = data.flatMap(d => d.meanings || []);
+  const first = meanings[0] && meanings[0].definitions[0] ? meanings[0].definitions[0] : null;
+  out.innerHTML = `<div class="dword"><h3>${esc(data[0].word)}</h3><div class="dprs">${pron}</div>
+      <button class="btn sm" type="button" id="dictSave">+ Save to My words</button></div>
+    ${meanings.slice(0, 4).map(m => `<div class="dmean"><p class="dpos">${esc(m.partOfSpeech)}</p><ol>${m.definitions.slice(0, 3).map(d => `<li>${esc(d.definition)}${d.example ? `<i>“${esc(d.example)}”</i>` : ''}</li>`).join('')}</ol>
+      ${(m.synonyms||[]).length ? `<p class="dsyn"><b>Synonyms:</b> ${m.synonyms.slice(0,6).map(esc).join(', ')}</p>` : ''}</div>`).join('')}
+    ${links}`;
+  out.querySelectorAll('.dpr').forEach(b => b.onclick = () => b.dataset.au ? playUrl(b.dataset.au) : say(b.dataset.tts));
+  $('dictSave').onclick = () => {
+    if(!student) return askName();
+    if(bank.some(x => norm(x.word) === norm(data[0].word))){ $('dictSave').textContent = '✓ Already saved'; return; }
+    bank.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6), word:data[0].word, vi:'', note: first ? first.definition : '', example: first && first.example ? first.example : '', topic:'Dictionary', added:Date.now(), box:1, due:Date.now(), right:0, wrong:0});
+    save(); refresh(); $('dictSave').textContent = '✓ Saved';
+  };
+}
 }
 </script>
 <script src="grammar.js"></script>
