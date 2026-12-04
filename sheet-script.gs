@@ -11,8 +11,10 @@ const COL_ANSWER = 12, COL_UPGRADED = 13, COL_ID = 14;
 function doPost(e) {
   let d;
   try { d = JSON.parse(e.postData.contents); } catch (err) { return out({ ok: false, error: 'bad data' }); }
-  if (/^CHANGE-ME/.test(SECRET)) return out({ ok: false, error: 'wrong secret', why: 'SECRET in Apps Script was not changed' });
-  if (!d || String(d.secret || '').trim() !== SECRET.trim()) return out({ ok: false, error: 'wrong secret' });
+  // which sheet answered (helps the teacher find a wrong SHEET_URL); never says anything about the password itself
+  const sheetName = (() => { try { return SpreadsheetApp.getActiveSpreadsheet().getName(); } catch (err) { return '?'; } })();
+  if (/^CHANGE-ME/.test(SECRET)) return out({ ok: false, error: 'wrong secret', why: 'line 4 (SECRET) in Apps Script still says CHANGE-ME', sheet: sheetName, version: 7 });
+  if (!d || String(d.secret || '').trim() !== SECRET.trim()) return out({ ok: false, error: 'wrong secret', why: 'SECRET (line 4) is not the same as SHEET_SECRET in Cloudflare', sheet: sheetName, version: 7 });
   if (d.type === 'gemini') return gemini(d);
   if (/^(asg_|res_)/.test(d.type || '')) return classroom(d);
 

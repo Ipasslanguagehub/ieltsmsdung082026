@@ -278,6 +278,7 @@ dialog input{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border
 
 <script>window.ROLL_SPEAK_CONFIG = {aiUrl: "https://ielts082026.dothithanhdung.workers.dev"};  // this lesson site's own Worker (AI + Google Sheet)</script>
 <script src="https://ipasslanguagehub.github.io/Ieltsspeakingmsdung/wordsync.js"></script>
+<script src="progsync.js"></script>
 <script src="assign.js"></script>
 
 <script>
@@ -565,7 +566,11 @@ const SQ = [
 
 const PIPS = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 function drawDie(n){ $('die').innerHTML = Array.from({length:9},(_,i)=>`<i class="${(PIPS[n]||[]).includes(i)?'on':''}"></i>`).join(''); $('die').setAttribute('aria-label', n ? 'Dice: '+n : 'Dice'); }
-const doneSet = new Set(JSON.parse(store.get('l2_done')||'[]'));
+// questions answered: kept per student and on every device (progsync.js)
+const PS = window.ProgSync;
+const readDoneSet = () => PS ? new Set(PS.list('l2sp:').map(k => +k.slice(5))) : new Set(JSON.parse(store.get('l2_done')||'[]'));
+let doneSet = readDoneSet();
+if(PS) PS.watch(() => { doneSet = readDoneSet(); drawDots(); });
 function drawDots(){ $('doneDots').innerHTML = SQ.map((_,i)=>`<span class="${doneSet.has(i)?'done':''}" title="Question ${i+1}">${i+1}</span>`).join(''); }
 drawDie(5); drawDots();
 
@@ -662,7 +667,7 @@ function finishAns(){
     lastSaid = said; $('upBtn').disabled = false; $('sampleBtn').disabled = false;
     $('rsStatus').textContent = '👏 Well done! Look at the sample answer or upgrade your answer.';
     $('saidText').textContent = said;
-    doneSet.add(cur); store.set('l2_done', JSON.stringify([...doneSet])); drawDots();
+    doneSet.add(cur); if(PS) PS.mark('l2sp:' + cur); else store.set('l2_done', JSON.stringify([...doneSet])); drawDots();
     window.Assign && Assign.report('lesson2:speaking', doneSet.size, SQ.length, [{q: cur+1, s: SQ[cur].q, a: said, ok: true, c: ''}]);
     const speakSecs = Math.round((Date.now()-tStart)/1000);
     logged = sendLog({type:'attempt', id:attemptId, name:student.name, cls:student.cls, topic:'Lesson 2 Speaking', group:'Lesson 2 – Technology',

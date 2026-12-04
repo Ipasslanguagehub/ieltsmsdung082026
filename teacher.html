@@ -96,7 +96,7 @@ dialog.det{max-width:860px;width:94vw;max-height:88vh;overflow:auto}
     <h2 style="margin-top:0">🔒 Teacher log-in</h2>
     <p class="note">Type the teacher password you set in Apps Script (the line <code>TEACHER_PASSWORD</code>).</p>
     <form class="row" id="loginForm"><input type="password" id="tpass" placeholder="Teacher password" autocomplete="current-password" required><button class="btn" type="submit">Log in</button></form>
-    <p class="err" id="loginErr"></p>
+    <div class="err" id="loginErr"></div>
   </div>
 
   <div id="app" hidden>
@@ -126,6 +126,7 @@ dialog.det{max-width:860px;width:94vw;max-height:88vh;overflow:auto}
         <h3 style="margin:16px 0 0">Exercises <span class="badge" id="pickCount">0 selected</span></h3>
         <div id="picker"></div>
         <div class="savebar"><button class="btn green" type="submit" id="saveBtn">💾 Save assignment</button><button class="btn ghost" type="button" id="cancelEdit">Cancel</button><span id="saveMsg"></span><span class="note" id="saveHint"></span></div>
+        <div id="saveHelp"></div>
       </form>
     </div>
 
@@ -145,7 +146,15 @@ dialog.det{max-width:860px;width:94vw;max-height:88vh;overflow:auto}
 </div>
 
 <div class="toast" id="toast" hidden></div>
-<script>window.ROLL_SPEAK_CONFIG = {aiUrl: "https://ielts082026.dothithanhdung.workers.dev"};</script>
+<script>
+// explains "wrong secret" in plain words (what the sheet that answered says about itself)
+function secretHelp(e){
+  if(!e || e.message !== 'wrong secret') return '';
+  const v = e.version ? `<li>The sheet that answered is <b>${String(e.sheet||'?').replace(/[<>&]/g,'')}</b> (script version ${e.version}). If this is <b>not</b> the Class 082026 sheet, SHEET_URL in Cloudflare points to the wrong sheet.</li><li>Reason: ${String(e.why||'').replace(/[<>&]/g,'')}.</li>`
+    : `<li>The sheet that answered runs an <b>older script</b> (before version 7): the new code was saved but <b>Deploy → Manage deployments → Edit → New version</b> was not done, <b>or</b> SHEET_URL in Cloudflare points to another sheet.</li>`;
+  return `<div class="note" style="margin-top:8px;text-align:left"><b>What "wrong secret" means:</b> the Cloudflare Worker <b>ielts082026</b> and the Google Sheet script do not have the same password (this is <b>not</b> the teacher password).<ul style="margin:6px 0 0 18px">${v}<li>Fix: copy the text between the quotes on line 4 (<code>SECRET</code>) of Apps Script → Cloudflare → ielts082026 → Settings → Variables and Secrets → SHEET_SECRET → ✏️ → paste → <b>Deploy</b>.</li></ul></div>`;
+}
+window.ROLL_SPEAK_CONFIG = {aiUrl: "https://ielts082026.dothithanhdung.workers.dev"};</script>
 <script src="pron-data.js"></script>
 <script src="grammar.js"></script>
 <script src="listening.js"></script>
@@ -156,7 +165,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let tpass = sessionStorage.getItem('t_pass') || '', list = [], editing = null, report = null;
 const OLD = 'The Google Sheet that the Worker uses still has an OLD script (it does not know about assignments). Put the new sheet-script.gs (version 7) into THAT sheet and deploy a New version – or update SHEET_URL in Cloudflare to the link of the sheet that has version 7.';
-const api = body => Assign.call({...body, tpass}).catch(e => { throw new Error(e.message === 'OLD_SCRIPT' ? OLD : e.message); });
+const api = body => Assign.call({...body, tpass}).catch(e => { if(e.message === 'OLD_SCRIPT') throw new Error(OLD); throw e; });
 const fmt = d => d ? new Date(d).toLocaleString('en-GB', {weekday:'short', day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'}) : '–';
 const local = d => { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0,16); };
 
@@ -165,7 +174,7 @@ async function tryLogin(p){
   tpass = p; $('loginErr').textContent = 'Checking…';
   try{ const j = await api({type:'asg_all'}); list = j.assignments || []; sessionStorage.setItem('t_pass', p);
     $('loginBox').hidden = true; $('app').hidden = false; $('logout').hidden = false; $('loginErr').textContent = ''; drawList(); }
-  catch(e){ $('loginErr').textContent = /password|OLD script/i.test(e.message) ? '❌ ' + e.message : '❌ Could not connect: ' + e.message; sessionStorage.removeItem('t_pass'); }
+  catch(e){ $('loginErr').innerHTML = esc(/password|OLD script/i.test(e.message) ? '❌ ' + e.message : '❌ Could not connect: ' + e.message) + secretHelp(e); sessionStorage.removeItem('t_pass'); }
 }
 $('loginForm').onsubmit = e => { e.preventDefault(); tryLogin($('tpass').value); };
 $('logout').onclick = () => { sessionStorage.removeItem('t_pass'); location.reload(); };
@@ -224,7 +233,7 @@ let dirty = false;
 function count(){ const n = $('picker').querySelectorAll('input:checked').length; $('pickCount').textContent = n + ' selected'; $('saveHint').textContent = n ? n + ' exercise' + (n>1?'s':'') + ' selected' : 'Tick at least one exercise above'; }
 $('picker').addEventListener('change', () => { dirty = true; count(); });
 $('aform').addEventListener('input', () => { dirty = true; });
-function msg(t, kind){ $('saveMsg').textContent = t; $('saveMsg').className = kind || ''; }
+function msg(t, kind){ if(kind !== 'bad') $('saveHelp').innerHTML = ''; $('saveMsg').textContent = t; $('saveMsg').className = kind || ''; }
 function toast(t){ const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(el._t); el._t = setTimeout(() => el.hidden = true, 3500); }
 function leaveEdit(){ return !dirty || $('vEdit').hidden || confirm("You haven't saved this assignment. Leave without saving?"); }
 window.addEventListener('beforeunload', e => { if(dirty && !$('vEdit').hidden){ e.preventDefault(); e.returnValue = ''; } });
@@ -256,7 +265,7 @@ $('aform').onsubmit = async e => {
     if(!list.some(a => a.id === r.id)){ msg('⚠ Saved, but it does not come back in the list – check the Assignments tab in the Google Sheet.', 'bad'); $('saveBtn').disabled = false; return; }
     view('list');
     toast(start <= new Date() ? '✅ Saved – students can see it now' : '✅ Saved – students will see it from ' + fmt(start));
-  }catch(err){ msg('❌ Not saved: ' + err.message, 'bad'); }
+  }catch(err){ msg('❌ Not saved: ' + err.message, 'bad'); $('saveHelp').innerHTML = secretHelp(err); }
   $('saveBtn').disabled = false;
 };
 

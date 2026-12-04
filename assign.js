@@ -33,7 +33,11 @@
   async function call(body){
     const r = await fetch(URL_, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
     const j = await r.json().catch(() => ({}));
-    if(!j.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    if(!j.ok){
+      const err = new Error(j.error || ('HTTP ' + r.status));
+      err.why = j.why || ''; err.sheet = j.sheet || ''; err.version = j.version || 0;
+      throw err;
+    }
     // An old sheet script answers {ok:true} to everything without doing anything – catch that.
     const need = {asg_list: 'assignments', asg_all: 'assignments', asg_save: 'id', asg_report: 'assignment'}[body.type];
     if(need && !(need in j)) throw new Error('OLD_SCRIPT');
@@ -45,6 +49,7 @@
   let loaded = null, lastError = '', everLoaded = false;
   function load(){
     const st = student(); if(!st) return Promise.resolve(state);
+    if(state.who && state.who !== st.name + '|' + st.cls){ state = {assignments: [], results: []}; render(); }   // another student signed in here
     loaded = call({type:'asg_list', name: st.name, cls: st.cls}).then(j => {
       state = {assignments: j.assignments || [], results: j.results || [], who: st.name + '|' + st.cls}; everLoaded = true; lastError = '';
       try{ localStorage.setItem(CACHE, JSON.stringify(state)); }catch(e){}
@@ -102,5 +107,8 @@
 
   window.Assign = {load, report, catalogue, info, call, get state(){ return state; }};
   document.addEventListener('DOMContentLoaded', () => { render(); load(); });
+  // back to this tab (maybe after working on another device): get the latest scores
+  let lastLoad = Date.now();
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && Date.now() - lastLoad > 20000){ lastLoad = Date.now(); load(); } });
   setInterval(() => render(), 60000);     // keep the countdown fresh
 })();

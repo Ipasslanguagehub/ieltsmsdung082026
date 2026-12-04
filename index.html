@@ -474,6 +474,7 @@ a.part .what{display:block;color:var(--soft);font-size:15px}
 
 <script>window.ROLL_SPEAK_CONFIG = {aiUrl: "https://ielts082026.dothithanhdung.workers.dev"};  // this lesson site's own Worker (AI + Google Sheet)</script>
 <script src="https://ipasslanguagehub.github.io/Ieltsspeakingmsdung/wordsync.js"></script>
+<script src="progsync.js"></script>
 <script src="pron-data.js"></script>
 
 <script>
@@ -500,6 +501,8 @@ $('signForm').onsubmit = e => {
   if(name.length < 2){ e.preventDefault(); $('sErr').textContent = 'Please type your name.'; return; }
   if(code !== CLASS_CODE){ e.preventDefault(); $('sErr').textContent = 'Wrong class code. Please check with your teacher.'; $('sCls').select(); return; }
   student = {name, cls: CLASS_CODE}; store.set('rs_student', JSON.stringify(student)); refresh();
+  if(window.ProgSync) ProgSync.sync();   // load this student's progress from the other devices
+  if(window.Assign) Assign.load();
   if(NEXT) setTimeout(() => location.href = NEXT, 50);
 };
 $('signin').addEventListener('cancel', e => { if(!student) e.preventDefault(); });
@@ -657,8 +660,14 @@ window.addEventListener('hashchange', route); route(); window.addEventListener('
   const SOUNDS = window.PRON_SOUNDS || []; if(!SOUNDS.length) return;
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const DONE_KEY = 'pron_done_v1';
-  const done = (() => { try{ return JSON.parse(store.get(DONE_KEY)||'{}'); }catch(e){ return {}; } })();
-  const saveDone = () => store.set(DONE_KEY, JSON.stringify(done));
+  // progress is kept per student and on every device (progsync.js); without it, only in this browser
+  const PS = window.ProgSync;
+  const readDone = () => {
+    if(!PS) { try{ return JSON.parse(store.get(DONE_KEY)||'{}'); }catch(e){ return {}; } }
+    const d = {}; PS.list('pron:').forEach(k => { const i = k.lastIndexOf(':'), s = k.slice(5, i); (d[s] = d[s] || {})[k.slice(i+1)] = 1; }); return d;
+  };
+  let done = readDone();
+  const markDone = (ipa, idx) => { (done[ipa] = done[ipa] || {})[idx] = 1; if(PS) PS.mark(`pron:${ipa}:${idx}`); else store.set(DONE_KEY, JSON.stringify(done)); };
   let cur = SOUNDS[0], active = null;
 
   // ---- text → comparable words ----
@@ -781,7 +790,7 @@ window.addEventListener('hashchange', route); route(); window.addEventListener('
       const pct = Math.round(c.score*100);
       const msg = pct===100 ? '✅ <b>Excellent!</b>' : pct>=70 ? `👍 <b>${pct}%</b> – press 🔊, listen to the red word${c.bad.size>1?'s':''} and try again.` : `🔁 <b>${pct}%</b> – press 🔊 to listen first, then read slowly and clearly.`;
       res.innerHTML = msg + ` <span>· I heard: “${esc(c.heard)}”</span>`;
-      if(pct===100){ (done[cur.ipa] = done[cur.ipa] || {})[idx] = 1; saveDone(); box.classList.add('ok'); progress(); if(doneCount(cur)===18) drawPicker();
+      if(pct===100){ markDone(cur.ipa, idx); box.classList.add('ok'); progress(); if(doneCount(cur)===18) drawPicker();
         window.Assign && Assign.report('pron:' + cur.ipa, doneCount(cur), 18); }
     };
     try{ rec.start(); }catch(e){ stopRec(); }
@@ -802,6 +811,8 @@ window.addEventListener('hashchange', route); route(); window.addEventListener('
   });
   window.__pronTest = {words, tokens, compare};
   drawPicker(); drawSound();
+  // progress from another device arrived
+  if(PS) PS.watch(() => { done = readDone(); drawPicker(); if(!active) drawSound(); else progress(); });
 })();
 
 // =================== Dictionary (Free Dictionary API + links to Cambridge) ===================
