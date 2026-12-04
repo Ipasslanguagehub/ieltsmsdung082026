@@ -288,7 +288,7 @@ window.GRAMMAR = [
             ${t.rules.map(ruleHTML).join('')}
             ${t.note ? `<p class="gnote">⚠ ${t.note}</p>` : ''}
           </div>
-          ${t.exercises.map((ex,i) => ex.text ? `<div class="lpane" data-pane="text${i}" hidden></div>` : '').join('')}
+          ${t.exercises.map((ex,i) => (ex.text || ex.type === 'match') ? `<div class="lpane" data-pane="text${i}" hidden></div>` : '').join('')}
         </div>
         <div class="right">
           <div class="extabs">${t.exercises.map((ex,i) => `<button type="button" class="chip" data-ex="${i}" aria-pressed="${i===0}">✏️ Exercise ${i+1}</button>`).join('')}</div>
@@ -300,17 +300,18 @@ window.GRAMMAR = [
     function leftShow(which){
       L.querySelectorAll('[data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === (which==='rules'?'rules':'text')));
       L.querySelectorAll('.lpane').forEach(p => p.hidden = p.dataset.pane !== which);
+      root.querySelector('.gtwo').classList.toggle('textmode', which !== 'rules');   // phones: keep the cards / phrases pinned on top
     }
     function exShow(i){
       R.querySelectorAll('[data-ex]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.ex === i));
       R.querySelectorAll('.gex').forEach(g => g.hidden = +g.dataset.i !== i);
-      const hasText = !!t.exercises[i].text, tb = L.querySelector('[data-l=text]');
+      const ex = t.exercises[i], hasText = !!ex.text || ex.type === 'match', tb = L.querySelector('[data-l=text]');
       tb.hidden = !hasText;
-      if(hasText){ tb.textContent = '📄 ' + (t.exercises[i].textName || 'Text'); tb.dataset.target = 'text'+i; leftShow('text'+i); } else leftShow('rules');
+      if(hasText){ tb.textContent = ex.type === 'match' ? '🧩 A → B' : '📄 ' + (ex.textName || 'Text'); tb.dataset.target = 'text'+i; leftShow('text'+i); } else leftShow('rules');
     }
     L.querySelector('.ltabs').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if(!b) return; leftShow(b.dataset.l==='rules' ? 'rules' : b.dataset.target); });
     R.querySelector('.extabs').addEventListener('click', e => { const b = e.target.closest('[data-ex]'); if(b) exShow(+b.dataset.ex); });
-    R.querySelectorAll('.gex').forEach(box => { const i = +box.dataset.i, ex = t.exercises[i]; ex.type === 'match' ? matchEx(box, ex) : ex.type === 'choose' ? chooseEx(box, ex) : fillEx(box, ex, L.querySelector(`[data-pane=text${i}]`)); });
+    R.querySelectorAll('.gex').forEach(box => { const i = +box.dataset.i, ex = t.exercises[i]; ex.type === 'match' ? matchEx(box, ex, L.querySelector(`[data-pane=text${i}]`), L) : ex.type === 'choose' ? chooseEx(box, ex) : fillEx(box, ex, L.querySelector(`[data-pane=text${i}]`)); });
     exShow(0);
     window.scrollTo(0, root.getBoundingClientRect().top + window.scrollY - 10);
   }
@@ -350,38 +351,33 @@ window.GRAMMAR = [
 
   // ---------- Match (drag and drop): drag each ending from the box into the gap after the right start ----------
   // Works with mouse and touch (pointer events). Tap a card, then tap a gap, also works.
-  function matchEx(box, ex){
-    const area = box.querySelector('.gexbody');
-    let place, tries, picked = null;           // place: slot "g-a" → ending "g-b"
+  function matchEx(box, ex, pane, leftCol){
+    const area = box.querySelector('.gexbody');        // right: the box of cards
+    let place, tries, picked = null, order;           // place: slot "g-a" → ending "g-b"
     const slots = ex.groups.flatMap((g,gi) => g.a.map((_,ai) => gi+'-'+ai));
     const endText = id => { const [gi,bi] = id.split('-').map(Number); return ex.groups[gi].b[bi]; };
     const chip = id => `<span class="dchip${picked===id?' picked':''}" data-e="${id}">${esc(endText(id))}</span>`;
+    const inside = el => el && (area.contains(el) || pane.contains(el));
     function draw(){
       const used = new Set(Object.values(place));
       const pool = order.filter(id => !used.has(id));
-      area.innerHTML = `<div class="dpool" data-zone="pool">${pool.length ? pool.map(chip).join('') : '<span class="dempty">All cards are placed – press ✔ Check</span>'}</div>
-        ${ex.groups.map((g,gi) => `<div class="mgroup" data-g="${gi}"><span class="mnum">${gi+1}</span><div class="mrows">${g.a.map((a,ai) => { const sl = gi+'-'+ai;
-          return `<div class="mrow" data-slot-row="${sl}"><span class="mA">${esc(a)}</span><span class="dslot${place[sl]?' full':''}" data-slot="${sl}">${place[sl] ? chip(place[sl]) : '<span class="dhint">drop here</span>'}</span><p class="mwhy" hidden></p></div>`; }).join('')}</div></div>`).join('')}`;
+      area.innerHTML = `<p class="note" style="margin:0 0 8px">👈 Drag each card to a gap on the left (A), or tap a card and then tap a gap.</p>
+        <div class="dpool" data-zone="pool"><p class="dpoolh">B</p>${pool.length ? pool.map(chip).join('') : '<span class="dempty">All cards are placed – press ✔ Check</span>'}</div>`;
+      pane.innerHTML = `<p class="dpoolh" style="margin:0 0 6px">A</p>` + ex.groups.map((g,gi) => `<div class="mgroup" data-g="${gi}"><span class="mnum">${gi+1}</span><div class="mrows">${g.a.map((a,ai) => { const sl = gi+'-'+ai;
+          return `<div class="mrow" data-slot-row="${sl}"><span class="mA">${esc(a)}</span><span class="dslot${place[sl]?' full':''}" data-slot="${sl}">${place[sl] ? chip(place[sl]) : '<span class="dhint">drop here</span>'}</span><p class="mwhy" hidden></p></div>`; }).join('')}</div></div>`).join('');
       if(tries) mark(false);
     }
-    let order;
     function reset(){ place = {}; tries = 0; picked = null; order = shuffle(ex.groups.flatMap((g,gi) => g.b.map((_,bi) => gi+'-'+bi))); box.querySelector('.score').textContent = ''; draw(); }
-    // move ending `id` to slot `to` (or back to the pool when to === 'pool')
     function move(id, to){
       const from = Object.keys(place).find(k => place[k] === id);
       if(to === 'pool'){ if(from) delete place[from]; }
-      else{
-        const other = place[to];
-        if(from) delete place[from];
-        if(other && from) place[from] = other;      // swap with the card already there
-        place[to] = id;
-      }
+      else{ const other = place[to]; if(from) delete place[from]; if(other && from) place[from] = other; place[to] = id; }
       picked = null; draw();
     }
     function mark(show){
       let right = 0;
       slots.forEach(sl => {
-        const row = area.querySelector(`[data-slot-row="${sl}"]`), ok = place[sl] === sl, [gi,ai] = sl.split('-').map(Number);
+        const row = pane.querySelector(`[data-slot-row="${sl}"]`), ok = place[sl] === sl, [gi,ai] = sl.split('-').map(Number);
         if(ok) right++;
         row.classList.toggle('ok', ok); row.classList.toggle('no', !ok && !!place[sl]);
         const w = row.querySelector('.mwhy'), why = ex.groups[gi].why[ai];
@@ -396,50 +392,57 @@ window.GRAMMAR = [
     };
     box.querySelector('[data-act=reset]').onclick = reset;
 
-    // ----- dragging with mouse or finger -----
+    // ----- dragging with mouse or finger (from the right box to the left gaps, and back) -----
     let drag = null;
-    area.addEventListener('pointerdown', e => {
+    function down(e){
       const c = e.target.closest('.dchip'); if(!c || e.button > 0) return;
       drag = {id: c.dataset.e, el: c, x: e.clientX, y: e.clientY, moving: false, ghost: null, over: null};
       c.setPointerCapture && c.setPointerCapture(e.pointerId);
-    });
-    area.addEventListener('pointermove', e => {
+    }
+    function moveEv(e){
       if(!drag) return;
       if(!drag.moving){
         if(Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
         drag.moving = true;
         const r = drag.el.getBoundingClientRect();
-        drag.ghost = drag.el.cloneNode(true); drag.ghost.classList.add('ghost');
+        drag.ghost = drag.el.cloneNode(true); drag.ghost.classList.add('dghost');
         drag.ghost.style.width = r.width + 'px'; drag.dx = drag.x - r.left; drag.dy = drag.y - r.top;
         document.body.appendChild(drag.ghost); drag.el.classList.add('dragging');
       }
       e.preventDefault();
       drag.ghost.style.left = (e.clientX - drag.dx) + 'px'; drag.ghost.style.top = (e.clientY - drag.dy) + 'px';
-      // near the top / bottom of the screen: scroll the page so far-away gaps can be reached
       drag.cx = e.clientX; drag.cy = e.clientY;
+      // near an edge: scroll the page – or the left column when it scrolls on its own
       if(!drag.scroller) drag.scroller = setInterval(() => {
-        if(!drag) return; const edge = 70, h = window.innerHeight;
-        const v = drag.cy > h - edge ? (drag.cy - (h - edge)) / 3 : drag.cy < edge ? -(edge - drag.cy) / 3 : 0;
+        if(!drag) return; const edge = 50, h = window.innerHeight;
+        const lr = leftCol.getBoundingClientRect(), inLeft = drag.cx >= lr.left && drag.cx <= lr.right && leftCol.scrollHeight > leftCol.clientHeight + 2;
+        if(inLeft){
+          const v = drag.cy > lr.bottom - edge ? (drag.cy - (lr.bottom - edge)) / 4 : drag.cy < lr.top + edge ? -((lr.top + edge) - drag.cy) / 4 : 0;
+          if(v) leftCol.scrollTop += v;
+        }
+        const v = drag.cy > h - edge ? (drag.cy - (h - edge)) / 4 : drag.cy < edge ? -(edge - drag.cy) / 4 : 0;
         if(v) window.scrollBy(0, v);
       }, 16);
       const under = document.elementFromPoint(e.clientX, e.clientY);
       const zone = under && (under.closest('.dslot') || under.closest('.dpool'));
-      if(drag.over !== zone){ drag.over && drag.over.classList.remove('over'); drag.over = zone && area.contains(zone) ? zone : null; drag.over && drag.over.classList.add('over'); }
-    });
-    function endDrag(e, cancel){
+      if(drag.over !== zone){ drag.over && drag.over.classList.remove('over'); drag.over = inside(zone) ? zone : null; drag.over && drag.over.classList.add('over'); }
+    }
+    function up(e, cancel){
       if(!drag) return;
       const d = drag; drag = null; clearInterval(d.scroller);
       if(d.ghost) d.ghost.remove(); d.el.classList.remove('dragging'); d.over && d.over.classList.remove('over');
-      if(!d.moving){ picked = picked === d.id ? null : d.id; draw(); return; }       // a tap: pick / unpick the card
+      if(!d.moving){ picked = picked === d.id ? null : d.id; draw(); return; }
       if(!cancel && d.over) move(d.id, d.over.dataset.slot || 'pool');
     }
-    area.addEventListener('pointerup', e => endDrag(e, false));
-    area.addEventListener('pointercancel', e => endDrag(e, true));
-    // tap a card, then tap a gap (or the box) to put it there
-    area.addEventListener('click', e => {
+    function tap(e){
       if(!picked || e.target.closest('.dchip')) return;
       const zone = e.target.closest('.dslot') || e.target.closest('.dpool');
       if(zone) move(picked, zone.dataset.slot || 'pool');
+    }
+    [area, pane].forEach(el => {
+      el.addEventListener('pointerdown', down); el.addEventListener('pointermove', moveEv);
+      el.addEventListener('pointerup', e => up(e, false)); el.addEventListener('pointercancel', e => up(e, true));
+      el.addEventListener('click', tap);
     });
     reset();
   }

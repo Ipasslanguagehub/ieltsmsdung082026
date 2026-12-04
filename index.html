@@ -200,14 +200,13 @@ a.part .what{display:block;color:var(--soft);font-size:15px}
 .ltabs,.extabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .lpane .grule{margin-bottom:10px}
 .gtwo .gex{border-top:0;margin-top:0;padding-top:0}
-.dpool{display:flex;flex-wrap:wrap;gap:6px;min-height:54px;padding:8px;border:2px dashed var(--blue);border-radius:14px;background:var(--tint);margin-bottom:12px;z-index:3}
-@media(min-width:861px){.dpool{position:sticky;top:8px}}
+.dpool{display:flex;flex-wrap:wrap;gap:6px;min-height:54px;padding:8px;border:2px dashed var(--blue);border-radius:14px;background:var(--tint);margin-bottom:12px}
 .dpool.over{background:light-dark(#d4e0ff,#2f3d70)}
 .dempty{color:var(--soft);font-size:14px;align-self:center}
 .dchip{display:inline-block;background:var(--card);color:var(--ink);border:2px solid var(--blue);border-radius:10px;padding:5px 9px;font-size:14.5px;line-height:1.35;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 2px 0 rgba(0,0,0,.1)}
 .dchip.picked{background:var(--blue);color:#fff}
 .dchip.dragging{opacity:.35}
-.dchip.ghost{position:fixed;z-index:100;pointer-events:none;cursor:grabbing;transform:rotate(-2deg);box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.dchip.dghost{position:fixed;z-index:100;pointer-events:none;cursor:grabbing;transform:rotate(-2deg);box-shadow:0 10px 24px rgba(0,0,0,.25)}
 .dslot{display:flex;align-items:center;min-height:42px;border:2px dashed var(--line);border-radius:12px;padding:4px;transition:background .15s,border-color .15s}
 .dslot.full{border-style:solid;border-color:transparent;padding:0}
 .dslot.full .dchip{width:100%}
@@ -252,6 +251,16 @@ a.part .what{display:block;color:var(--soft);font-size:15px}
 .dmore summary{cursor:pointer;font:600 15px Fredoka,sans-serif;color:var(--soft)}
 .dmore ul{margin:6px 0;padding-left:20px;display:grid;gap:3px;font-size:14.5px;color:var(--soft)}
 .dpos2{font-style:italic;color:var(--blue)}
+.dpoolh{width:100%;margin:0;font:700 14px Fredoka,sans-serif;color:var(--blue)}
+.gtwo .lpane .mgroup{background:var(--card)}
+/* phones: when an exercise uses the left side (lines / email), pin the cards or phrase boxes on top */
+@media(max-width:860px){
+  .gtwo.textmode{display:flex;flex-direction:column}
+  .gtwo.textmode>.right{order:-1;position:sticky;top:0;z-index:6;background:var(--card);max-height:48vh;overflow:auto;padding-bottom:6px;border-bottom:2px solid var(--line);box-shadow:0 6px 10px -6px rgba(0,0,0,.25)}
+  .gtwo.textmode>.right .gex>.note,.gtwo.textmode>.right .gexbody>.note{display:none}
+  .gtwo.textmode>.right .gex>h4{font-size:15px}
+  .gtwo.textmode>.left .ltabs{margin-top:10px}
+}
 </style>
 </head>
 <body>
