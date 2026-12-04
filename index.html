@@ -298,16 +298,19 @@ a.part .what{display:block;color:var(--soft);font-size:15px}
 .lopt b{display:inline-block;width:22px;color:var(--blue)}
 .lopt[aria-pressed=true]{border-color:var(--blue);background:var(--blue);color:#fff}
 .lopt[aria-pressed=true] b{color:#fff}
-/* Listening: the questions scroll in their own box; the player stays in view */
+/* Listening: the questions scroll in their own box (height fitted to the screen by listening.js) */
 .lview{align-items:start}
-.lview>.right{max-height:calc(100vh - 40px);overflow-y:auto;overscroll-behavior:contain;padding-right:6px;position:sticky;top:12px;border-radius:14px}
-.lview>.right::-webkit-scrollbar{width:10px}.lview>.right::-webkit-scrollbar-thumb{background:var(--line);border-radius:10px}
-.lq-hint{margin:0 0 8px}
-.lview>.right .row{position:sticky;bottom:0;background:var(--card);padding:10px 0 4px;margin-top:0;border-top:2px solid var(--line)}
+.lqnav{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px}
+.lqjump{min-width:38px;height:34px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.lqjump:hover,.lqjump.on{border-color:var(--blue);color:var(--blue)}
+.lqarrows{margin-left:auto;display:flex;gap:6px}
+.lqbox{overflow-y:auto;overscroll-behavior:contain;border:2px solid var(--line);border-radius:14px;padding:8px 12px 8px 4px;scroll-behavior:smooth}
+.lqbox::-webkit-scrollbar{width:12px}.lqbox::-webkit-scrollbar-thumb{background:var(--line);border-radius:10px}
+.lq-hint{margin:6px 0 0;text-align:center}
 @media(max-width:860px){
   .lview>.left{position:sticky;top:0;z-index:6;background:var(--card);padding:6px 0 8px;box-shadow:0 8px 10px -8px rgba(0,0,0,.25)}
   .lview>.left .lplayer>.note:first-child{display:none}
-  .lview>.right{max-height:none;overflow:visible;position:static;padding-right:0}
+  .lqbox{overflow:visible;border:0;padding:0}
   .lq-hint{display:none}
 }
 </style>

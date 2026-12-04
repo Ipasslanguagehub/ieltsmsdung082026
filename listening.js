@@ -79,9 +79,11 @@ window.LISTENING = [
           </div>
         </div>
         <div class="right">
-          <p class="lq-hint note">⇅ Scroll here to see all the questions.</p>
-          <ol class="lq">${p.questions.map((q,i) => `<li class="lqi" data-i="${i}" value="${q.n || i+1}">${q.context ? `<p class="lctx">${esc(q.context)}</p>` : ''}<p class="lqq">${esc(q.q)}</p>
-            <div class="lopts">${q.opts.map((o,k) => `<button type="button" class="lopt" data-k="${k}"><b>${LET[k]}</b> ${esc(o)}</button>`).join('')}</div><p class="mwhy" hidden></p></li>`).join('')}</ol>
+          <div class="lqnav"><span class="note">Go to question:</span>${p.questions.map((q,i) => `<button type="button" class="lqjump" data-i="${i}">${q.n || i+1}</button>`).join('')}
+            <span class="lqarrows"><button type="button" class="btn ghost sm" id="lqUp" title="Previous question">▲</button><button type="button" class="btn ghost sm" id="lqDown" title="Next question">▼</button></span></div>
+          <div class="lqbox" id="lqBox"><ol class="lq">${p.questions.map((q,i) => `<li class="lqi" data-i="${i}" value="${q.n || i+1}">${q.context ? `<p class="lctx">${esc(q.context)}</p>` : ''}<p class="lqq">${esc(q.q)}</p>
+            <div class="lopts">${q.opts.map((o,k) => `<button type="button" class="lopt" data-k="${k}"><b>${LET[k]}</b> ${esc(o)}</button>`).join('')}</div><p class="mwhy" hidden></p></li>`).join('')}</ol></div>
+          <p class="lq-hint note">⇅ Scroll inside the box (or use ▲ ▼) to see all the questions.</p>
           <div class="row"><button class="btn" type="button" id="lqCheck">✔ Check</button><button class="btn ghost" type="button" id="lqReset">↺ Start again</button><span class="score" id="lqScore"></span></div>
           ${keySet ? '' : '<p class="note">ℹ Your teacher will add the answers soon – you can already listen and choose.</p>'}
         </div>
@@ -124,6 +126,34 @@ window.LISTENING = [
     $('lqReset').onclick = () => { pick = p.questions.map(() => null); tries = 0; $('lqScore').textContent = '';
       list.querySelectorAll('.lqi').forEach(li => { li.classList.remove('ok','no'); li.querySelector('.mwhy').hidden = true; li.querySelectorAll('.lopt').forEach(o => o.setAttribute('aria-pressed', false)); }); };
     window.scrollTo(0, root.getBoundingClientRect().top + window.scrollY - 10);
+    // ----- question box: fits the screen and scrolls; jump buttons and ▲ ▼ -----
+    const box = $('lqBox'), items = [...list.querySelectorAll('.lqi')];
+    const wide = () => window.innerWidth > 860;
+    const fit = () => {
+      if(!box.isConnected) return window.removeEventListener('resize', fit);
+      if(!wide()){ box.style.maxHeight = ''; return; }
+      const rootTop = root.getBoundingClientRect().top + window.scrollY - 10;
+      const boxTop = box.getBoundingClientRect().top + window.scrollY - rootTop;
+      const below = box.parentElement.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom;
+      box.style.maxHeight = Math.max(280, window.innerHeight - boxTop - below - 16) + 'px';
+    };
+    fit(); window.addEventListener('resize', fit);
+    const current = () => {
+      if(wide()){ const t = box.getBoundingClientRect().top; const k = items.findIndex(li => li.getBoundingClientRect().bottom > t + 30); return k < 0 ? items.length - 1 : k; }
+      const pl = root.querySelector('.lview>.left').getBoundingClientRect().bottom; const k = items.findIndex(li => li.getBoundingClientRect().bottom > pl + 30); return k < 0 ? items.length - 1 : k;
+    };
+    let last = null, lastT = 0;
+    const onScroll = () => { if(Date.now() - lastT > 900) last = null; };
+    box.addEventListener('scroll', onScroll); window.addEventListener('scroll', onScroll, {passive: true});
+    const go = i => {
+      i = Math.max(0, Math.min(items.length - 1, i)); const li = items[i]; last = i; lastT = Date.now();
+      if(wide()) box.scrollTo({top: li.offsetTop - box.querySelector('.lq').offsetTop, behavior: 'smooth'});
+      else { const pl = root.querySelector('.lview>.left').getBoundingClientRect().height; window.scrollTo({top: li.getBoundingClientRect().top + window.scrollY - pl - 8, behavior: 'smooth'}); }
+      root.querySelectorAll('.lqjump').forEach(b => b.classList.toggle('on', +b.dataset.i === i));
+    };
+    root.querySelector('.lqnav').onclick = e => { const b = e.target.closest('.lqjump'); if(b) go(+b.dataset.i); };
+    $('lqUp').onclick = () => go((last ?? current()) - 1);
+    $('lqDown').onclick = () => go((last ?? current()) + 1);
   }
 
   showList();
