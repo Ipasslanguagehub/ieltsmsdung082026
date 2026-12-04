@@ -128,7 +128,7 @@ h3{font-size:20px;margin:24px 0 8px}
 .rv .links{margin:0;padding-left:20px}
 .rv .links a{color:var(--blue);font-weight:700}
 /* Reading: text on one side, exercise on the other */
-.wrap:has(#p1:not([hidden])){max-width:1280px}
+.wrap:has(#p1:not([hidden])),.wrap:has(#p2:not([hidden])){max-width:1280px}
 .split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
 .split-text{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;border-radius:16px}
 @media(max-width:860px){.split{grid-template-columns:minmax(0,1fr)}.split-text{position:static;max-height:none;overflow:visible}}
@@ -191,6 +191,8 @@ dialog input{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border
   <section class="panel" id="p2" role="tabpanel" hidden>
     <h2>Activity 2 · Listening</h2>
     <p class="how">Listen to Kien, a Grade 11 student, talking about how often he uses his phone. Read the questions first, then listen and answer. You can listen as many times as you like.</p>
+    <div class="split">
+    <div class="split-text">
     <div class="player">
       <button class="btn" id="play" type="button">▶ Listen</button>
       <label>Voice <select id="voice" aria-label="Choose a voice"></select></label>
@@ -199,15 +201,22 @@ dialog input{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border
       <span class="note" id="listenInfo">Not played yet</span>
     </div>
     <p class="note" id="voiceNote"></p>
-    <h3>Questions</h3>
-    <ol class="qs" id="lisQ"></ol>
-    <div class="row"><button class="btn" id="lisCheck" type="button">✔ Check my answers</button><span class="score" id="lisScore"></span></div>
+    <p class="note" id="trWait">📄 The transcript will appear here after you check your answers.</p>
     <div id="lisAfter" hidden>
       <h3>📄 Transcript</h3>
       <p class="how">Select any word or phrase to save it to My words. The highlighted phrases are useful for your own speaking.</p>
       <div class="transcript sel" id="transcript"></div>
+    </div>
+    </div>
+    <div class="split-ex">
+    <h3 style="margin-top:0">Questions</h3>
+    <ol class="qs" id="lisQ"></ol>
+    <div class="row"><button class="btn" id="lisCheck" type="button">✔ Check my answers</button><span class="score" id="lisScore"></span></div>
+    <div id="lisWords" hidden>
       <h3>⭐ Useful words and phrases</h3>
       <ul class="words" id="lisWordList"></ul>
+    </div>
+    </div>
     </div>
   </section>
 
@@ -478,7 +487,7 @@ function showTranscript(){
     const ex = sentenceWith(all, w);
     return `<li><span><b>${esc(w)}</b> <span class="vi">– ${esc(vi)}</span></span><button class="btn sm" type="button" data-w="${esc(w)}" data-vi="${esc(vi)}" data-ex="${esc(ex)}">+ Save</button></li>`;
   }).join('');
-  $('lisAfter').hidden = false;
+  $('lisAfter').hidden = false; $('lisWords').hidden = false; $('trWait').hidden = true;
 }
 $('lisWordList').onclick = e => { const b = e.target.closest('button[data-w]'); if(b && saveWord(b.dataset.w, b.dataset.vi, b.dataset.ex)) b.textContent = '✓ Saved'; };
 

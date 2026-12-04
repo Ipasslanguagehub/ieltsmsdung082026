@@ -10,6 +10,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffc93c,#1b1a30);--card:light-dark(#fffdf6,#2a2848);--ink:light-dark(#1d1b2e,#f6f3ff);--soft:light-dark(#5a5670,#bdb8d8);
  --blue:light-dark(#2b59c3,#8fb0ff);--coral:#ff5a5f;--green:light-dark(#1f8a4c,#6fdc9a);--line:light-dark(#eadfc4,#3d3a63);--tint:light-dark(#e6edff,#26305a);--warm:light-dark(#fff1e6,#3a2a20)}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none !important}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif}
 h1,h2,h3,.btn,.chip{font-family:Fredoka,Nunito,system-ui,sans-serif}
 .wrap{max-width:860px;margin:0 auto;padding:clamp(24px,5vw,56px) max(4vw,14px) 60px}
@@ -76,15 +77,24 @@ dialog input{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border
 .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:start}
 @media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}
 .colh{font:600 22px Fredoka,sans-serif;margin:0 0 12px}
-.col-side{position:sticky;top:12px}
-@media(max-width:900px){.col-side{position:static}}
+.col-parts{display:grid;gap:14px;align-content:start}
+a.part{display:flex;gap:16px;align-items:center;background:var(--card);color:var(--ink);text-decoration:none;border-radius:22px;padding:18px 20px;box-shadow:0 6px 0 rgba(0,0,0,.08);transition:transform .15s}
+a.part:hover{transform:translateY(-3px)}
+a.part b{display:block;font:600 24px/1.15 Fredoka,sans-serif;margin-bottom:2px}
+a.part .what{display:block;color:var(--soft);font-size:15px}
+.pcount{display:block;font:600 14px Fredoka,sans-serif;color:var(--blue);margin-top:4px}
+.pbar{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:0}
+.pbar .pill{margin-bottom:8px}
 .stabs{display:flex;gap:6px;flex-wrap:wrap}
-.stab{border:0;border-radius:16px 16px 0 0;padding:11px 16px;background:light-dark(#ffe08a,#24223f);color:var(--ink);font:600 17px Fredoka,sans-serif;cursor:pointer}
+.stab{border:0;border-radius:16px 16px 0 0;padding:11px 16px;background:light-dark(#ffe08a,#24223f);color:var(--ink);font:600 17px Fredoka,sans-serif;cursor:pointer;text-decoration:none}
 .stab[aria-selected=true]{background:var(--card)}
-.spanel{background:var(--card);border-radius:0 24px 24px 24px;padding:clamp(16px,2.5vw,26px);box-shadow:0 6px 0 rgba(0,0,0,.08)}
+.spanel{background:var(--card);border-radius:0 24px 24px 24px;padding:clamp(16px,2.5vw,30px);box-shadow:0 6px 0 rgba(0,0,0,.08)}
 .spanel[hidden]{display:none}
-.col-side .bankbox{margin-top:0;max-height:calc(100vh - 90px);overflow:auto}
-@media(max-width:900px){.col-side .bankbox{max-height:none}}
+#partView .bankbox{margin-top:0}
+/* Theory on the left, practice on the right (stacked on phones) */
+.two-side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:26px;align-items:start}
+.two-side>.left{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+@media(max-width:860px){.two-side{grid-template-columns:minmax(0,1fr)}.two-side>.left{position:static;max-height:none;overflow:visible}}
 .soon{text-align:center;padding:40px 10px;color:var(--soft)}
 .soon .big{font-size:54px}
 .soon h3{font:600 26px Fredoka,sans-serif;color:var(--ink);margin:8px 0 6px}
@@ -116,6 +126,7 @@ dialog input{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border
 .shead .bigipa{font:700 40px "Lucida Sans Unicode","Segoe UI",sans-serif;min-width:74px;text-align:center}
 .shead p{margin:2px 0 0;font-size:15px}
 .pgh{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 8px}
+#soundBox>.pgh:first-child{margin-top:0}
 .pgh h3{margin:0;font:600 19px Fredoka,sans-serif}
 .wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
 .wgrid .prow{flex-direction:column;align-items:flex-start;gap:6px}
@@ -179,6 +190,16 @@ dialog input{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border
 .fgap.no{background:light-dark(#ffe6e6,#3a1d22);border-color:var(--coral)}
 .fwhy{font-size:14px;line-height:1.5;margin:12px 0 0;padding-left:22px}
 .fwhy li.ok::marker{color:var(--green)}.fwhy li.no::marker{color:var(--coral)}
+.gcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.gcard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;text-align:left;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:18px;padding:14px 16px;cursor:pointer;font:inherit;transition:transform .15s,border-color .15s}
+.gcard:hover{transform:translateY(-2px);border-color:var(--blue)}
+.gcard b{font:600 19px/1.3 Fredoka,sans-serif}
+.gcard .gmeta{grid-column:1;margin:0}
+.gcard .go{grid-row:1/3;grid-column:2;align-self:center}
+.gtop{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.ltabs,.extabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.lpane .grule{margin-bottom:10px}
+.gtwo .gex{border-top:0;margin-top:0;padding-top:0}
 </style>
 </head>
 <body>
@@ -191,7 +212,7 @@ dialog input{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border
     </div>
   </div>
 
-  <div class="layout">
+  <div class="layout" id="homeView">
     <!-- LEFT: lessons -->
     <main class="col-lessons">
       <h2 class="colh">📚 Lessons</h2>
@@ -210,13 +231,25 @@ dialog input{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border
       <p class="more">More speaking practice: <a href="https://ipasslanguagehub.github.io/Ieltsspeakingmsdung/" target="_blank" rel="noopener">🎲 Roll &amp; Speak</a></p>
     </main>
 
-    <!-- RIGHT: Word bank · Grammar · Pronunciation -->
-    <aside class="col-side">
+    <!-- RIGHT: practice parts – click one to open it full width -->
+    <aside class="col-parts">
+      <h2 class="colh">🧰 Practice</h2>
+      <a class="part" href="#words"><span class="ico">⭐</span><span><b>Word bank</b><span class="what">Your saved words from every lesson – list, flashcards and quiz.</span><span class="pcount" id="partWords"></span></span><span class="go">›</span></a>
+      <a class="part" href="#grammar"><span class="ico">📐</span><span><b>Grammar</b><span class="what">Short rules with practice exercises – tenses and more.</span></span><span class="go">›</span></a>
+      <a class="part" href="#pron"><span class="ico">🔊</span><span><b>Pronunciation</b><span class="what">Practise 41 sounds of English out loud, and watch videos.</span></span><span class="go">›</span></a>
+    </aside>
+  </div>
+
+  <!-- ONE PART at a time, full width -->
+  <div id="partView" hidden>
+    <div class="pbar">
+      <a class="pill" href="#">← Home</a>
       <div class="stabs" role="tablist">
-        <button class="stab" role="tab" type="button" data-tab="words" aria-selected="true">★ Word bank</button>
-        <button class="stab" role="tab" type="button" data-tab="grammar" aria-selected="false">📐 Grammar</button>
-        <button class="stab" role="tab" type="button" data-tab="pron" aria-selected="false">🔊 Pronunciation</button>
+        <a class="stab" role="tab" href="#words" data-tab="words" aria-selected="true">⭐ Word bank</a>
+        <a class="stab" role="tab" href="#grammar" data-tab="grammar" aria-selected="false">📐 Grammar</a>
+        <a class="stab" role="tab" href="#pron" data-tab="pron" aria-selected="false">🔊 Pronunciation</a>
       </div>
+    </div>
       <section class="spanel bankbox" id="words" role="tabpanel">
     <p class="note" style="margin:0">Every word you save in any lesson or in Roll &amp; Speak comes here – on any phone or computer where you use the same name and class. Click a word to hear it. <span id="syncState"></span></p>
     <div class="stats" id="stats"></div>
@@ -248,10 +281,13 @@ dialog input{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border
           <button class="chip" type="button" data-pt="practice" aria-pressed="true">🎯 Practice</button>
           <button class="chip" type="button" data-pt="videos" aria-pressed="false">📺 Videos</button>
         </div>
-        <div id="pPractice">
-          <p class="note" style="margin:0 0 10px">Choose a sound. Press 🔊 to listen, then 🎤 and read aloud. Words the app could not hear clearly turn <b class="bad-demo">red</b> – listen and try again!</p>
-          <div id="soundPick"></div>
-          <div id="soundBox"></div>
+        <div id="pPractice" class="two-side">
+          <div class="left">
+            <p class="note" style="margin:0 0 10px">Choose a sound. Press 🔊 to listen, then 🎤 and read aloud. Words the app could not hear clearly turn <b class="bad-demo">red</b> – listen and try again!</p>
+            <div id="soundPick"></div>
+            <div id="soundHead"></div>
+          </div>
+          <div class="right" id="soundBox"></div>
         </div>
         <div id="pVideos" hidden>
         <p class="note" style="margin:0 0 14px">Watch these videos to improve your sounds and intonation. Practise a little every day – say the words out loud with the teacher!</p>
@@ -277,7 +313,6 @@ dialog input{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border
         </div>
         </div>
       </section>
-    </aside>
   </div>
 </div>
 
@@ -350,7 +385,7 @@ function say(t){
 function refresh(){
   load();
   $('who').textContent = student ? student.name : 'Log in';
-  $('wcount').textContent = bank.length;
+  $('wcount').textContent = bank.length; if($('partWords')) $('partWords').textContent = student ? bank.length + (bank.length===1 ? ' word saved' : ' words saved') : '';
   if(!sources().includes(filter)) filter = 'All';
   const due = bank.filter(x => x.box<5 && x.due <= Date.now()).length, learned = bank.filter(x=>x.box>=5).length;
   $('stats').innerHTML = `<span class="stat"><b>${bank.length}</b>words</span><span class="stat"><b>${due}</b>to review today</span><span class="stat"><b>${learned}</b>learned</span>`;
@@ -453,15 +488,20 @@ if(window.WordSync) WordSync.watch(() => { if(mode==='list') refresh(); else $('
 $('signForm').addEventListener('submit', () => { if(window.WordSync) WordSync.schedule(100); });
 window.addEventListener('focus', () => { if(mode==='list') refresh(); else { const n = bank.length; load(); if(bank.length!==n) refresh(); } });
 
-// ---- Right panel tabs: Word bank · Grammar · Pronunciation ----
-function openTab(id){
-  if(!['words','grammar','pron'].includes(id)) return;
-  document.querySelectorAll('.stab').forEach(t => t.setAttribute('aria-selected', t.dataset.tab===id));
-  ['words','grammar','pron'].forEach(x => $(x).hidden = x!==id);
+// ---- Home (lessons + part cards) or ONE part full width: #words, #grammar, #pron ----
+const PARTS = ['words','grammar','pron'];
+function route(){
+  const h = location.hash.slice(1), inPart = PARTS.includes(h);
+  $('homeView').hidden = inPart; $('partView').hidden = !inPart;
+  if(inPart){
+    document.querySelectorAll('.stab').forEach(t => t.setAttribute('aria-selected', t.dataset.tab===h));
+    PARTS.forEach(x => $(x).hidden = x!==h);
+    window.scrollTo(0, 0);
+  }
+  $('partWords').textContent = student ? bank.length + (bank.length===1 ? ' word saved' : ' words saved') : '';
+  document.dispatchEvent(new CustomEvent('partchange', {detail: inPart ? h : ''}));
 }
-document.querySelectorAll('.stab').forEach(t => t.onclick = () => { openTab(t.dataset.tab); history.replaceState(null,'','#'+t.dataset.tab); });
-const fromHash = () => { const h = location.hash.slice(1); if(h){ openTab(h); if(window.innerWidth <= 900) $(h) && $(h).scrollIntoView({behavior:'smooth'}); } };
-window.addEventListener('hashchange', fromHash); fromHash();
+window.addEventListener('hashchange', route); route();
 
 // =================== Pronunciation practice ===================
 // Students read aloud; the browser's speech recognition writes what it heard; words it did not hear are highlighted.
@@ -535,10 +575,10 @@ window.addEventListener('hashchange', fromHash); fromHash();
   function drawSound(){
     const s = cur, list = items(s);
     const sec = (title, kind, from, n) => `<div class="pgh"><h3>${title}</h3></div><div class="${kind==='w'?'wgrid':''}" style="${kind==='w'?'':'display:grid;gap:8px'}">${list.slice(from, from+n).map((it,k)=>itemHTML(kind, it[1], from+k)).join('')}</div>`;
-    $('soundBox').innerHTML = `<div class="shead"><span class="bigipa">/${esc(s.ipa)}/</span><div><b>as in “${esc(s.key)}”</b> <button class="btn ghost sm" type="button" id="hearKey">🔊</button>
+    $('soundHead').innerHTML = `<div class="shead"><span class="bigipa">/${esc(s.ipa)}/</span><div><b>as in “${esc(s.key)}”</b> <button class="btn ghost sm" type="button" id="hearKey">🔊</button>
         <p>${esc(s.tip)}</p><p class="pprog" id="pprog"></p></div></div>
-      ${SR ? '' : '<p class="err">This browser cannot listen to your voice. Please use Google Chrome or Microsoft Edge (on a phone: Chrome).</p>'}
-      ${sec('Words', 'w', 0, 8)}${sec('Phrases', 'p', 8, 5)}${sec('Sentences', 's', 13, 5)}`;
+      ${SR ? '' : '<p class="err">This browser cannot listen to your voice. Please use Google Chrome or Microsoft Edge (on a phone: Chrome).</p>'}`;
+    $('soundBox').innerHTML = `${sec('Words', 'w', 0, 8)}${sec('Phrases', 'p', 8, 5)}${sec('Sentences', 's', 13, 5)}`;
     $('hearKey').onclick = () => speak(s.key, .8);
     progress();
   }
@@ -589,6 +629,7 @@ window.addEventListener('hashchange', fromHash); fromHash();
     document.querySelectorAll('[data-pt]').forEach(x => x.setAttribute('aria-pressed', x===b));
     $('pPractice').hidden = b.dataset.pt!=='practice'; $('pVideos').hidden = b.dataset.pt!=='videos'; stopRec();
   });
+  document.addEventListener('partchange', stopRec);
   window.__pronTest = {words, tokens, compare};
   drawPicker(); drawSound();
 })();
