@@ -31,6 +31,9 @@
     const r = await fetch(URL_, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
     const j = await r.json().catch(() => ({}));
     if(!j.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    // An old sheet script answers {ok:true} to everything without doing anything – catch that.
+    const need = {asg_list: 'assignments', asg_all: 'assignments', asg_save: 'id', asg_report: 'assignment'}[body.type];
+    if(need && !(need in j)) throw new Error('OLD_SCRIPT');
     return j;
   }
 
