@@ -81,9 +81,9 @@ window.LISTENING = [
         <div class="right">
           <div class="lqnav"><span class="note">Go to question:</span>${p.questions.map((q,i) => `<button type="button" class="lqjump" data-i="${i}">${q.n || i+1}</button>`).join('')}
             <span class="lqarrows"><button type="button" class="btn ghost sm" id="lqUp" title="Previous question">▲</button><button type="button" class="btn ghost sm" id="lqDown" title="Next question">▼</button></span></div>
-          <div class="lqbox" id="lqBox"><ol class="lq">${p.questions.map((q,i) => `<li class="lqi" data-i="${i}" value="${q.n || i+1}">${q.context ? `<p class="lctx">${esc(q.context)}</p>` : ''}<p class="lqq">${esc(q.q)}</p>
-            <div class="lopts">${q.opts.map((o,k) => `<button type="button" class="lopt" data-k="${k}"><b>${LET[k]}</b> ${esc(o)}</button>`).join('')}</div><p class="mwhy" hidden></p></li>`).join('')}</ol></div>
-          <p class="lq-hint note">⇅ Scroll inside the box (or use ▲ ▼) to see all the questions.</p>
+          <div class="lqwrap"><div class="lqbox" id="lqBox"><ol class="lq">${p.questions.map((q,i) => `<li class="lqi" data-i="${i}" value="${q.n || i+1}">${q.context ? `<p class="lctx">${esc(q.context)}</p>` : ''}<p class="lqq">${esc(q.q)}</p>
+            <div class="lopts">${q.opts.map((o,k) => `<button type="button" class="lopt" data-k="${k}"><b>${LET[k]}</b> ${esc(o)}</button>`).join('')}</div><p class="mwhy" hidden></p></li>`).join('')}</ol></div><div class="lqrail" aria-hidden="true"><div class="lqthumb"></div></div></div>
+          <p class="lq-hint note">⇅ Scroll inside the box, drag the blue bar on the right, or use ▲ ▼ to see all the questions.</p>
           <div class="row"><button class="btn" type="button" id="lqCheck">✔ Check</button><button class="btn ghost" type="button" id="lqReset">↺ Start again</button><span class="score" id="lqScore"></span></div>
           ${keySet ? '' : '<p class="note">ℹ Your teacher will add the answers soon – you can already listen and choose.</p>'}
         </div>
@@ -121,7 +121,8 @@ window.LISTENING = [
       });
       const total = p.questions.length;
       $('lqScore').textContent = `${right} / ${total}` + (right === total ? ' 🎉' : tries < 2 ? ' – listen again and change the red ones' : '');
-      window.Assign && Assign.report('listening:' + p.id, right, total);
+      const answers = p.questions.map((q,i) => ({q: q.n || i+1, s: q.q, a: pick[i] === null ? '' : LET[pick[i]] + ' ' + q.opts[pick[i]], ok: pick[i] === q.a, c: LET[q.a] + ' ' + q.opts[q.a]}));
+      window.Assign && Assign.report('listening:' + p.id, right, total, answers);
     };
     $('lqReset').onclick = () => { pick = p.questions.map(() => null); tries = 0; $('lqScore').textContent = '';
       list.querySelectorAll('.lqi').forEach(li => { li.classList.remove('ok','no'); li.querySelector('.mwhy').hidden = true; li.querySelectorAll('.lopt').forEach(o => o.setAttribute('aria-pressed', false)); }); };
@@ -130,14 +131,36 @@ window.LISTENING = [
     const box = $('lqBox'), items = [...list.querySelectorAll('.lqi')];
     const wide = () => window.innerWidth > 860;
     const fit = () => {
-      if(!box.isConnected) return window.removeEventListener('resize', fit);
+      if(!box.isConnected) return window.removeEventListener('resize', fitAll);
       if(!wide()){ box.style.maxHeight = ''; return; }
       const rootTop = root.getBoundingClientRect().top + window.scrollY - 10;
       const boxTop = box.getBoundingClientRect().top + window.scrollY - rootTop;
       const below = box.parentElement.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom;
       box.style.maxHeight = Math.max(280, window.innerHeight - boxTop - below - 16) + 'px';
     };
-    fit(); window.addEventListener('resize', fit);
+    // our own scrollbar on the right (always visible – Mac and some browsers hide the normal one)
+    const rail = root.querySelector('.lqrail'), thumb = rail.querySelector('.lqthumb');
+    const bar = () => {
+      const max = box.scrollHeight - box.clientHeight, H = rail.clientHeight;
+      rail.hidden = max <= 1 || !wide(); if(rail.hidden) return;
+      const h = Math.max(40, H * box.clientHeight / box.scrollHeight);
+      thumb.style.height = h + 'px'; thumb.style.top = ((H - h) * box.scrollTop / max) + 'px';
+    };
+    box.addEventListener('scroll', bar, {passive: true});
+    rail.addEventListener('pointerdown', e => {
+      e.preventDefault(); const H = rail.clientHeight, h = thumb.offsetHeight, max = box.scrollHeight - box.clientHeight;
+      const r = rail.getBoundingClientRect(), onThumb = e.target === thumb;
+      const grab = onThumb ? e.clientY - thumb.getBoundingClientRect().top : h / 2;
+      const to = y => { box.style.scrollBehavior = 'auto'; box.scrollTop = (y - r.top - grab) / Math.max(1, H - h) * max; };
+      if(!onThumb) to(e.clientY);
+      rail.classList.add('drag'); rail.setPointerCapture && rail.setPointerCapture(e.pointerId);
+      const mv = ev => to(ev.clientY);
+      const upf = () => { rail.classList.remove('drag'); box.style.scrollBehavior = ''; rail.removeEventListener('pointermove', mv); rail.removeEventListener('pointerup', upf); rail.removeEventListener('pointercancel', upf); };
+      rail.addEventListener('pointermove', mv); rail.addEventListener('pointerup', upf); rail.addEventListener('pointercancel', upf);
+    });
+    const fitAll = () => { fit(); bar(); };
+    fitAll(); window.addEventListener('resize', fitAll);
+    if(window.ResizeObserver) new ResizeObserver(bar).observe(box.querySelector('.lq'));
     const current = () => {
       if(wide()){ const t = box.getBoundingClientRect().top; const k = items.findIndex(li => li.getBoundingClientRect().bottom > t + 30); return k < 0 ? items.length - 1 : k; }
       const pl = root.querySelector('.lview>.left').getBoundingClientRect().bottom; const k = items.findIndex(li => li.getBoundingClientRect().bottom > pl + 30); return k < 0 ? items.length - 1 : k;

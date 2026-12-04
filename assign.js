@@ -57,15 +57,18 @@
   function best(item){ const r = state.results.filter(x => x.item === item); return r.length ? r.reduce((b,x) => (x.score/x.total) > (b.score/b.total) ? x : b) : null; }
 
   // ---------- report a result (only for assigned exercises) ----------
-  async function report(item, score, total){
+  // answers (optional) = [{q: number, s: question, a: student's answer, ok: true/false, c: correct answer}] – shown to the teacher
+  async function report(item, score, total, answers){
     const st = student(); if(!st || !total) return;
     if(!loaded) load(); try{ await loaded; }catch(e){}
     if(!assignedIds().has(item)) return;
     const prev = best(item);
     state.results.push({t: new Date().toISOString(), item, score, total}); render();
-    // don't flood the sheet: send when it's the first try or a better score
-    if(prev && score / total <= prev.score / prev.total) return;
-    try{ await call({type:'res_add', name: st.name, cls: st.cls, item, label: info(item).label, score, total}); }catch(e){}
+    // every check is sent when it carries answers (the teacher sees each try); otherwise only the first try or a better score
+    if(!answers && prev && score / total <= prev.score / prev.total) return;
+    const clip = v => String(v == null ? '' : v).slice(0, 400);
+    const ans = answers ? answers.slice(0, 60).map(x => ({q: clip(x.q), s: clip(x.s), a: clip(x.a), ok: !!x.ok, c: clip(x.c)})) : undefined;
+    try{ await call({type:'res_add', name: st.name, cls: st.cls, item, label: info(item).label, score, total, answers: ans}); }catch(e){}
   }
 
   // ---------- "My assignments" panel (homepage) ----------

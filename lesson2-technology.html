@@ -351,12 +351,14 @@ const LIS_Q = [
 function buildQs(el, list, pre){
   $(el).innerHTML = list.map((x,i)=>`<li id="${pre}${i}"><label for="${pre}in${i}">${esc(x.q)}</label><input id="${pre}in${i}" autocomplete="off"><p class="fb" hidden></p></li>`).join('');
 }
+let lastAns = [];   // the answers of the last check, for the teacher's report
 function check(list, pre, showAnswer){
   let right = 0;
   list.forEach((x,i)=>{
     const v = norm($(pre+'in'+i).value), li = $(pre+i), fb = li.querySelector('.fb');
     const good = !!v && x.ok.every(g => g.some(k => v.includes(norm(k))));
     if(good) right++;
+    lastAns.push({q: pre === 'v' ? 'V' + (i+1) : i+1, s: x.q, a: $(pre+'in'+i).value.trim(), ok: good, c: x.a});
     li.className = good ? 'ok' : 'no'; fb.hidden = false;
     fb.innerHTML = good ? '<span class="y">✓ Correct!</span> ' + (x.a.length > 15 ? esc(x.a) : '')
       : (showAnswer ? '<span class="n">✗ Answer:</span> '+esc(x.a) : '<span class="n">✗ Not quite – read again and try once more.</span>');
@@ -370,8 +372,8 @@ let readTries = 0;
 $('readCheck').onclick = () => {
   readTries++;
   const show = readTries >= 2;
-  const n = check(READ_Q,'r',show) + check(VOC_Q,'v',show);
-  window.Assign && Assign.report('lesson2:reading', n, 10);
+  lastAns = []; const n = check(READ_Q,'r',show) + check(VOC_Q,'v',show);
+  window.Assign && Assign.report('lesson2:reading', n, 10, lastAns);
   $('readScore').textContent = n + ' / 10' + (n===10 ? ' 🎉' : show ? '' : ' – fix the red ones and check again');
   if(show || n===10){ $('readCheck').textContent = '✔ Check again'; showReadWords(); }
 };
@@ -478,8 +480,8 @@ let lisTries = 0;
 $('lisCheck').onclick = () => {
   lisTries++;
   const show = lisTries >= 2;
-  const n = check(LIS_Q,'l',show);
-  window.Assign && Assign.report('lesson2:listening', n, 5);
+  lastAns = []; const n = check(LIS_Q,'l',show);
+  window.Assign && Assign.report('lesson2:listening', n, 5, lastAns);
   $('lisScore').textContent = n + ' / 5' + (n===5 ? ' 🎉' : show ? '' : ' – listen again and fix the red ones');
   if(show || n===5){ $('lisCheck').textContent = '✔ Check again'; showTranscript(); }
 };
@@ -661,7 +663,7 @@ function finishAns(){
     $('rsStatus').textContent = '👏 Well done! Look at the sample answer or upgrade your answer.';
     $('saidText').textContent = said;
     doneSet.add(cur); store.set('l2_done', JSON.stringify([...doneSet])); drawDots();
-    window.Assign && Assign.report('lesson2:speaking', doneSet.size, SQ.length);
+    window.Assign && Assign.report('lesson2:speaking', doneSet.size, SQ.length, [{q: cur+1, s: SQ[cur].q, a: said, ok: true, c: ''}]);
     const speakSecs = Math.round((Date.now()-tStart)/1000);
     logged = sendLog({type:'attempt', id:attemptId, name:student.name, cls:student.cls, topic:'Lesson 2 Speaking', group:'Lesson 2 – Technology',
       question:SQ[cur].q, listens:qListens, hint, thinkSecs:Math.round((tStart-tRolled)/1000), speakSecs, limitSecs:SPEAK_SECS,

@@ -313,7 +313,7 @@ window.GRAMMAR = [
     R.querySelector('.extabs').addEventListener('click', e => { const b = e.target.closest('[data-ex]'); if(b) exShow(+b.dataset.ex); });
     R.querySelectorAll('.gex').forEach(box => { const i = +box.dataset.i, ex = t.exercises[i]; ex.type === 'match' ? matchEx(box, ex, L.querySelector(`[data-pane=text${i}]`), L) : ex.type === 'choose' ? chooseEx(box, ex) : fillEx(box, ex, L.querySelector(`[data-pane=text${i}]`)); });
     // results of assigned exercises go to the teacher's report
-    R.querySelectorAll('.gex').forEach(box => box.addEventListener('scored', e => window.Assign && Assign.report(`grammar:${t.id}:${box.dataset.i}`, e.detail.right, e.detail.total)));
+    R.querySelectorAll('.gex').forEach(box => box.addEventListener('scored', e => window.Assign && Assign.report(`grammar:${t.id}:${box.dataset.i}`, e.detail.right, e.detail.total, e.detail.answers)));
     exShow(Math.min(+startEx || 0, t.exercises.length - 1));
     window.scrollTo(0, root.getBoundingClientRect().top + window.scrollY - 10);
   }
@@ -351,7 +351,8 @@ window.GRAMMAR = [
         w.innerHTML = ok ? '✓ ' + esc(it.why) : '✗ Answer: <b>' + esc(it.opts[it.a]) + '</b> – ' + esc(it.why);
       });
       box.querySelector('.score').textContent = `${right} / ${ex.items.length}` + (right === ex.items.length ? ' 🎉' : tries < 2 ? ' – fix the red ones and check again' : '');
-      box.dispatchEvent(new CustomEvent('scored', {detail: {right, total: ex.items.length}}));
+      const answers = ex.items.map((it,i) => ({q: i+1, s: it.s, a: pick[i] === null ? '' : it.opts[pick[i]], ok: pick[i] === it.a, c: it.opts[it.a]}));
+      box.dispatchEvent(new CustomEvent('scored', {detail: {right, total: ex.items.length, answers}}));
     };
     box.querySelector('[data-act=reset]').onclick = draw;
     draw();
@@ -397,7 +398,8 @@ window.GRAMMAR = [
     box.querySelector('[data-act=check]').onclick = () => {
       tries++; const right = mark(tries >= 2), total = slots.length;
       box.querySelector('.score').textContent = `${right} / ${total}` + (right === total ? ' 🎉' : tries < 2 ? ' – move the red ones and check again' : '');
-      box.dispatchEvent(new CustomEvent('scored', {detail: {right, total}}));
+      const answers = slots.map(sl => { const [gi,ai] = sl.split('-').map(Number); return {q: (gi+1) + (ex.groups[gi].a.length > 1 ? 'abcdefgh'[ai] : ''), s: ex.groups[gi].a[ai], a: place[sl] ? endText(place[sl]) : '', ok: place[sl] === sl, c: ex.groups[gi].b[ai]}; });
+      box.dispatchEvent(new CustomEvent('scored', {detail: {right, total, answers}}));
     };
     box.querySelector('[data-act=reset]').onclick = reset;
 
@@ -496,7 +498,8 @@ window.GRAMMAR = [
       tries++; const right = answers.filter((a,i) => i>0 && fill[i] === a).length, total = answers.length - 1;
       mark(tries >= 2 || right === total);
       box.querySelector('.score').textContent = `${right} / ${total}` + (right === total ? ' 🎉' : tries < 2 ? ' – fix the red ones and check again' : '');
-      box.dispatchEvent(new CustomEvent('scored', {detail: {right, total}}));
+      const sent = answers.map((a,i) => ({q: i+1, a: fill[i] || '', ok: fill[i] === a, c: a})).slice(1);
+      box.dispatchEvent(new CustomEvent('scored', {detail: {right, total, answers: sent}}));
     };
     box.querySelector('[data-act=reset]').onclick = draw;
     draw();
