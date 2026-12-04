@@ -6,15 +6,15 @@ window.LISTENING = [
   audio: "audio/listening-practice1.mp3",
   questions: [
    {n: 16, context: "You will hear a woman talking to a friend about getting to work.", q: "Why did the woman arrive at the office late?",
-    opts: ["The road was closed.", "There was a problem with her car.", "She couldn't find her car keys."], a: null},
+    opts: ["The road was closed.", "There was a problem with her car.", "She couldn't find her car keys."], a: 1},
    {n: 17, context: "You will hear a man, Peter, talking to a friend about his plans.", q: "Where will Peter be this Saturday?",
-    opts: ["at a party", "in another country", "on a boat"], a: null},
+    opts: ["at a party", "in another country", "on a boat"], a: 1},
    {n: 18, context: "You will hear a man talking about a music festival.", q: "What's different about the festival this year?",
-    opts: ["how long it is", "where it is", "when it is"], a: null},
+    opts: ["how long it is", "where it is", "when it is"], a: 1},
    {n: 19, context: "You will hear two people talking about their school days.", q: "Which subject did they both enjoy at school?",
-    opts: ["history", "geography", "science"], a: null},
+    opts: ["history", "geography", "science"], a: 0},
    {n: 20, context: "You will hear someone speaking to customers in a supermarket.", q: "What's cheaper in the supermarket this week?",
-    opts: ["desserts", "soft drinks", "fruit"], a: null},
+    opts: ["desserts", "soft drinks", "fruit"], a: 2},
   ]},
 ];
 
