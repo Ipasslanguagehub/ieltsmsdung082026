@@ -73,14 +73,16 @@ dialog{border:0;border-radius:22px;padding:24px;background:var(--card);color:var
 dialog::backdrop{background:rgba(20,18,40,.55)}
 dialog input{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:2px solid var(--line);margin:4px 0 12px;background:light-dark(#fff,#1f1d38);color:var(--ink)}
 .err{color:var(--coral);font-weight:700;min-height:1.4em;margin:0}
-.wrap{max-width:1240px}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:start}
-@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}
+.wrap{max-width:1400px}
+.layout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;align-items:start}
+@media(max-width:1150px){.layout{grid-template-columns:repeat(2,minmax(0,1fr))}.layout>.col-lessons{grid-column:1/-1}.col-lessons .lessons{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}}
+@media(max-width:700px){.layout{grid-template-columns:minmax(0,1fr)}}
 .colh{font:600 22px Fredoka,sans-serif;margin:0 0 12px}
 .col-parts{display:grid;gap:14px;align-content:start}
+.col-parts>.colh{margin-bottom:-2px}
 a.part{display:flex;gap:16px;align-items:center;background:var(--card);color:var(--ink);text-decoration:none;border-radius:22px;padding:18px 20px;box-shadow:0 6px 0 rgba(0,0,0,.08);transition:transform .15s}
 a.part:hover{transform:translateY(-3px)}
-a.part b{display:block;font:600 24px/1.15 Fredoka,sans-serif;margin-bottom:2px}
+a.part b{display:block;font:600 22px/1.15 Fredoka,sans-serif;margin-bottom:2px}
 a.part .what{display:block;color:var(--soft);font-size:15px}
 .pcount{display:block;font:600 14px Fredoka,sans-serif;color:var(--blue);margin-top:4px}
 .pbar{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:0}
@@ -290,15 +292,23 @@ a.part .what{display:block;color:var(--soft);font-size:15px}
           <span class="go">›</span>
         </a>
       </div>
-      <p class="more">More speaking practice: <a href="https://ipasslanguagehub.github.io/Ieltsspeakingmsdung/" target="_blank" rel="noopener">🎲 Roll &amp; Speak</a></p>
     </main>
 
     <!-- RIGHT: practice parts – click one to open it full width -->
     <aside class="col-parts">
-      <h2 class="colh">🧰 Practice</h2>
+      <h2 class="colh">🧩 English elements</h2>
       <a class="part" href="#words"><span class="ico">⭐</span><span><b>Word bank</b><span class="what">Your saved words from every lesson – list, flashcards and quiz.</span><span class="pcount" id="partWords"></span></span><span class="go">›</span></a>
       <a class="part" href="#grammar"><span class="ico">📐</span><span><b>Grammar</b><span class="what">Short rules with practice exercises – tenses and more.</span></span><span class="go">›</span></a>
       <a class="part" href="#pron"><span class="ico">🔊</span><span><b>Pronunciation</b><span class="what">Practise 41 sounds of English out loud, and watch videos.</span></span><span class="go">›</span></a>
+    </aside>
+
+    <!-- COLUMN 3: English skills -->
+    <aside class="col-parts">
+      <h2 class="colh">🎯 English skills</h2>
+      <a class="part" href="#listening"><span class="ico">🎧</span><span><b>Listening</b><span class="what">Listen to real English and answer questions.</span></span><span class="go">›</span></a>
+      <a class="part" href="https://ipasslanguagehub.github.io/Ieltsspeakingmsdung/" target="_blank" rel="noopener"><span class="ico">🎲</span><span><b>Speaking</b><span class="what">Roll &amp; Speak – roll the dice, answer IELTS questions and upgrade your answer.</span><span class="pcount">Opens Roll &amp; Speak ↗</span></span><span class="go">›</span></a>
+      <a class="part" href="#reading"><span class="ico">📖</span><span><b>Reading</b><span class="what">Read texts and check your understanding.</span></span><span class="go">›</span></a>
+      <a class="part" href="#writing"><span class="ico">✍️</span><span><b>Writing</b><span class="what">Write with clear models and useful language.</span></span><span class="go">›</span></a>
     </aside>
   </div>
 
@@ -307,9 +317,13 @@ a.part .what{display:block;color:var(--soft);font-size:15px}
     <div class="pbar">
       <a class="pill" href="#">← Home</a>
       <div class="stabs" role="tablist">
-        <a class="stab" role="tab" href="#words" data-tab="words" aria-selected="true">⭐ Word bank</a>
-        <a class="stab" role="tab" href="#grammar" data-tab="grammar" aria-selected="false">📐 Grammar</a>
-        <a class="stab" role="tab" href="#pron" data-tab="pron" aria-selected="false">🔊 Pronunciation</a>
+        <a class="stab" role="tab" href="#words" data-tab="words" data-group="elements" aria-selected="true">⭐ Word bank</a>
+        <a class="stab" role="tab" href="#grammar" data-tab="grammar" data-group="elements" aria-selected="false">📐 Grammar</a>
+        <a class="stab" role="tab" href="#pron" data-tab="pron" data-group="elements" aria-selected="false">🔊 Pronunciation</a>
+        <a class="stab" role="tab" href="#listening" data-tab="listening" data-group="skills" aria-selected="false">🎧 Listening</a>
+        <a class="stab" role="tab" href="https://ipasslanguagehub.github.io/Ieltsspeakingmsdung/" target="_blank" rel="noopener" data-group="skills">🎲 Speaking ↗</a>
+        <a class="stab" role="tab" href="#reading" data-tab="reading" data-group="skills" aria-selected="false">📖 Reading</a>
+        <a class="stab" role="tab" href="#writing" data-tab="writing" data-group="skills" aria-selected="false">✍️ Writing</a>
       </div>
     </div>
       <section class="spanel bankbox" id="words" role="tabpanel">
@@ -374,6 +388,15 @@ a.part .what{display:block;color:var(--soft);font-size:15px}
           </a>
         </div>
         </div>
+      </section>
+      <section class="spanel" id="listening" role="tabpanel" hidden>
+        <div class="soon"><span class="big">🎧</span><h3>Listening</h3><p>Coming soon – your teacher is preparing listening practice here.</p></div>
+      </section>
+      <section class="spanel" id="reading" role="tabpanel" hidden>
+        <div class="soon"><span class="big">📖</span><h3>Reading</h3><p>Coming soon – your teacher is preparing reading practice here.</p></div>
+      </section>
+      <section class="spanel" id="writing" role="tabpanel" hidden>
+        <div class="soon"><span class="big">✍️</span><h3>Writing</h3><p>Coming soon – your teacher is preparing writing practice here.</p></div>
       </section>
   </div>
 </div>
@@ -557,12 +580,14 @@ $('signForm').addEventListener('submit', () => { if(window.WordSync) WordSync.sc
 window.addEventListener('focus', () => { if(mode==='list') refresh(); else { const n = bank.length; load(); if(bank.length!==n) refresh(); } });
 
 // ---- Home (lessons + part cards) or ONE part full width: #words, #grammar, #pron ----
-const PARTS = ['words','grammar','pron'];
+const PARTS = ['words','grammar','pron','listening','reading','writing'];
+const SKILLS = ['listening','reading','writing'];
 function route(){
   const h = location.hash.slice(1), inPart = PARTS.includes(h);
   $('homeView').hidden = inPart; $('partView').hidden = !inPart;
   if(inPart){
-    document.querySelectorAll('.stab').forEach(t => t.setAttribute('aria-selected', t.dataset.tab===h));
+    const group = SKILLS.includes(h) ? 'skills' : 'elements';
+    document.querySelectorAll('.stab').forEach(t => { t.setAttribute('aria-selected', t.dataset.tab===h); t.hidden = t.dataset.group !== group; });
     PARTS.forEach(x => $(x).hidden = x!==h);
     window.scrollTo(0, 0);
   }
