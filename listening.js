@@ -136,15 +136,15 @@ window.LISTENING = [
       const rootTop = root.getBoundingClientRect().top + window.scrollY - 10;
       const boxTop = box.getBoundingClientRect().top + window.scrollY - rootTop;
       const below = box.parentElement.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom;
-      box.style.maxHeight = Math.max(280, window.innerHeight - boxTop - below - 16) + 'px';
+      box.style.maxHeight = Math.max(280, Math.min(600, window.innerHeight - boxTop - below - 16)) + 'px';   // never taller than 600px, so the questions always scroll
     };
     // our own scrollbar on the right (always visible – Mac and some browsers hide the normal one)
     const rail = root.querySelector('.lqrail'), thumb = rail.querySelector('.lqthumb');
     const bar = () => {
       const max = box.scrollHeight - box.clientHeight, H = rail.clientHeight;
-      rail.hidden = max <= 1 || !wide(); if(rail.hidden) return;
-      const h = Math.max(40, H * box.clientHeight / box.scrollHeight);
-      thumb.style.height = h + 'px'; thumb.style.top = ((H - h) * box.scrollTop / max) + 'px';
+      rail.hidden = !wide(); if(rail.hidden) return;
+      const h = max <= 1 ? H : Math.max(40, H * box.clientHeight / box.scrollHeight);
+      thumb.style.height = h + 'px'; thumb.style.top = (max <= 1 ? 0 : (H - h) * box.scrollTop / max) + 'px';
     };
     box.addEventListener('scroll', bar, {passive: true});
     rail.addEventListener('pointerdown', e => {
