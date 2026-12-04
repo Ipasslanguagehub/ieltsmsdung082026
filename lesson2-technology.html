@@ -278,6 +278,7 @@ dialog input{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border
 
 <script>window.ROLL_SPEAK_CONFIG = {aiUrl: "https://ielts082026.dothithanhdung.workers.dev"};  // this lesson site's own Worker (AI + Google Sheet)</script>
 <script src="https://ipasslanguagehub.github.io/Ieltsspeakingmsdung/wordsync.js"></script>
+<script src="assign.js"></script>
 
 <script>
 {
@@ -316,6 +317,9 @@ function sentenceWith(text, w){
 }
 
 // ---------- Tabs ----------
+const TAB_OF = {reading:'t1', listening:'t2', speaking:'t3'};
+window.addEventListener('load', () => { const t = TAB_OF[location.hash.slice(1)]; if(t) $(t).click(); });
+window.addEventListener('hashchange', () => { const t = TAB_OF[location.hash.slice(1)]; if(t) $(t).click(); });
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
   document.querySelectorAll('.tab').forEach(x => { x.setAttribute('aria-selected', x===t); $(x.dataset.p).hidden = x!==t; });
   stopTalk(); hidePop(); if(typeof rsStop==='function') rsStop();
@@ -367,6 +371,7 @@ $('readCheck').onclick = () => {
   readTries++;
   const show = readTries >= 2;
   const n = check(READ_Q,'r',show) + check(VOC_Q,'v',show);
+  window.Assign && Assign.report('lesson2:reading', n, 10);
   $('readScore').textContent = n + ' / 10' + (n===10 ? ' 🎉' : show ? '' : ' – fix the red ones and check again');
   if(show || n===10){ $('readCheck').textContent = '✔ Check again'; showReadWords(); }
 };
@@ -474,6 +479,7 @@ $('lisCheck').onclick = () => {
   lisTries++;
   const show = lisTries >= 2;
   const n = check(LIS_Q,'l',show);
+  window.Assign && Assign.report('lesson2:listening', n, 5);
   $('lisScore').textContent = n + ' / 5' + (n===5 ? ' 🎉' : show ? '' : ' – listen again and fix the red ones');
   if(show || n===5){ $('lisCheck').textContent = '✔ Check again'; showTranscript(); }
 };
@@ -655,6 +661,7 @@ function finishAns(){
     $('rsStatus').textContent = '👏 Well done! Look at the sample answer or upgrade your answer.';
     $('saidText').textContent = said;
     doneSet.add(cur); store.set('l2_done', JSON.stringify([...doneSet])); drawDots();
+    window.Assign && Assign.report('lesson2:speaking', doneSet.size, SQ.length);
     const speakSecs = Math.round((Date.now()-tStart)/1000);
     logged = sendLog({type:'attempt', id:attemptId, name:student.name, cls:student.cls, topic:'Lesson 2 Speaking', group:'Lesson 2 – Technology',
       question:SQ[cur].q, listens:qListens, hint, thinkSecs:Math.round((tStart-tRolled)/1000), speakSecs, limitSecs:SPEAK_SECS,

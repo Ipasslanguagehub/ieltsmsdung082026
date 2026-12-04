@@ -1,0 +1,91 @@
+// Assignments (student side): loads the class's current assignments, shows "My assignments",
+// and sends a result to the teacher's report when an assigned exercise is finished.
+// Data is kept in the Google Sheet through the Worker (/class). See teacher.html for the teacher side.
+(function(){
+  const URL_ = ((window.ROLL_SPEAK_CONFIG && window.ROLL_SPEAK_CONFIG.aiUrl) || 'https://ielts082026.dothithanhdung.workers.dev').replace(/\/+$/, '') + '/class';
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const student = () => { try{ const s = JSON.parse(localStorage.getItem('rs_student')||'null'); return s && s.name && s.cls ? s : null; }catch(e){ return null; } };
+  const CACHE = 'asg_cache_v1';
+
+  // ---------- catalogue of everything that can be assigned ----------
+  function catalogue(){
+    const list = [];
+    (window.GRAMMAR || []).forEach(sec => sec.topics.forEach(t => t.exercises.forEach((ex,i) => list.push({
+      id: `grammar:${t.id}:${i}`, group: 'Grammar', label: `${t.title} – Exercise ${i+1}`, link: `index.html#grammar/${t.id}/${i}` }))));
+    (window.PRON_SOUNDS || []).forEach(s => list.push({
+      id: `pron:${s.ipa}`, group: 'Pronunciation', label: `Pronunciation /${s.ipa}/ as in “${s.key}”`, link: `index.html#pron/${encodeURIComponent(s.ipa)}` }));
+    [['reading','Reading'],['listening','Listening'],['speaking','Speaking']].forEach(([k,n]) => list.push({
+      id: `lesson2:${k}`, group: 'Lesson 2 – Technology', label: `Lesson 2 · ${n}`, link: `lesson2-technology.html#${k}` }));
+    return list;
+  }
+  // labels known even on pages that don't load grammar / pronunciation data
+  const FALLBACK = id => {
+    const m = id.match(/^lesson2:(\w+)/); if(m) return {label: 'Lesson 2 · ' + m[1][0].toUpperCase() + m[1].slice(1), link: 'lesson2-technology.html#' + m[1]};
+    const g = id.match(/^grammar:([\w-]+):(\d+)/); if(g) return {label: 'Grammar – Exercise ' + (+g[2]+1), link: `index.html#grammar/${g[1]}/${g[2]}`};
+    const p = id.match(/^pron:(.+)/); if(p) return {label: 'Pronunciation /' + p[1] + '/', link: 'index.html#pron/' + encodeURIComponent(p[1])};
+    return {label: id, link: 'index.html'};
+  };
+  function info(id){ return catalogue().find(x => x.id === id) || FALLBACK(id); }
+
+  async function call(body){
+    const r = await fetch(URL_, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+    const j = await r.json().catch(() => ({}));
+    if(!j.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    return j;
+  }
+
+  // ---------- load ----------
+  let state = (() => { try{ return JSON.parse(localStorage.getItem(CACHE)||'null'); }catch(e){ return null; } })() || {assignments: [], results: []};
+  let loaded = null;
+  function load(){
+    const st = student(); if(!st) return Promise.resolve(state);
+    loaded = call({type:'asg_list', name: st.name, cls: st.cls}).then(j => {
+      state = {assignments: j.assignments || [], results: j.results || [], who: st.name + '|' + st.cls};
+      try{ localStorage.setItem(CACHE, JSON.stringify(state)); }catch(e){}
+      render(); return state;
+    }).catch(() => { render(true); return state; });
+    return loaded;
+  }
+  const active = () => state.assignments;   // started assignments; past ones stay visible (marked late) until the teacher deletes them
+  const assignedIds = () => new Set(active().flatMap(a => a.items));
+  function best(item){ const r = state.results.filter(x => x.item === item); return r.length ? r.reduce((b,x) => (x.score/x.total) > (b.score/b.total) ? x : b) : null; }
+
+  // ---------- report a result (only for assigned exercises) ----------
+  async function report(item, score, total){
+    const st = student(); if(!st || !total) return;
+    if(!loaded) load(); try{ await loaded; }catch(e){}
+    if(!assignedIds().has(item)) return;
+    const prev = best(item);
+    state.results.push({t: new Date().toISOString(), item, score, total}); render();
+    // don't flood the sheet: send when it's the first try or a better score
+    if(prev && score / total <= prev.score / prev.total) return;
+    try{ await call({type:'res_add', name: st.name, cls: st.cls, item, label: info(item).label, score, total}); }catch(e){}
+  }
+
+  // ---------- "My assignments" panel (homepage) ----------
+  function fmt(d){ return new Date(d).toLocaleString('en-GB', {weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}); }
+  function left(d){
+    const ms = new Date(d) - Date.now(); if(ms <= 0) return '⏰ Deadline passed';
+    const h = Math.floor(ms/3600000), dd = Math.floor(h/24);
+    return dd >= 1 ? `${dd} day${dd>1?'s':''} ${h%24} h left` : h >= 1 ? `${h} h ${Math.floor(ms/60000)%60} min left` : `${Math.max(1,Math.floor(ms/60000))} min left`;
+  }
+  function render(offline){
+    const box = document.getElementById('myAsg'); if(!box) return;
+    const st = student(); const list = active();
+    if(!st || !list.length){ box.hidden = true; return; }
+    box.hidden = false;
+    const sorted = list.slice().sort((a,b) => new Date(a.due||8e15) - new Date(b.due||8e15));
+    box.innerHTML = `<h2 class="colh">📌 My assignments</h2><div class="asg-list">${sorted.map(a => {
+      const done = a.items.filter(i => best(i)).length, late = a.due && new Date(a.due) < Date.now();
+      return `<div class="asg${done===a.items.length?' asg-done':''}${late?' asg-late':''}"><div class="asg-top"><b>${esc(a.title)}</b>
+        <span class="asg-due">${a.due ? `Due ${esc(fmt(a.due))} · <span class="asg-left">${esc(left(a.due))}</span>` : 'No deadline'}</span></div>
+        ${a.note ? `<p class="asg-note">${esc(a.note)}</p>` : ''}
+        <div class="asg-items">${a.items.map(i => { const b = best(i), x = info(i);
+          return `<a class="asg-item${b?' ok':''}" href="${esc(x.link)}">${b ? '✓' : '○'} ${esc(x.label)}${b ? ` <span class="asg-score">${b.score}/${b.total}</span>` : ''}</a>`; }).join('')}</div>
+        <p class="asg-prog">${done} / ${a.items.length} done${offline ? ' · ⚠ offline' : ''}</p></div>`; }).join('')}</div>`;
+  }
+
+  window.Assign = {load, report, catalogue, info, call, get state(){ return state; }};
+  document.addEventListener('DOMContentLoaded', () => { render(); load(); });
+  setInterval(() => render(), 60000);     // keep the countdown fresh
+})();

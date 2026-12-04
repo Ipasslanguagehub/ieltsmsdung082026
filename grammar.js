@@ -279,7 +279,7 @@ window.GRAMMAR = [
       ${r.keys ? `<p class="gkeys"><b>Key words:</b> ${esc(r.keys)}</p>` : ''}</div>`;
   }
 
-  function showTopic(t){
+  function showTopic(t, startEx){
     root.innerHTML = `<div class="gtop"><button type="button" class="btn ghost sm gback">← All topics</button><h2 class="colh" style="margin:0">${esc(t.title)}</h2></div>
       <div class="two-side gtwo">
         <div class="left">
@@ -312,9 +312,16 @@ window.GRAMMAR = [
     L.querySelector('.ltabs').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if(!b) return; leftShow(b.dataset.l==='rules' ? 'rules' : b.dataset.target); });
     R.querySelector('.extabs').addEventListener('click', e => { const b = e.target.closest('[data-ex]'); if(b) exShow(+b.dataset.ex); });
     R.querySelectorAll('.gex').forEach(box => { const i = +box.dataset.i, ex = t.exercises[i]; ex.type === 'match' ? matchEx(box, ex, L.querySelector(`[data-pane=text${i}]`), L) : ex.type === 'choose' ? chooseEx(box, ex) : fillEx(box, ex, L.querySelector(`[data-pane=text${i}]`)); });
-    exShow(0);
+    // results of assigned exercises go to the teacher's report
+    R.querySelectorAll('.gex').forEach(box => box.addEventListener('scored', e => window.Assign && Assign.report(`grammar:${t.id}:${box.dataset.i}`, e.detail.right, e.detail.total)));
+    exShow(Math.min(+startEx || 0, t.exercises.length - 1));
     window.scrollTo(0, root.getBoundingClientRect().top + window.scrollY - 10);
   }
+  // deep link: #grammar/<topic id>/<exercise number from 0>
+  document.addEventListener('partchange', e => {
+    const [part, tid, ex] = (e.detail && e.detail.path) || [];
+    if(part === 'grammar' && tid){ const t = topics.find(x => x.id === tid); if(t) showTopic(t, ex); }
+  });
 
   // ---------- Choose: tap the right word / form for each sentence ----------
   function chooseEx(box, ex){
@@ -344,6 +351,7 @@ window.GRAMMAR = [
         w.innerHTML = ok ? '✓ ' + esc(it.why) : '✗ Answer: <b>' + esc(it.opts[it.a]) + '</b> – ' + esc(it.why);
       });
       box.querySelector('.score').textContent = `${right} / ${ex.items.length}` + (right === ex.items.length ? ' 🎉' : tries < 2 ? ' – fix the red ones and check again' : '');
+      box.dispatchEvent(new CustomEvent('scored', {detail: {right, total: ex.items.length}}));
     };
     box.querySelector('[data-act=reset]').onclick = draw;
     draw();
@@ -389,6 +397,7 @@ window.GRAMMAR = [
     box.querySelector('[data-act=check]').onclick = () => {
       tries++; const right = mark(tries >= 2), total = slots.length;
       box.querySelector('.score').textContent = `${right} / ${total}` + (right === total ? ' 🎉' : tries < 2 ? ' – move the red ones and check again' : '');
+      box.dispatchEvent(new CustomEvent('scored', {detail: {right, total}}));
     };
     box.querySelector('[data-act=reset]').onclick = reset;
 
@@ -487,6 +496,7 @@ window.GRAMMAR = [
       tries++; const right = answers.filter((a,i) => i>0 && fill[i] === a).length, total = answers.length - 1;
       mark(tries >= 2 || right === total);
       box.querySelector('.score').textContent = `${right} / ${total}` + (right === total ? ' 🎉' : tries < 2 ? ' – fix the red ones and check again' : '');
+      box.dispatchEvent(new CustomEvent('scored', {detail: {right, total}}));
     };
     box.querySelector('[data-act=reset]').onclick = draw;
     draw();

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Teacher – Assignments &amp; reports</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffc93c,#1b1a30);--card:light-dark(#fffdf6,#2a2848);--ink:light-dark(#1d1b2e,#f6f3ff);--soft:light-dark(#5a5670,#bdb8d8);
+ --blue:light-dark(#2b59c3,#8fb0ff);--coral:#ff5a5f;--green:light-dark(#1f8a4c,#6fdc9a);--line:light-dark(#eadfc4,#3d3a63);--tint:light-dark(#e6edff,#26305a);--warm:light-dark(#fff1e6,#3a2a20)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none !important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif}
+h1,h2,h3,.btn{font-family:Fredoka,Nunito,system-ui,sans-serif}
+.wrap{max-width:1300px;margin:0 auto;padding:clamp(20px,4vw,44px) max(3vw,14px) 60px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font:700 clamp(28px,4vw,40px)/1.1 Fredoka,sans-serif;margin:0}
+.card{background:var(--card);border-radius:22px;padding:clamp(16px,2.5vw,26px);box-shadow:0 6px 0 rgba(0,0,0,.08);margin-top:18px}
+.btn{border:0;border-radius:12px;padding:9px 16px;font-size:16px;font-weight:600;cursor:pointer;background:var(--blue);color:#fff;text-decoration:none;display:inline-block}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.btn.coral{background:var(--coral)}.btn.green{background:var(--green)}
+.btn.sm{padding:4px 10px;font-size:14px;border-radius:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.note{color:var(--soft);font-size:14.5px}
+.err{color:var(--coral);font-weight:700}
+input,select,textarea{font:inherit;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:light-dark(#fff,#1f1d38);color:var(--ink)}
+label.f{display:grid;gap:4px;font-weight:700;font-size:14.5px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.tabs{display:flex;gap:8px;margin-top:18px}
+.tab{border:0;border-radius:14px;padding:9px 16px;background:light-dark(#ffe08a,#24223f);color:var(--ink);font:600 16px Fredoka,sans-serif;cursor:pointer}
+.tab[aria-selected=true]{background:var(--card)}
+/* picker */
+.pick{border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:10px}
+.pick h3{margin:0 0 6px;font-size:17px;display:flex;justify-content:space-between;gap:8px}
+.pick .opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{display:inline-flex;gap:6px;align-items:center;border:2px solid var(--line);border-radius:10px;padding:4px 10px;cursor:pointer;font-size:14.5px;user-select:none}
+.opt:has(input:checked){border-color:var(--blue);background:var(--tint)}
+.opt input{margin:0}
+.topicname{width:100%;font-weight:700;font-size:14px;color:var(--soft);margin:6px 0 2px}
+/* list */
+.alist{display:grid;gap:12px}
+.acard{border:2px solid var(--line);border-left:8px solid var(--blue);border-radius:16px;padding:12px 14px}
+.acard.past{border-left-color:var(--soft)}.acard.future{border-left-color:#e3a008}
+.acard h3{margin:0;font-size:19px}
+.badge{display:inline-block;border-radius:999px;padding:1px 9px;font:700 12px Nunito,sans-serif;background:var(--tint);color:var(--blue);margin-left:6px;vertical-align:middle}
+.acard .meta{font-size:14px;color:var(--soft);margin:2px 0 8px}
+/* report */
+.sumrow{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.sum{background:var(--tint);border-radius:12px;padding:8px 14px;font-size:14.5px}
+.sum b{font:700 22px Fredoka,sans-serif;margin-right:4px}
+.tbl-wrap{overflow:auto;max-height:70vh;border:2px solid var(--line);border-radius:14px}
+table.rep{border-collapse:separate;border-spacing:0;font-size:14px;min-width:100%}
+.rep th,.rep td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:6px 8px;text-align:center;white-space:nowrap}
+.rep thead th{position:sticky;top:0;background:light-dark(#ffe08a,#3a3520);z-index:2;font:600 13px Fredoka,sans-serif;white-space:normal;min-width:90px;max-width:160px;vertical-align:bottom}
+.rep td:first-child,.rep th:first-child{position:sticky;left:0;background:var(--card);text-align:left;z-index:1;font-weight:700}
+.rep thead th:first-child{z-index:3;background:light-dark(#ffe08a,#3a3520)}
+.c-full{background:light-dark(#d9f2e1,#1d3a2a)}.c-part{background:light-dark(#fff4d6,#3a3520)}.c-low{background:light-dark(#ffe1e1,#3a1d22)}.c-none{color:var(--soft)}
+.small{display:block;font-size:11.5px;color:var(--soft);font-weight:400}
+.late{color:var(--coral);font-weight:700}
+dialog{border:0;border-radius:22px;padding:24px;background:var(--card);color:var(--ink);max-width:420px;width:92vw}
+dialog::backdrop{background:rgba(20,18,40,.55)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div><h1>👩‍🏫 Teacher – Assignments &amp; reports</h1><p class="note" style="margin:4px 0 0">Ipass Language Hub · <a href="./" style="color:var(--ink)">back to the lessons</a></p></div>
+    <button class="btn ghost sm" id="logout" type="button" hidden>Log out</button>
+  </div>
+
+  <!-- login -->
+  <div class="card" id="loginBox">
+    <h2 style="margin-top:0">🔒 Teacher log-in</h2>
+    <p class="note">Type the teacher password you set in Apps Script (the line <code>TEACHER_PASSWORD</code>).</p>
+    <form class="row" id="loginForm"><input type="password" id="tpass" placeholder="Teacher password" autocomplete="current-password" required><button class="btn" type="submit">Log in</button></form>
+    <p class="err" id="loginErr"></p>
+  </div>
+
+  <div id="app" hidden>
+    <div class="tabs" role="tablist">
+      <button class="tab" type="button" data-v="list" aria-selected="true">📋 Assignments</button>
+      <button class="tab" type="button" data-v="edit" aria-selected="false">➕ New assignment</button>
+    </div>
+
+    <!-- list -->
+    <div class="card" id="vList">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">📋 Assignments</h2><button class="btn ghost sm" type="button" id="reload">↻ Refresh</button></div>
+      <p class="note" id="listMsg"></p>
+      <div class="alist" id="alist"></div>
+    </div>
+
+    <!-- create / edit -->
+    <div class="card" id="vEdit" hidden>
+      <h2 style="margin-top:0" id="editTitle">➕ New assignment</h2>
+      <form id="aform">
+        <div class="grid2">
+          <label class="f">Title<input id="fTitle" required placeholder="e.g. Week 12 – Present Perfect"></label>
+          <label class="f">Class code<input id="fCls" required value="082026"></label>
+          <label class="f">Start (students see it from)<input id="fStart" type="datetime-local" required></label>
+          <label class="f">Deadline<input id="fDue" type="datetime-local" required></label>
+        </div>
+        <label class="f" style="margin-top:12px">Note for students (optional)<textarea id="fNote" rows="2" placeholder="e.g. Do Exercise 1 and 2 before Friday's lesson."></textarea></label>
+        <h3 style="margin:16px 0 0">Exercises <span class="badge" id="pickCount">0 selected</span></h3>
+        <div id="picker"></div>
+        <div class="row" style="margin-top:16px"><button class="btn green" type="submit" id="saveBtn">💾 Save assignment</button><button class="btn ghost" type="button" id="cancelEdit">Cancel</button><span class="note" id="saveMsg"></span></div>
+      </form>
+    </div>
+
+    <!-- report -->
+    <div class="card" id="vReport" hidden>
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0" id="repTitle">📊 Report</h2>
+        <div class="row"><button class="btn ghost sm" type="button" id="repReload">↻ Refresh</button><button class="btn ghost sm" type="button" id="csv">⬇ Download CSV</button><button class="btn ghost sm" type="button" id="repBack">← Assignments</button></div></div>
+      <p class="note" id="repMeta"></p>
+      <div class="sumrow" id="repSum"></div>
+      <div class="tbl-wrap"><table class="rep" id="repTable"></table></div>
+      <p class="note">Each cell = the student's best score · number of tries · <span class="late">⏰</span> = first done after the deadline. Students appear when they have logged in on the lesson site with this class code (and saved a word or done an exercise).</p>
+    </div>
+  </div>
+</div>
+
+<script>window.ROLL_SPEAK_CONFIG = {aiUrl: "https://ielts082026.dothithanhdung.workers.dev"};</script>
+<script src="pron-data.js"></script>
+<script src="grammar.js"></script>
+<script src="assign.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let tpass = sessionStorage.getItem('t_pass') || '', list = [], editing = null, report = null;
+const api = body => Assign.call({...body, tpass});
+const fmt = d => d ? new Date(d).toLocaleString('en-GB', {weekday:'short', day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'}) : '–';
+const local = d => { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0,16); };
+
+// ---------- login ----------
+async function tryLogin(p){
+  tpass = p; $('loginErr').textContent = 'Checking…';
+  try{ const j = await api({type:'asg_all'}); list = j.assignments || []; sessionStorage.setItem('t_pass', p);
+    $('loginBox').hidden = true; $('app').hidden = false; $('logout').hidden = false; $('loginErr').textContent = ''; drawList(); }
+  catch(e){ $('loginErr').textContent = /password/i.test(e.message) ? '❌ ' + e.message : '❌ Could not connect: ' + e.message; sessionStorage.removeItem('t_pass'); }
+}
+$('loginForm').onsubmit = e => { e.preventDefault(); tryLogin($('tpass').value); };
+$('logout').onclick = () => { sessionStorage.removeItem('t_pass'); location.reload(); };
+if(tpass) tryLogin(tpass);
+
+// ---------- views ----------
+function view(v){
+  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.v === v));
+  $('vList').hidden = v !== 'list'; $('vEdit').hidden = v !== 'edit'; $('vReport').hidden = v !== 'report';
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => { if(t.dataset.v === 'edit') openEdit(null); else view('list'); });
+
+// ---------- list ----------
+async function reloadList(){ $('listMsg').textContent = 'Loading…'; try{ list = (await api({type:'asg_all'})).assignments || []; $('listMsg').textContent = ''; drawList(); }catch(e){ $('listMsg').textContent = '❌ ' + e.message; } }
+$('reload').onclick = reloadList;
+function status(a){ const now = Date.now(); return new Date(a.start) > now ? 'future' : a.due && new Date(a.due) < now ? 'past' : 'now'; }
+function drawList(){
+  const order = {now:0, future:1, past:2};
+  const L = list.slice().sort((a,b) => order[status(a)] - order[status(b)] || new Date(a.due) - new Date(b.due));
+  $('alist').innerHTML = L.length ? L.map(a => { const st = status(a);
+    return `<div class="acard ${st}"><h3>${esc(a.title)} <span class="badge">${st==='now'?'Open':st==='future'?'Not started yet':'Finished'}</span></h3>
+      <p class="meta">Class ${esc(a.cls)} · ${fmt(a.start)} → <b>${fmt(a.due)}</b> · ${a.items.length} exercise${a.items.length>1?'s':''}</p>
+      ${a.note ? `<p style="margin:0 0 8px">${esc(a.note)}</p>` : ''}
+      <div class="row"><button class="btn sm" type="button" data-rep="${esc(a.id)}">📊 Report</button><button class="btn ghost sm" type="button" data-edit="${esc(a.id)}">✏️ Edit</button><button class="btn ghost sm" type="button" data-copy="${esc(a.id)}">⧉ Copy</button><button class="btn ghost sm" type="button" data-del="${esc(a.id)}">🗑 Delete</button></div></div>`; }).join('')
+    : '<p class="note">No assignments yet. Press ➕ New assignment.</p>';
+}
+$('alist').onclick = async e => {
+  const b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.rep) openReport(b.dataset.rep);
+  if(b.dataset.edit) openEdit(list.find(a => a.id === b.dataset.edit));
+  if(b.dataset.copy){ const a = list.find(x => x.id === b.dataset.copy); openEdit({...a, id: null, title: a.title + ' (copy)'}); }
+  if(b.dataset.del){ const a = list.find(x => x.id === b.dataset.del);
+    if(confirm(`Delete "${a.title}"? Students will no longer see it. (Their results stay in the Results tab of the sheet.)`)){ try{ await api({type:'asg_delete', id:a.id}); reloadList(); }catch(err){ alert(err.message); } } }
+};
+
+// ---------- create / edit ----------
+const CAT = Assign.catalogue();
+function drawPicker(sel){
+  const groups = [...new Set(CAT.map(c => c.group))];
+  $('picker').innerHTML = groups.map(g => {
+    const items = CAT.filter(c => c.group === g);
+    let body;
+    if(g === 'Grammar'){
+      const topics = []; items.forEach(c => { const t = c.label.split(' – Exercise')[0]; if(!topics.includes(t)) topics.push(t); });
+      body = topics.map(t => `<p class="topicname">${esc(t)}</p><div class="opts">${items.filter(c => c.label.startsWith(t + ' – ')).map(c => opt(c, 'Exercise ' + c.label.split(' – Exercise ')[1])).join('')}</div>`).join('');
+    } else if(g === 'Pronunciation'){
+      body = `<div class="opts">${items.map(c => opt(c, '/' + c.id.slice(5) + '/ ' + c.label.split('“')[1].replace('”',''))).join('')}</div>`;
+    } else body = `<div class="opts">${items.map(c => opt(c, c.label)).join('')}</div>`;
+    return `<div class="pick"><h3><span>${esc(g)}</span><button class="btn ghost sm" type="button" data-none="${esc(g)}">Clear</button></h3>${body}</div>`;
+  }).join('');
+  function opt(c, text){ return `<label class="opt"><input type="checkbox" value="${esc(c.id)}" ${sel.has(c.id)?'checked':''}>${esc(text)}</label>`; }
+  count();
+}
+function count(){ $('pickCount').textContent = $('picker').querySelectorAll('input:checked').length + ' selected'; }
+$('picker').addEventListener('change', count);
+$('picker').addEventListener('click', e => { const b = e.target.closest('[data-none]'); if(b){ b.closest('.pick').querySelectorAll('input').forEach(i => i.checked = false); count(); } });
+function openEdit(a){
+  editing = a && a.id ? a.id : null;
+  $('editTitle').textContent = editing ? '✏️ Edit assignment' : '➕ New assignment';
+  const now = new Date(), due = new Date(now.getTime() + 7*86400000); due.setHours(21, 0, 0, 0);
+  $('fTitle').value = a ? a.title : ''; $('fCls').value = a ? a.cls : '082026';
+  $('fStart').value = local(a && a.start ? a.start : now); $('fDue').value = local(a && a.due ? a.due : due);
+  $('fNote').value = a ? a.note : ''; $('saveMsg').textContent = '';
+  drawPicker(new Set(a ? a.items : [])); view('edit');
+  document.querySelectorAll('.tab')[1].setAttribute('aria-selected', 'true'); document.querySelectorAll('.tab')[0].setAttribute('aria-selected', 'false');
+}
+$('cancelEdit').onclick = () => view('list');
+$('aform').onsubmit = async e => {
+  e.preventDefault();
+  const items = [...$('picker').querySelectorAll('input:checked')].map(i => i.value);
+  if(!items.length){ $('saveMsg').textContent = '❌ Choose at least one exercise.'; return; }
+  const start = new Date($('fStart').value), due = new Date($('fDue').value);
+  if(due <= start){ $('saveMsg').textContent = '❌ The deadline must be after the start.'; return; }
+  $('saveBtn').disabled = true; $('saveMsg').textContent = 'Saving…';
+  try{
+    await api({type:'asg_save', assignment:{id: editing, title: $('fTitle').value.trim(), cls: $('fCls').value.trim(), start: start.toISOString(), due: due.toISOString(), note: $('fNote').value.trim(), items}});
+    $('saveMsg').textContent = '✅ Saved'; await reloadList(); view('list');
+  }catch(err){ $('saveMsg').textContent = '❌ ' + err.message; }
+  $('saveBtn').disabled = false;
+};
+
+// ---------- report ----------
+async function openReport(id){
+  view('report'); $('repTitle').textContent = '📊 Report'; $('repMeta').textContent = 'Loading…'; $('repSum').innerHTML = ''; $('repTable').innerHTML = '';
+  try{ report = await api({type:'asg_report', id}); drawReport(); }catch(e){ $('repMeta').textContent = '❌ ' + e.message; }
+  $('repReload').onclick = () => openReport(id);
+}
+$('repBack').onclick = () => view('list');
+function table(){
+  const a = report.assignment, due = a.due ? new Date(a.due) : null;
+  const names = {}; report.students.concat(report.results.map(r => r.name)).forEach(n => { const k = n.trim().toLowerCase().replace(/\s+/g,' '); if(!names[k]) names[k] = n.trim(); });
+  const rows = Object.entries(names).sort((x,y) => x[1].localeCompare(y[1])).map(([k, name]) => {
+    const cells = a.items.map(item => {
+      const rs = report.results.filter(r => r.item === item && r.name.trim().toLowerCase().replace(/\s+/g,' ') === k);
+      if(!rs.length) return null;
+      const best = rs.reduce((b,x) => x.score/x.total > b.score/b.total ? x : b);
+      const first = rs.reduce((b,x) => new Date(x.t) < new Date(b.t) ? x : b);
+      return {best, tries: rs.length, late: due && new Date(first.t) > due, first};
+    });
+    return {name, cells, done: cells.filter(Boolean).length};
+  });
+  return rows;
+}
+function drawReport(){
+  const a = report.assignment, rows = table(), n = a.items.length;
+  $('repTitle').textContent = '📊 ' + a.title;
+  $('repMeta').textContent = `Class ${a.cls} · ${fmt(a.start)} → deadline ${fmt(a.due)} · ${n} exercise${n>1?'s':''}`;
+  const all = rows.filter(r => r.done === n).length, some = rows.filter(r => r.done && r.done < n).length, none = rows.filter(r => !r.done).length;
+  const pcts = rows.flatMap(r => r.cells.filter(Boolean).map(c => c.best.score / c.best.total));
+  $('repSum').innerHTML = `<span class="sum"><b>${rows.length}</b>students</span><span class="sum"><b>${all}</b>finished everything</span><span class="sum"><b>${some}</b>started</span><span class="sum"><b>${none}</b>not started</span><span class="sum"><b>${pcts.length ? Math.round(pcts.reduce((x,y)=>x+y,0)/pcts.length*100) : 0}%</b>average score</span>`;
+  const cls = c => !c ? 'c-none' : c.best.score === c.best.total ? 'c-full' : c.best.score/c.best.total >= .5 ? 'c-part' : 'c-low';
+  $('repTable').innerHTML = `<thead><tr><th>Student</th>${a.items.map(i => `<th>${esc(Assign.info(i).label)}</th>`).join('')}<th>Done</th></tr></thead><tbody>${
+    rows.length ? rows.map(r => `<tr><td>${esc(r.name)}</td>${r.cells.map(c => `<td class="${cls(c)}">${c ? `<b>${c.best.score}/${c.best.total}</b>${c.late ? ' <span class="late" title="first done after the deadline">⏰</span>' : ''}<span class="small">${c.tries} tr${c.tries>1?'ies':'y'} · ${new Date(c.first.t).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</span>` : '–'}</td>`).join('')}<td><b>${r.done}/${n}</b></td></tr>`).join('')
+    : `<tr><td colspan="${n+2}" style="text-align:center;padding:20px">No students yet.</td></tr>`}</tbody>`;
+}
+$('csv').onclick = () => {
+  if(!report) return;
+  const a = report.assignment, rows = table(), q = v => '"' + String(v).replace(/"/g,'""') + '"';
+  const lines = [['Student', ...a.items.map(i => Assign.info(i).label), 'Done'].map(q).join(',')]
+    .concat(rows.map(r => [r.name, ...r.cells.map(c => c ? `${c.best.score}/${c.best.total}${c.late?' (late)':''}` : ''), `${r.done}/${a.items.length}`].map(q).join(',')));
+  const blob = new Blob(['﻿' + lines.join('\n')], {type:'text/csv'}), url = URL.createObjectURL(blob);
+  const link = document.createElement('a'); link.href = url; link.download = a.title.replace(/[^\w\- ]+/g,'') + ' – report.csv'; link.click(); URL.revokeObjectURL(url);
+};
+}
+</script>
+</body>
+</html>

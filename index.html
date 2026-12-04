@@ -263,6 +263,22 @@ a.part .what{display:block;color:var(--soft);font-size:15px}
   .gtwo.textmode>.right .gex>h4{font-size:15px}
   .gtwo.textmode>.left .ltabs{margin-top:10px}
 }
+.myasg{margin:0 0 22px}
+.myasg.away{display:none}
+.asg-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.asg{background:var(--card);border-radius:20px;padding:14px 16px;box-shadow:0 6px 0 rgba(0,0,0,.08);border-left:8px solid var(--blue)}
+.asg.asg-done{border-left-color:var(--green)}.asg.asg-late:not(.asg-done){border-left-color:var(--coral)}
+.asg-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;align-items:baseline}
+.asg-top b{font:600 19px Fredoka,sans-serif}
+.asg-due{font-size:14px;color:var(--soft)}
+.asg-left{font-weight:700;color:var(--coral)}
+.asg-note{margin:6px 0 0;font-size:15px}
+.asg-items{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.asg-item{display:inline-flex;gap:4px;align-items:center;border:2px solid var(--line);border-radius:10px;padding:4px 10px;font-size:14.5px;color:var(--ink);text-decoration:none;font-weight:600}
+.asg-item:hover{border-color:var(--blue)}
+.asg-item.ok{border-color:var(--green);background:light-dark(#e3f6ea,#1d3a2a)}
+.asg-score{color:var(--green)}
+.asg-prog{margin:8px 0 0;font:600 14px Fredoka,sans-serif;color:var(--soft)}
 </style>
 </head>
 <body>
@@ -276,6 +292,7 @@ a.part .what{display:block;color:var(--soft);font-size:15px}
     </div>
   </div>
 
+  <section id="myAsg" class="myasg" hidden></section>
   <div class="layout" id="homeView">
     <!-- LEFT: lessons -->
     <main class="col-lessons">
@@ -583,8 +600,8 @@ window.addEventListener('focus', () => { if(mode==='list') refresh(); else { con
 const PARTS = ['words','grammar','pron','listening','reading','writing'];
 const SKILLS = ['listening','reading','writing'];
 function route(){
-  const h = location.hash.slice(1), inPart = PARTS.includes(h);
-  $('homeView').hidden = inPart; $('partView').hidden = !inPart;
+  const path = location.hash.slice(1).split('/').map(decodeURIComponent), h = path[0], inPart = PARTS.includes(h);
+  $('homeView').hidden = inPart; $('partView').hidden = !inPart; $('myAsg').classList.toggle('away', inPart);
   if(inPart){
     const group = SKILLS.includes(h) ? 'skills' : 'elements';
     document.querySelectorAll('.stab').forEach(t => { t.setAttribute('aria-selected', t.dataset.tab===h); t.hidden = t.dataset.group !== group; });
@@ -592,9 +609,9 @@ function route(){
     window.scrollTo(0, 0);
   }
   $('partWords').textContent = student ? bank.length + (bank.length===1 ? ' word saved' : ' words saved') : '';
-  document.dispatchEvent(new CustomEvent('partchange', {detail: inPart ? h : ''}));
+  document.dispatchEvent(new CustomEvent('partchange', {detail: inPart ? {part: h, path} : ''}));
 }
-window.addEventListener('hashchange', route); route();
+window.addEventListener('hashchange', route); route(); window.addEventListener('load', () => { if(location.hash.includes('/')) route(); });
 
 // =================== Pronunciation practice ===================
 // Students read aloud; the browser's speech recognition writes what it heard; words it did not hear are highlighted.
@@ -726,7 +743,8 @@ window.addEventListener('hashchange', route); route();
       const pct = Math.round(c.score*100);
       const msg = pct===100 ? '✅ <b>Excellent!</b>' : pct>=70 ? `👍 <b>${pct}%</b> – press 🔊, listen to the red word${c.bad.size>1?'s':''} and try again.` : `🔁 <b>${pct}%</b> – press 🔊 to listen first, then read slowly and clearly.`;
       res.innerHTML = msg + ` <span>· I heard: “${esc(c.heard)}”</span>`;
-      if(pct===100){ (done[cur.ipa] = done[cur.ipa] || {})[idx] = 1; saveDone(); box.classList.add('ok'); progress(); if(doneCount(cur)===18) drawPicker(); }
+      if(pct===100){ (done[cur.ipa] = done[cur.ipa] || {})[idx] = 1; saveDone(); box.classList.add('ok'); progress(); if(doneCount(cur)===18) drawPicker();
+        window.Assign && Assign.report('pron:' + cur.ipa, doneCount(cur), 18); }
     };
     try{ rec.start(); }catch(e){ stopRec(); }
   }
@@ -739,7 +757,11 @@ window.addEventListener('hashchange', route); route();
     document.querySelectorAll('[data-pt]').forEach(x => x.setAttribute('aria-pressed', x===b));
     $('pPractice').hidden = b.dataset.pt!=='practice'; $('pVideos').hidden = b.dataset.pt!=='videos'; stopRec();
   });
-  document.addEventListener('partchange', stopRec);
+  document.addEventListener('partchange', e => {
+    stopRec();
+    const [part, ipa] = (e.detail && e.detail.path) || [];
+    if(part === 'pron' && ipa){ const x = SOUNDS.find(s => s.ipa === ipa); if(x && x !== cur){ cur = x; drawPicker(); drawSound(); } }
+  });
   window.__pronTest = {words, tokens, compare};
   drawPicker(); drawSound();
 })();
@@ -798,5 +820,6 @@ async function lookUp(word){
 }
 </script>
 <script src="grammar.js"></script>
+<script src="assign.js"></script>
 </body>
 </html>
