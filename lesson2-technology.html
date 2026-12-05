@@ -138,6 +138,18 @@ dialog{border:0;border-radius:22px;padding:24px;background:var(--card);color:var
 dialog::backdrop{background:rgba(20,18,40,.55)}
 dialog input{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:2px solid var(--line);margin:4px 0 12px;background:light-dark(#fff,#1f1d38);color:var(--ink)}
 .err{color:var(--coral);font-weight:700;min-height:1.4em;margin:0}
+/* Estimated band score (Activity 3) */
+.bandbar{display:grid;gap:6px;justify-items:center;text-align:center;font-size:14px;max-width:240px}
+.bandbar .note{margin:0}
+#bandDlg{max-width:640px;width:94vw;max-height:90vh;overflow:auto}
+.bd-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.bd-head h2{margin:0}
+.band-big{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:14px}
+.band-big .n{font:700 56px/1 Fredoka,sans-serif;background:var(--blue);color:#fff;border-radius:22px;padding:12px 20px}
+.crit{display:grid;gap:10px;margin:0 0 14px;padding:0;list-style:none}
+.crit li{border:2px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:start}
+.crit .b{font:700 28px/1 Fredoka,sans-serif;color:var(--blue);grid-row:span 2}
+.crit h4{margin:0;font-size:17px}.crit p{margin:0;font-size:15px}
+#bandBody h3{margin:12px 0 6px}#bandBody ul{margin:0}
 </style>
 </head>
 <body>
@@ -230,6 +242,7 @@ dialog input{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border
         <div class="die" id="die" aria-live="polite" aria-label="Dice"></div>
         <button class="btn bigbtn" id="rollBtn" type="button">🎲 Roll the dice</button>
         <div class="dots" id="doneDots" aria-label="Questions answered"></div>
+        <div class="bandbar" id="bandBar"></div>
         <label class="note" style="display:flex;gap:6px;align-items:center">Voice <select id="voice3" aria-label="Question voice"></select></label>
       </div>
       <div class="rs-card" id="rsCard">
@@ -270,6 +283,10 @@ dialog input{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border
 <dialog id="review" aria-labelledby="revTitle">
   <div class="rv-head"><h2 id="revTitle">📖 Review: Cell phones</h2><button class="btn ghost" type="button" id="revClose">Close</button></div>
   <div class="rv" id="revBody"></div>
+</dialog>
+<dialog id="bandDlg" aria-labelledby="bandTitle">
+  <div class="bd-head"><h2 id="bandTitle">📊 My estimated band score</h2><button class="btn ghost" type="button" id="bandClose">Close</button></div>
+  <div id="bandBody"></div>
 </dialog>
 <div id="pickPop" role="dialog" aria-label="Save words"><button type="button" id="pickSave">+ Save to My words</button><button type="button" id="pickHear">🔊</button></div>
 <div class="toast" id="toast"></div>
@@ -571,7 +588,7 @@ const PS = window.ProgSync;
 const readDoneSet = () => PS ? new Set(PS.list('l2sp:').map(k => +k.slice(5))) : new Set(JSON.parse(store.get('l2_done')||'[]'));
 let doneSet = readDoneSet();
 if(PS) PS.watch(() => { doneSet = readDoneSet(); drawDots(); });
-function drawDots(){ $('doneDots').innerHTML = SQ.map((_,i)=>`<span class="${doneSet.has(i)?'done':''}" title="Question ${i+1}">${i+1}</span>`).join(''); }
+function drawDots(){ $('doneDots').innerHTML = SQ.map((_,i)=>`<span class="${doneSet.has(i)?'done':''}" title="Question ${i+1}">${i+1}</span>`).join(''); drawBandBar(); }
 drawDie(5); drawDots();
 
 let cur = -1, qListens = 0, hint = false, tRolled = 0, tStart = 0, timer = null, left = 0, rec = null, recOn = false, heard = false, attemptId = '', logged = null, lastSaid = '';
@@ -670,6 +687,7 @@ function finishAns(){
     doneSet.add(cur); if(PS) PS.mark('l2sp:' + cur); else store.set('l2_done', JSON.stringify([...doneSet])); drawDots();
     window.Assign && Assign.report('lesson2:speaking', doneSet.size, SQ.length, [{q: cur+1, s: SQ[cur].q, a: said, ok: true, c: ''}]);
     const speakSecs = Math.round((Date.now()-tStart)/1000);
+    saveBandAns(cur, said, speakSecs);
     logged = sendLog({type:'attempt', id:attemptId, name:student.name, cls:student.cls, topic:'Lesson 2 Speaking', group:'Lesson 2 – Technology',
       question:SQ[cur].q, listens:qListens, hint, thinkSecs:Math.round((tStart-tRolled)/1000), speakSecs, limitSecs:SPEAK_SECS,
       words:said.split(/\s+/).filter(Boolean).length, answer:said});
@@ -745,6 +763,71 @@ $('upBtn').onclick = async () => {
   }
   $('upBtn').disabled = false;
 };
+
+// ----- Estimated IELTS Speaking band (after all 6 questions) -----
+// Each student's newest answer to every question is kept in this browser; when all 6 are answered,
+// "See my band score" sends them to the Worker's /score route (AI examiner, IELTS band descriptors).
+function bandKey(){ return 'l2_band_' + (student ? (student.name+'|'+student.cls).toLowerCase() : 'guest'); }   // a function, so drawDots() can use it before this point
+function loadBand(){ try{ return JSON.parse(store.get(bandKey())||'{}') || {}; }catch(e){ return {}; } }
+function saveBandAns(i, said, secs){
+  const B = loadBand(); B.ans = B.ans || {};
+  B.ans[i] = {a: said, secs: Math.max(1, secs), t: Date.now()};
+  store.set(bandKey(), JSON.stringify(B)); drawBandBar();
+}
+function drawBandBar(){
+  const bar = $('bandBar'); if(!bar) return;
+  const B = loadBand(), ans = B.ans || {}, missing = SQ.map((_,i)=>i).filter(i => !ans[i]);
+  if(missing.length){
+    const others = missing.filter(i => doneSet.has(i));   // answered on another phone or computer: the text is not here
+    bar.innerHTML = `<button class="btn ghost sm" type="button" disabled>📊 See my band score</button>
+      <p class="note">Answer all ${SQ.length} questions to see your IELTS Speaking band (${SQ.length - missing.length}/${SQ.length}).</p>`
+      + (others.length ? `<p class="note">You answered question ${others.map(i=>i+1).join(', ')} on another device – answer ${others.length>1?'them':'it'} again here.</p>` : '');
+  } else {
+    bar.innerHTML = `<button class="btn coral" type="button" id="bandBtn">📊 See my band score</button>`
+      + (B.last ? `<p class="note">Last estimate: <b>band ${esc(B.last.overall)}</b></p>` : '');
+    $('bandBtn').onclick = getBand;
+  }
+}
+$('bandClose').onclick = () => $('bandDlg').close();
+const LIMIT_MSG_BAND = 'The free AI limit is used up. Please use this function (See my band score) tomorrow.';
+async function getBand(){
+  const B = loadBand(), list = SQ.map((x,i) => ({question: x.q, answer: B.ans[i].a, secs: B.ans[i].secs})), body = $('bandBody');
+  $('bandDlg').showModal();
+  body.innerHTML = '<p class="rs-status">🧑‍⚖️ The examiner is reading your ' + list.length + ' answers…</p>';
+  let d = null, status = 0;
+  for(const wait of [0, 5000]){
+    if(wait){ body.innerHTML = '<p class="rs-status">The AI is busy. Trying again…</p>'; await new Promise(r => setTimeout(r, wait)); }
+    try{
+      const r = await fetch(AI_URL.replace(/\/+$/,'') + '/score', {method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({part: 1, topic: 'Technology – cell phones', answers: list})});
+      status = r.status;
+      if(r.ok){ d = await r.json(); break; }
+      if(![503,504].includes(r.status)) break;
+    }catch(e){ status = 0; }
+  }
+  if(!(d && d.fc && d.lr && d.gra)){
+    body.innerHTML = '<p>' + (status===429 ? esc(LIMIT_MSG_BAND) : status===400
+      ? 'Teacher: please paste the newest <b>worker.js</b> (Roll &amp; Speak) into the Cloudflare Worker <b>ielts082026</b> to turn on band scores.'
+      : 'Something went wrong. Please try again in a minute.') + '</p>';
+    return;
+  }
+  const b = c => Math.min(9, Math.max(1, Math.round(+c.band || 0)));
+  const fc = b(d.fc), lr = b(d.lr), gra = b(d.gra), overall = (Math.round((fc+lr+gra)/3*2)/2).toFixed(1);
+  B.last = {overall, fc, lr, gra, t: Date.now()}; store.set(bandKey(), JSON.stringify(B)); drawBandBar();
+  const li = (name, band, why) => `<li><span class="b">${band}</span><h4>${name}</h4><p>${esc(why||'')}</p></li>`;
+  body.innerHTML = `<div class="band-big"><span class="n">${overall}</span>
+      <div><p style="margin:0;font-weight:700;font-size:19px">Lesson 2 · Technology</p>
+      <p class="note" style="margin:4px 0 0">Estimated from your answers to all ${list.length} questions.</p>
+      ${d.comment ? `<p style="margin:8px 0 0">${esc(d.comment)}</p>` : ''}</div></div>
+    <ul class="crit">${li('Fluency and Coherence', fc, d.fc.why)}${li('Lexical Resource (vocabulary)', lr, d.lr.why)}${li('Grammatical Range and Accuracy', gra, d.gra.why)}</ul>
+    ${(d.strengths||[]).length ? `<h3>👍 What you do well</h3><ul>${d.strengths.map(s=>'<li>'+esc(s)+'</li>').join('')}</ul>` : ''}
+    ${(d.next||[]).length ? `<h3>🎯 How to reach the next band</h3><ul>${d.next.map(s=>'<li>'+esc(s)+'</li>').join('')}</ul>` : ''}
+    <p class="note" style="margin-top:14px">This is an AI estimate from the written text of your answers, using the IELTS Speaking band descriptors. Pronunciation is not included because it cannot be judged from text. Your real IELTS score may be different.</p>`;
+  sendLog({type:'attempt', id:'band-'+Date.now().toString(36), name:student.name, cls:student.cls, topic:'Lesson 2 Speaking', group:'BAND SCORE ESTIMATE',
+    question:'Estimated band from ' + list.length + ' answers', listens:0, hint:false, thinkSecs:0, speakSecs:0, limitSecs:0, words:0,
+    answer:'Overall ' + overall + ' · Fluency ' + fc + ' · Vocabulary ' + lr + ' · Grammar ' + gra});
+}
+drawBandBar();
 
 // =================== Review: Ideas & Vocabulary (for Activity 3) ===================
 const REVIEW = {
