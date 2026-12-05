@@ -18,12 +18,15 @@
       id: `listening:${p.id}`, group: 'Listening', label: `Listening · ${p.title}`, link: `index.html#listening/${p.id}` }));
     [['reading','Reading'],['listening','Listening'],['speaking','Speaking']].forEach(([k,n]) => list.push({
       id: `lesson2:${k}`, group: 'Lesson 2 – Technology', label: `Lesson 2 · ${n}`, link: `lesson2-technology.html#${k}` }));
+    (window.VOCAB_SETS || []).forEach(v => list.push({
+      id: `game:${v.id}`, group: 'Word games', label: `Word games · ${v.title}`, link: `games.html?set=${encodeURIComponent(v.id)}` }));
     return list;
   }
   // labels known even on pages that don't load grammar / pronunciation data
   const FALLBACK = id => {
     const m = id.match(/^lesson2:(\w+)/); if(m) return {label: 'Lesson 2 · ' + m[1][0].toUpperCase() + m[1].slice(1), link: 'lesson2-technology.html#' + m[1]};
     const g = id.match(/^grammar:([\w-]+):(\d+)/); if(g) return {label: 'Grammar – Exercise ' + (+g[2]+1), link: `index.html#grammar/${g[1]}/${g[2]}`};
+    const vg = id.match(/^game:(.+)/); if(vg) return {label: 'Word games · ' + vg[1].replace(/^lesson(\d+)$/, 'Lesson $1'), link: 'games.html?set=' + encodeURIComponent(vg[1])};
     const li = id.match(/^listening:(.+)/); if(li) return {label: 'Listening · ' + li[1].replace(/practice(\d+)/, 'Practice $1'), link: 'index.html#listening/' + li[1]};
     const p = id.match(/^pron:(.+)/); if(p) return {label: 'Pronunciation /' + p[1] + '/', link: 'index.html#pron/' + encodeURIComponent(p[1])};
     return {label: id, link: 'index.html'};
