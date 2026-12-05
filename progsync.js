@@ -1,5 +1,6 @@
 // ProgSync – keeps a student's progress the same on every phone, browser and computer.
-// What it keeps: Pronunciation items passed ("pron:<sound>:<n>") and Lesson 2 speaking questions done ("l2sp:<n>").
+// What it keeps: Pronunciation items passed ("pron:<sound>:<n>"), Lesson 2 speaking questions done ("l2sp:<n>")
+// and the student's newest Lesson 2 speaking answers ("l2ans:<n>", for the band score).
 // (The word bank is kept by WordSync; assignment scores come from the Google Sheet.)
 // Saved in this browser AND in the Google Sheet, tab "Word banks", as a second row for the student
 // with the class "<class> (progress)" – through the same Worker route (/words), so nothing new has to be deployed.
@@ -14,7 +15,7 @@
   const KEY = st => 'rs_prog_' + id(st);
   const SHEET_CLS = st => String(st.cls).trim() + ' (progress)';
 
-  // data = {id: [1 or 0, time changed]} – the newest change of each item wins
+  // data = {id: [1 or 0, time changed, optional saved value]} – the newest change of each item wins
   function merge(a, b){
     const out = {...a};
     for (const k in b || {}) if (!out[k] || (b[k][1] || 0) > (out[k][1] || 0)) out[k] = b[k];
@@ -41,6 +42,15 @@
     const st = student(); if (!st) return;
     const d = read(); if (d[k] && !!d[k][0] === !!on) return;
     d[k] = [on ? 1 : 0, Date.now()]; set(KEY(st), JSON.stringify(d)); schedule(1500);
+  }
+
+  // an item with a value (e.g. an answer text): ProgSync.put('l2ans:0', {a, secs}, time) / ProgSync.get('l2ans:0')
+  const value = k => { const v = read()[k]; return v && v[0] ? v[2] : undefined; };
+  function put(k, val, t){
+    const st = student(); if (!st) return;
+    const d = read(), when = t || Date.now();
+    if (d[k] && (d[k][1] || 0) >= when) return;   // already have this or a newer one
+    d[k] = [1, when, val]; set(KEY(st), JSON.stringify(d)); schedule(1500);
   }
 
   async function call(body){
@@ -76,6 +86,6 @@
 
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') schedule(300); });
   window.addEventListener('online', () => schedule(300));
-  window.ProgSync = {has, list, mark, sync, schedule, watch};
+  window.ProgSync = {has, list, mark, get: value, put, sync, schedule, watch};
   setTimeout(sync, 600);
 })();

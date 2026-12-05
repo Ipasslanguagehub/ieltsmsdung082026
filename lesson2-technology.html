@@ -769,19 +769,29 @@ $('upBtn').onclick = async () => {
 // "See my band score" sends them to the Worker's /score route (AI examiner, IELTS band descriptors).
 function bandKey(){ return 'l2_band_' + (student ? (student.name+'|'+student.cls).toLowerCase() : 'guest'); }   // a function, so drawDots() can use it before this point
 function loadBand(){ try{ return JSON.parse(store.get(bandKey())||'{}') || {}; }catch(e){ return {}; } }
+// The answers are kept with the student's account (ProgSync → Google Sheet), so they count on every phone and computer.
 function saveBandAns(i, said, secs){
-  const B = loadBand(); B.ans = B.ans || {};
-  B.ans[i] = {a: said, secs: Math.max(1, secs), t: Date.now()};
+  const x = {a: said, secs: Math.max(1, secs)}, t = Date.now();
+  if(PS && PS.put) PS.put('l2ans:' + i, x, t);
+  const B = loadBand(); B.ans = B.ans || {}; B.ans[i] = {...x, t};   // copy in this browser too
   store.set(bandKey(), JSON.stringify(B)); drawBandBar();
+}
+function bandAns(){
+  const B = loadBand(), local = B.ans || {};
+  return SQ.map((_,i) => {
+    const synced = PS && PS.get && PS.get('l2ans:' + i), mine = local[i];
+    if(PS && PS.put && mine && !synced) PS.put('l2ans:' + i, {a: mine.a, secs: mine.secs}, mine.t || 1);   // answered here before answers were synced: share it now
+    return synced || mine || null;
+  });
 }
 function drawBandBar(){
   const bar = $('bandBar'); if(!bar) return;
-  const B = loadBand(), ans = B.ans || {}, missing = SQ.map((_,i)=>i).filter(i => !ans[i]);
+  const B = loadBand(), ans = bandAns(), missing = SQ.map((_,i)=>i).filter(i => !ans[i]);
   if(missing.length){
-    const others = missing.filter(i => doneSet.has(i));   // answered on another phone or computer: the text is not here
+    const older = missing.filter(i => doneSet.has(i));   // answered before band scores started: no saved answer text yet
     bar.innerHTML = `<button class="btn ghost sm" type="button" disabled>📊 See my band score</button>
       <p class="note">Answer all ${SQ.length} questions to see your IELTS Speaking band (${SQ.length - missing.length}/${SQ.length}).</p>`
-      + (others.length ? `<p class="note">You answered question ${others.map(i=>i+1).join(', ')} on another device – answer ${others.length>1?'them':'it'} again here.</p>` : '');
+      + (older.length ? `<p class="note">Please answer question ${older.map(i=>i+1).join(', ')} one more time – ${older.length>1?'those answers were':'that answer was'} given before band scores started.</p>` : '');
   } else {
     bar.innerHTML = `<button class="btn coral" type="button" id="bandBtn">📊 See my band score</button>`
       + (B.last ? `<p class="note">Last estimate: <b>band ${esc(B.last.overall)}</b></p>` : '');
@@ -791,7 +801,7 @@ function drawBandBar(){
 $('bandClose').onclick = () => $('bandDlg').close();
 const LIMIT_MSG_BAND = 'The free AI limit is used up. Please use this function (See my band score) tomorrow.';
 async function getBand(){
-  const B = loadBand(), list = SQ.map((x,i) => ({question: x.q, answer: B.ans[i].a, secs: B.ans[i].secs})), body = $('bandBody');
+  const B = loadBand(), ans = bandAns(), list = SQ.map((x,i) => ({question: x.q, answer: ans[i].a, secs: ans[i].secs})), body = $('bandBody');
   $('bandDlg').showModal();
   body.innerHTML = '<p class="rs-status">🧑‍⚖️ The examiner is reading your ' + list.length + ' answers…</p>';
   let d = null, status = 0;
