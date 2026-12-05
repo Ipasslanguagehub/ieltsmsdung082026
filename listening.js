@@ -116,11 +116,14 @@ window.LISTENING = [
       tries++; let right = 0;
       list.querySelectorAll('.lqi').forEach(li => {
         const i = +li.dataset.i, q = p.questions[i], ok = pick[i] === q.a; if(ok) right++;
-        li.classList.toggle('ok', ok); li.classList.toggle('no', !ok && pick[i] !== null);
-        const w = li.querySelector('.mwhy'); w.hidden = !(tries >= 2 && !ok); w.innerHTML = '✗ Answer: <b>' + LET[q.a] + ' – ' + esc(q.opts[q.a]) + '</b>' + (q.why ? ' – ' + esc(q.why) : '');
+        // Missed questions never show the right answer: students listen again and retry as many times as they like.
+        li.classList.toggle('ok', ok); li.classList.toggle('no', !ok);
+        const w = li.querySelector('.mwhy'); w.hidden = false;
+        w.innerHTML = ok ? '<span style="color:var(--green)">✓ Correct: <b>' + LET[q.a] + ' – ' + esc(q.opts[q.a]) + '</b></span>' + (q.why ? ' – ' + esc(q.why) : '')
+          : '<span style="color:var(--coral)">✗ ' + (pick[i] === null ? 'Not answered' : 'Not quite') + ' – listen again and try once more.</span>';
       });
       const total = p.questions.length;
-      $('lqScore').textContent = `${right} / ${total}` + (right === total ? ' 🎉' : tries < 2 ? ' – listen again and change the red ones' : '');
+      $('lqScore').textContent = `${right} / ${total}` + (right === total ? ' 🎉' : ' – listen again and change the red ones');
       const answers = p.questions.map((q,i) => ({q: q.n || i+1, s: q.q, a: pick[i] === null ? '' : LET[pick[i]] + ' ' + q.opts[pick[i]], ok: pick[i] === q.a, c: LET[q.a] + ' ' + q.opts[q.a]}));
       window.Assign && Assign.report('listening:' + p.id, right, total, answers);
     };

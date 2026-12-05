@@ -213,7 +213,7 @@ dialog input{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border
       <span class="note" id="listenInfo">Not played yet</span>
     </div>
     <p class="note" id="voiceNote"></p>
-    <p class="note" id="trWait">📄 The transcript will appear here after you check your answers.</p>
+    <p class="note" id="trWait">📄 The transcript will appear here when all your answers are correct.</p>
     <div id="lisAfter" hidden>
       <h3>📄 Transcript</h3>
       <p class="how">Select any word or phrase to save it to My words. The highlighted phrases are useful for your own speaking.</p>
@@ -379,7 +379,7 @@ function check(list, pre, showAnswer){
     lastAns.push({q: pre === 'v' ? 'V' + (i+1) : i+1, s: x.q, a: $(pre+'in'+i).value.trim(), ok: good, c: x.a});
     li.className = good ? 'ok' : 'no'; fb.hidden = false;
     fb.innerHTML = good ? '<span class="y">✓ Correct!</span> ' + (x.a.length > 15 ? esc(x.a) : '')
-      : (showAnswer ? '<span class="n">✗ Answer:</span> '+esc(x.a) : '<span class="n">✗ Not quite – read again and try once more.</span>');
+      : (showAnswer ? '<span class="n">✗ Answer:</span> '+esc(x.a) : '<span class="n">✗ Not quite – ' + (pre === 'l' ? 'listen' : 'read') + ' again and try once more.</span>');
   });
   return right;
 }
@@ -497,11 +497,12 @@ $('play').onclick = () => {
 let lisTries = 0;
 $('lisCheck').onclick = () => {
   lisTries++;
-  const show = lisTries >= 2;
-  lastAns = []; const n = check(LIS_Q,'l',show);
+  // Missed answers stay hidden (and so does the transcript) until all 5 are right: students listen again as many times as they like.
+  lastAns = []; const n = check(LIS_Q,'l',false);
   window.Assign && Assign.report('lesson2:listening', n, 5, lastAns);
-  $('lisScore').textContent = n + ' / 5' + (n===5 ? ' 🎉' : show ? '' : ' – listen again and fix the red ones');
-  if(show || n===5){ $('lisCheck').textContent = '✔ Check again'; showTranscript(); }
+  $('lisScore').textContent = n + ' / 5' + (n===5 ? ' 🎉' : ' – listen again and fix the red ones');
+  if(lisTries >= 2) $('lisCheck').textContent = '✔ Check again';
+  if(n===5) showTranscript();
 };
 function showTranscript(){
   if(!$('lisAfter').hidden) return;
