@@ -76,6 +76,37 @@
     try{ await call({type:'res_add', name: st.name, cls: st.cls, item, label: info(item).label, score, total, answers: ans}); }catch(e){}
   }
 
+  // ---------- students' voice recordings → the teacher's Google Drive (only for assigned speaking exercises) ----------
+  // wants(item): is this exercise assigned to the student who is signed in? (then we record the voice)
+  const wants = item => !!student() && assignedIds().has(item);
+  // recStart(): records the microphone next to the speech-to-text. Returns {stop() → Promise<Blob|null>, cancel()}.
+  let noVoiceRec = false;
+  function recStart(){
+    if(noVoiceRec || !navigator.mediaDevices || !window.MediaRecorder) return null;
+    let stream = null, mr = null, chunks = [], done = null, resolve;
+    const p = new Promise(r => resolve = r);
+    navigator.mediaDevices.getUserMedia({audio: true}).then(st => {
+      stream = st; mr = new MediaRecorder(st); mr.ondataavailable = e => e.data.size && chunks.push(e.data);
+      mr.onstop = () => { st.getTracks().forEach(t => t.stop()); resolve(chunks.length ? new Blob(chunks, {type: mr.mimeType || 'audio/webm'}) : null); };
+      mr.start(); if(done) stop();
+    }).catch(() => resolve(null));
+    function stop(){ done = true; if(mr && mr.state !== 'inactive') mr.stop(); else if(!mr && stream) stream.getTracks().forEach(t => t.stop()); return p; }
+    return {stop, cancel: () => { stop(); }, disable: () => { noVoiceRec = true; }};
+  }
+  // voice(item, q, text, blob, heard): sends one recording (heard = what the computer heard, read a moment later)
+  async function voice(item, q, text, blob, heard){
+    try{
+      const st = student(); if(!st || !blob || !blob.size || blob.size > 2000000) return;
+      if(!loaded) load(); try{ await loaded; }catch(e){}
+      if(!assignedIds().has(item)) return;
+      await new Promise(r => setTimeout(r, 800));
+      const data = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.onerror = rej; fr.readAsDataURL(blob); });
+      let h = ''; try{ h = heard ? String(heard() || '') : ''; }catch(e){}
+      await call({type:'voice_add', name: st.name, cls: st.cls, item, q: String(q), text: String(text || '').slice(0, 400), heard: h.slice(0, 2000),
+        mime: (blob.type || 'audio/webm').split(';')[0], data});
+    }catch(e){}
+  }
+
   // ---------- "My assignments" panel (homepage) ----------
   function fmt(d){ return new Date(d).toLocaleString('en-GB', {weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}); }
   function left(d){
@@ -105,7 +136,7 @@
         <p class="asg-prog">${done} / ${a.items.length} done${offline ? ' · ⚠ offline' : ''}</p></div>`; }).join('')}</div>`;
   }
 
-  window.Assign = {load, report, catalogue, info, call, get state(){ return state; }};
+  window.Assign = {load, report, catalogue, info, call, wants, recStart, voice, get state(){ return state; }};
   document.addEventListener('DOMContentLoaded', () => { render(); load(); });
   // back to this tab (maybe after working on another device): get the latest scores
   let lastLoad = Date.now();

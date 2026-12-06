@@ -760,7 +760,7 @@ window.addEventListener('hashchange', route); route(); window.addEventListener('
   $('soundPick').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if(!b) return; stopRec(); cur = SOUNDS[+b.dataset.s]; drawPicker(); drawSound(); });
 
   // ---- recording ----
-  function stopRec(){ if(active){ const a = active; active = null; try{ a.rec.abort(); }catch(e){} clearTimeout(a.timer); a.btn.classList.remove('rec'); a.btn.textContent = '🎤'; } }
+  function stopRec(){ if(active){ const a = active; active = null; try{ a.rec.abort(); }catch(e){} if(a.vrec) a.vrec.cancel(); clearTimeout(a.timer); a.btn.classList.remove('rec'); a.btn.textContent = '🎤'; } }
   function record(box){
     if(!SR){ box.querySelector('.pres').innerHTML = 'Please use Google Chrome or Microsoft Edge.'; return; }
     if(window.speechSynthesis) speechSynthesis.cancel();
@@ -770,6 +770,8 @@ window.addEventListener('hashchange', route); route(); window.addEventListener('
     const idx = +box.dataset.i, text = items(cur)[idx][1], toks = tokens(text), heard = [];
     const rec = new SR(); rec.lang = 'en-US'; rec.continuous = false; rec.interimResults = false; rec.maxAlternatives = 5;
     const me = {rec, box, btn, timer: setTimeout(() => { try{ rec.stop(); }catch(e){} }, 12000)};
+    // assigned? also record the voice for the teacher
+    if(window.Assign && Assign.wants && Assign.wants('pron:' + cur.ipa)) me.vrec = Assign.recStart();
     active = me;
     btn.classList.add('rec'); btn.textContent = '⏹';
     box.querySelector('.pres').innerHTML = '<b>Listening…</b> read it now';
@@ -778,6 +780,7 @@ window.addEventListener('hashchange', route); route(); window.addEventListener('
     rec.onerror = ev => { me.err = ev.error; };
     rec.onend = () => {
       clearTimeout(me.timer); if(active === me) active = null;
+      if(me.vrec){ const ipa = cur.ipa; me.vrec.stop().then(b => { if(b && heard.length) Assign.voice('pron:' + ipa, idx + 1, text, b, () => heard[0] || ''); }); if(me.err === 'audio-capture') me.vrec.disable(); }
       btn.classList.remove('rec'); btn.textContent = '🎤';
       const res = box.querySelector('.pres');
       if(!heard.length){

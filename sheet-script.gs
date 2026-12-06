@@ -16,7 +16,7 @@ function doPost(e) {
   if (/^CHANGE-ME/.test(SECRET)) return out({ ok: false, error: 'wrong secret', why: 'line 4 (SECRET) in Apps Script still says CHANGE-ME', sheet: sheetName, version: 7 });
   if (!d || String(d.secret || '').trim() !== SECRET.trim()) return out({ ok: false, error: 'wrong secret', why: 'SECRET (line 4) is not the same as SHEET_SECRET in Cloudflare', sheet: sheetName, version: 7 });
   if (d.type === 'gemini') return gemini(d);
-  if (/^(asg_|res_)/.test(d.type || '')) return classroom(d);
+  if (/^(asg_|res_|voice_)/.test(d.type || '')) return classroom(d);
 
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
@@ -128,7 +128,7 @@ function readAsg(ss) {
     start: iso(r[4]), due: iso(r[5]), note: String(r[6] || ''), created: iso(r[7]) }));
 }
 function classroom(d) {
-  const teacher = ['asg_save', 'asg_delete', 'asg_report', 'asg_all'].includes(d.type);
+  const teacher = ['asg_save', 'asg_delete', 'asg_report', 'asg_all', 'voice_get'].includes(d.type);
   if (teacher && (/^CHANGE-ME/.test(TEACHER_PASSWORD) || String(d.tpass || '') !== TEACHER_PASSWORD))
     return out({ ok: false, error: /^CHANGE-ME/.test(TEACHER_PASSWORD) ? 'Set TEACHER_PASSWORD in Apps Script first' : 'wrong teacher password' });
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
@@ -161,6 +161,21 @@ function classroom(d) {
       tab(ss, 'Results', RES_HEAD).appendRow([new Date(), txt(d.name), txt(d.cls), txt(d.item), txt(d.label), +d.score || 0, +d.total || 0, ans ? txt(ans) : '']);
       return out({ ok: true });
     }
+    if (d.type === 'voice_add') {   // student: one recording → a file in the teacher's Google Drive + a row in "Recordings"
+      const bytes = Utilities.base64Decode(String(d.data || ''));
+      if (!bytes.length || bytes.length > 3000000) return out({ ok: false, error: 'recording too big or empty' });
+      const mime = /^audio\/[a-z0-9.+-]+$/i.test(d.mime || '') ? d.mime : 'audio/webm';
+      const ext = /mp4|m4a|aac/.test(mime) ? 'm4a' : /ogg/.test(mime) ? 'ogg' : /mpeg|mp3/.test(mime) ? 'mp3' : 'webm';
+      const who = String(d.name || '').trim().replace(/\s+/g, ' ').slice(0, 60) || 'Unknown';
+      const stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH.mm.ss');
+      const file = studentFolder(who + ' (' + normCls(d.cls) + ')').createFile(Utilities.newBlob(bytes, mime, `${stamp} ${String(d.item).replace(':', ' ')} q${String(d.q).slice(0, 30)}.${ext}`));
+      tab(ss, 'Recordings', VOICE_HEAD).appendRow([new Date(), txt(who), txt(d.cls), txt(d.item), txt(d.q), txt(String(d.text || '').slice(0, 400)), txt(String(d.heard || '').slice(0, 2000)), txt(file.getId()), file.getUrl()]);
+      return out({ ok: true });
+    }
+    if (d.type === 'voice_get') {   // teacher: play one recording
+      const b = DriveApp.getFileById(String(d.id)).getBlob();
+      return out({ ok: true, mime: b.getContentType() || 'audio/webm', data: Utilities.base64Encode(b.getBytes()) });
+    }
     if (d.type === 'asg_report') {   // teacher: everything needed for one assignment's report
       const a = readAsg(ss).find(x => x.id === String(d.id)); if (!a) return out({ ok: false, error: 'not found' });
       const items = new Set(a.items), cls = normCls(a.cls);
@@ -170,17 +185,32 @@ function classroom(d) {
       const names = {};
       const wb = ss.getSheetByName(WB_TAB); if (wb) rows(wb).forEach(r => { if (normCls(r[2]) === cls) names[key(r[1], r[2])] = String(r[1]); });
       rows(tab(ss, 'Results', RES_HEAD)).forEach(r => { if (normCls(r[2]) === cls) names[key(r[1], r[2])] = String(r[1]); });
-      return out({ ok: true, version: 7, assignment: a, results: res, students: Object.values(names) });
+      const latest = {};   // the newest recording for each student + exercise + question
+      rows(tab(ss, 'Recordings', VOICE_HEAD)).filter(r => items.has(String(r[3])) && normCls(r[2]) === cls).forEach(r => {
+        const k = key(r[1], r[2]) + '|' + r[3] + '|' + r[4]; if (!latest[k] || r[0] > latest[k][0]) latest[k] = r; });
+      const voices = Object.values(latest).map(r => ({ t: iso(r[0]), name: String(r[1]), item: String(r[3]), q: String(r[4]), text: String(r[5]), heard: String(r[6]), id: String(r[7]) }));
+      return out({ ok: true, version: 8, assignment: a, results: res, students: Object.values(names), voices });
     }
     return out({ ok: false, error: 'unknown type' });
   } finally { lock.releaseLock(); }
 }
 
+// Recordings are saved in YOUR Google Drive: folder "IELTS 082026 – Student recordings", one folder per student. They are private.
+const VOICE_HEAD = ['Date & time', 'Name', 'Class', 'Exercise ID', 'Question', 'Question / text', 'Computer heard', 'File ID (do not edit)', 'Link'];
+function studentFolder(name) {
+  const it = DriveApp.getFoldersByName('IELTS 082026 – Student recordings');
+  const root = it.hasNext() ? it.next() : DriveApp.createFolder('IELTS 082026 – Student recordings');
+  const sub = root.getFoldersByName(name);
+  return sub.hasNext() ? sub.next() : root.createFolder(name);
+}
+// Run this once in Apps Script (choose "authorizeDrive" at the top, then ▶ Run) so the script may save recordings in your Drive.
+function authorizeDrive() { DriveApp.getRootFolder(); }
+
 // Open the Web app link in a browser to check which version is running.
 function doGet() {
   const ready = !/^CHANGE-ME/.test(SECRET);
   const tReady = !/^CHANGE-ME/.test(TEACHER_PASSWORD);
-  return ContentService.createTextOutput('Roll & Speak sheet script is running (version 7 – word banks + AI relay + assignments + answers). Password set: ' + (ready ? 'YES' : 'NO - change the SECRET line') + '. Teacher password set: ' + (tReady ? 'YES' : 'NO - change the TEACHER_PASSWORD line'));
+  return ContentService.createTextOutput('Roll & Speak sheet script is running (version 8 – word banks + AI relay + assignments + answers + voice recordings). Password set: ' + (ready ? 'YES' : 'NO - change the SECRET line') + '. Teacher password set: ' + (tReady ? 'YES' : 'NO - change the TEACHER_PASSWORD line'));
 }
 
 // Stops text that starts with = + - @ from being treated as a formula.

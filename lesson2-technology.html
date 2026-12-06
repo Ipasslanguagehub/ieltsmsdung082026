@@ -632,6 +632,9 @@ function startRec(){
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if(!SR){ micMsg('Speech-to-text does not work in this browser. Please open the page in Google Chrome or Microsoft Edge.'); return; }
   let base = '', fails = 0; heard = false;
+  // assigned? also record the voice for the teacher
+  if(window.__vrec){ window.__vrec.cancel(); window.__vrec = null; }
+  if(window.Assign && Assign.wants && Assign.wants('lesson2:speaking')) window.__vrec = Assign.recStart();
   try{
     rec = new SR(); rec.lang = 'en-US'; rec.continuous = true; rec.interimResults = true;
     rec.onresult = ev => {
@@ -677,6 +680,7 @@ function finishAns(){
     show('rsAfter'); $('qText2').textContent = 'Question ' + (cur+1) + ': ' + SQ[cur].q;
     $('sampleBox').hidden = true; $('upBox').hidden = true;
     if(!said){
+      if(window.__vrec){ window.__vrec.cancel(); window.__vrec = null; }
       $('rsStatus').textContent = '🤔 I didn\'t hear anything.';
       $('saidText').textContent = '(nothing) – check your microphone, then press 🔁 Say it again.';
       $('upBtn').disabled = true; $('sampleBtn').disabled = true; return;
@@ -686,6 +690,7 @@ function finishAns(){
     $('saidText').textContent = said;
     doneSet.add(cur); if(PS) PS.mark('l2sp:' + cur); else store.set('l2_done', JSON.stringify([...doneSet])); drawDots();
     window.Assign && Assign.report('lesson2:speaking', doneSet.size, SQ.length, [{q: cur+1, s: SQ[cur].q, a: said, ok: true, c: ''}]);
+    if(window.__vrec){ const vr = window.__vrec, qn = cur; window.__vrec = null; vr.stop().then(b => Assign.voice('lesson2:speaking', qn + 1, SQ[qn].q, b, () => said)); }
     const speakSecs = Math.round((Date.now()-tStart)/1000);
     saveBandAns(cur, said, speakSecs);
     logged = sendLog({type:'attempt', id:attemptId, name:student.name, cls:student.cls, topic:'Lesson 2 Speaking', group:'Lesson 2 – Technology',
