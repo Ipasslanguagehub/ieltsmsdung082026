@@ -464,8 +464,8 @@ a.part .what{display:block;color:var(--soft);font-size:15px}
 <dialog id="signin">
   <form method="dialog" id="signForm">
     <h2 style="margin-top:0;font-family:Fredoka,sans-serif">👋 Log in</h2>
-    <p class="note">Choose your name and type the password from your teacher.</p>
-    <label>Your name<select id="sName" required></select></label>
+    <p class="note">Type your username and the password from your teacher.</p>
+    <label>Username<input id="sName" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="e.g. nguyentoanthang" required></label>
     <label>Password<input id="sPass" type="password" autocomplete="current-password" placeholder="Password from your teacher" required></label>
     <p class="err" id="sErr"></p>
     <button class="btn" type="submit">Start</button>
@@ -486,7 +486,8 @@ const norm = s => String(s).toLowerCase().replace(/\s+/g,' ').trim();
 const BOX_DAYS = [0, 1, 2, 4, 7, 14];   // same spaced-repetition steps as Roll & Speak (box 5 = learned)
 
 // ---- Student (shared by all lessons and Roll & Speak) ----
-// Only these students can log in. To add a student, add their full name here (exactly as it should appear in reports).
+// Only these students can log in. Username = full name, lowercase, no accents, no spaces (e.g. nguyentoanthang).
+// To add a student, add their full name here (exactly as it should appear in reports).
 const CLASS_CODE = '082026';
 const STUDENTS = ['Nguyễn Toàn Thắng', 'Nguyễn Mai Phương', 'Lại Thế Minh', 'Trần Gia Bảo', 'Ngô Nhật Minh'];
 // The password is not kept here in plain text: this is SHA-256 of "082026|<password>".
@@ -494,6 +495,8 @@ const PASS_HASH = '72f3a6442414d393f2c356cfee0177bc7dc670fcf246d74f285edc4af399a
 const AUTH = 'p1';   // marks a log-in with the password; the lesson pages ask for it too
 let student = null;
 try{ const s = JSON.parse(store.get('rs_student')||'null'); if(s && s.name && String(s.cls)===CLASS_CODE && s.auth===AUTH && STUDENTS.includes(s.name)) student = s; }catch(e){}
+const uname = n => String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase().replace(/[^a-z0-9]/g,'');
+const byUser = Object.fromEntries(STUDENTS.map(n => [uname(n), n]));
 async function sha256(t){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join(''); }
 // After logging in, go back to the lesson the student came from (only pages of this site).
 const NEXT = (() => { const n = new URLSearchParams(location.search).get('next') || ''; return /^[\w\-. ()%]+\.html$/.test(n) ? n : ''; })();
@@ -501,12 +504,11 @@ const key = () => 'rs_vocab_' + (student.name+'|'+student.cls).toLowerCase();
 let bank = [];
 function load(){ bank = []; if(student){ try{ bank = JSON.parse(store.get(key())||'[]'); }catch(e){} } }
 function save(){ if(window.WordSync) bank = WordSync.commit(student, bank); else store.set(key(), JSON.stringify(bank)); }
-$('sName').innerHTML = '<option value="">– choose your name –</option>' + STUDENTS.map(n => `<option>${esc(n)}</option>`).join('');
-function askName(){ $('sName').value = student ? student.name : ''; $('sPass').value = ''; $('sErr').textContent=''; $('signin').showModal(); }
+function askName(){ $('sName').value = student ? uname(student.name) : ''; $('sPass').value = ''; $('sErr').textContent=''; $('signin').showModal(); }
 $('signForm').onsubmit = async e => {
   e.preventDefault();
-  const name = $('sName').value, pass = $('sPass').value.trim();
-  if(!STUDENTS.includes(name)){ $('sErr').textContent = 'Please choose your name.'; return; }
+  const name = byUser[uname($('sName').value)], pass = $('sPass').value.trim();
+  if(!name){ $('sErr').textContent = 'Username not found. It is your full name with no accents or spaces, e.g. nguyentoanthang.'; $('sName').select(); return; }
   if(await sha256(CLASS_CODE + '|' + pass) !== PASS_HASH){ $('sErr').textContent = 'Wrong password. Please check with your teacher.'; $('sPass').select(); return; }
   student = {name, cls: CLASS_CODE, auth: AUTH}; store.set('rs_student', JSON.stringify(student)); $('signin').close(); refresh();
   if(window.ProgSync) ProgSync.sync();   // load this student's progress from the other devices
