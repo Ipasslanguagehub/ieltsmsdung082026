@@ -620,6 +620,18 @@ function loadQs(){
   const u = new URLSearchParams(location.search);
   const h = location.hash.match(/^#p([12])\/([\w-]+)/);   // links from homework: speaking.html#p1/<topic>
   choosePart(h ? +h[1] : +u.get('part') || +store.get('ls_part') || 1, h ? h[2] : u.get('topic'));
+  // homework loads a moment later: then keep only the questions the teacher chose (if the student hasn't started yet)
+  if(window.Assign) Assign.ready().then(() => { if(Assign.chosen('speak:p'+part+':'+topic.id) && $('card').classList.contains('empty') && !tick){ parseQs(); resetCard(); } });
+}
+// Homework: if the teacher chose only some questions of this topic, the bag holds only those.
+let hwQs = 0;
+function hwFilter(){
+  hwQs = 0;
+  if(!window.Assign || !window.SPEAK_QS || !student) return;
+  const ch = Assign.chosen('speak:p'+part+':'+topic.id); if(!ch) return;
+  const all = SPEAK_QS(part, topic.text), want = new Set(ch.map(i => all[i]).filter(Boolean));
+  const f = questions.filter(q => want.has(part===2 ? q.title : q.q));
+  if(f.length){ questions = f; hwQs = f.length; }
 }
 function parseQs(){
   questions = [];
@@ -635,9 +647,9 @@ function parseQs(){
       if(/^you should say:?$/i.test(s)) continue;
       push(); card = {title:s.replace(/^\d+[.)]\s*/,''), bullets:[], explain:'', topic:grp};
     }
-    push();
+    push(); hwFilter();
     pool = questions.slice(); asked = 0; secs = +$('secs').value || 120;
-    $('left').textContent = questions.length + ' cue cards in the bag';
+    $('left').textContent = questions.length + ' cue card' + (questions.length>1?'s':'') + ' in the bag' + (hwQs ? ' · chosen by your teacher' : '');
     return;
   }
   let topic = '';
@@ -646,9 +658,10 @@ function parseQs(){
     if(/^[A-Z][.)]\s+/.test(s) && !/\?\s*$/.test(s)){ topic = s.replace(/^[A-Z][.)]\s+/,''); continue; }
     questions.push({q:s.replace(/^\d+[.)]\s*/,''), topic});
   }
+  hwFilter();
   pool = questions.slice(); asked = 0;
   secs = +$('secs').value || 60;
-  $('left').textContent = questions.length + ' questions in the bag';
+  $('left').textContent = questions.length + ' question' + (questions.length>1?'s':'') + ' in the bag' + (hwQs ? ' · chosen by your teacher' : '');
 }
 function setRing(){
   $('num').textContent = left;
@@ -998,7 +1011,8 @@ $('testSheet').onclick = async () => {
 const doneKey = () => 'ls_speak_done_' + (student ? (student.name+'|'+student.cls).toLowerCase() : 'guest');
 function hwCount(info){
   if(!student || !info.answer || !window.Assign) return;
-  const item = 'speak:p'+info.part+':'+info.topic, n = questions.findIndex(q => (q.q||q.title) === info.question) + 1;
+  const item = 'speak:p'+info.part+':'+info.topic, cur = questions.find(q => (q.q||q.title) === info.question);
+  const n = cur && window.SPEAK_QS ? SPEAK_QS(info.part, (P1_TOPICS.concat(P2_TOPICS).find(t => t.id === info.topic) || {}).text).indexOf(cur.title || cur.q) + 1 : 0;
   let D = {}; try{ D = JSON.parse(store.get(doneKey())||'{}'); }catch(e){}
   const set = new Set(D[item] || []); set.add(info.question); D[item] = [...set]; store.set(doneKey(), JSON.stringify(D));
   Assign.report(item, Math.min(set.size, questions.length), questions.length,

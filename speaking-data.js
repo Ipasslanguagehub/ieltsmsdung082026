@@ -280,4 +280,21 @@ Describe a subject you would like to study in the future.
 and explain why you would like to study it.`},
 ];
 window.SPEAK_P1 = P1_TOPICS; window.SPEAK_P2 = P2_TOPICS;
+// The questions of a topic as a list of strings (Part 1: each question; Part 2: each cue card's first line).
+// Same reading as parseQs in speaking.html. The teacher picks questions by their place in this list (homework "speak:p1:<topic>~0.2.4").
+window.SPEAK_QS = function(part, text){
+  const out = [];
+  for(const raw of String(text || '').split('\n')){
+    const s = raw.trim(); if(!s) continue;
+    if(part === 2){
+      if(/^[A-Z][.)]\s+/.test(s) && !/[?.]\s*$/.test(s)) continue;
+      if(/^[-•*–]\s*/.test(s) || /^and\s/i.test(s) || /^you should say:?$/i.test(s)) continue;
+      out.push(s.replace(/^\d+[.)]\s*/, ''));
+    } else {
+      if(/^[A-Z][.)]\s+/.test(s) && !/\?\s*$/.test(s)) continue;
+      out.push(s.replace(/^\d+[.)]\s*/, ''));
+    }
+  }
+  return out;
+};
 })();

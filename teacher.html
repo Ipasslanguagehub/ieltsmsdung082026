@@ -34,6 +34,10 @@ label.f{display:grid;gap:4px;font-weight:700;font-size:14.5px}
 /* picker */
 .pick{border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:10px}
 .pick h3{margin:0 0 6px;font-size:17px;display:flex;justify-content:space-between;gap:8px}
+.qpick{border-left:4px solid var(--line);margin:10px 0 0;padding:2px 0 4px 12px}
+.qpick .topicname{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.qopt{display:flex;gap:8px;align-items:flex-start;padding:3px 0;font-size:14.5px;cursor:pointer}
+.qopt input{margin-top:3px}
 #fTasks{width:100%;box-sizing:border-box;resize:vertical}
 .pick .opts{display:flex;flex-wrap:wrap;gap:6px}
 .opt{display:inline-flex;gap:6px;align-items:center;border:2px solid var(--line);border-radius:10px;padding:4px 10px;cursor:pointer;font-size:14.5px;user-select:none}
@@ -233,10 +237,19 @@ function drawPicker(sel){
       body = topics.map(t => `<p class="topicname">${esc(t)}</p><div class="opts">${items.filter(c => c.label.startsWith(t + ' – ')).map(c => opt(c, 'Exercise ' + c.label.split(' – Exercise ')[1])).join('')}</div>`).join('');
     } else if(g === 'Pronunciation'){
       body = `<div class="opts">${items.map(c => opt(c, '/' + c.id.slice(5) + '/ ' + c.label.split('“')[1].replace('”',''))).join('')}</div>`;
+    } else if(/^Speaking Part/.test(g)){
+      // tick a topic → its questions appear below; untick the ones you don't want to give
+      const p = +g.slice(-1), topics = p === 2 ? window.SPEAK_P2 : window.SPEAK_P1;
+      body = `<div class="opts">${items.map(c => opt(c, c.label.split(' · ')[1])).join('')}</div>` + items.map(c => {
+        const t = topics.find(t => 'speak:p' + p + ':' + t.id === c.id), qs = SPEAK_QS(p, t ? t.text : ''), ch = chosenFor(c.id);
+        return `<div class="qpick" data-for="${esc(c.id)}"${on(c.id) ? '' : ' hidden'}><p class="topicname">${esc(c.label.split(' · ')[1])} – choose the ${p === 2 ? 'cue cards' : 'questions'} <button class="btn ghost sm" type="button" data-qall>All</button> <button class="btn ghost sm" type="button" data-qnone>None</button></p>
+          ${qs.map((q,i) => `<label class="qopt"><input type="checkbox" data-q="${i}" ${!ch || ch.includes(i) ? 'checked' : ''}><span><b>${p === 2 ? 'Card' : 'Q'}${i+1}</b> ${esc(q)}</span></label>`).join('')}</div>`; }).join('');
     } else body = `<div class="opts">${items.map(c => opt(c, c.label)).join('')}</div>`;
     return `<div class="pick"><h3><span>${esc(g)}</span><button class="btn ghost sm" type="button" data-none="${esc(g)}">Clear</button></h3>${body}</div>`;
   }).join('');
-  function opt(c, text){ return `<label class="opt"><input type="checkbox" value="${esc(c.id)}" ${sel.has(c.id)?'checked':''}>${esc(text)}</label>`; }
+  function on(id){ return [...sel].some(i => Assign.baseOf(i) === id); }
+  function chosenFor(id){ const i = [...sel].find(i => Assign.baseOf(i) === id); return i ? Assign.qsOf(i) : null; }
+  function opt(c, text){ return `<label class="opt"><input type="checkbox" value="${esc(c.id)}" ${on(c.id)?'checked':''}>${esc(text)}</label>`; }
   count();
 }
 let dirty = false;
@@ -247,14 +260,24 @@ function tasks(){
   return $('fTasks').value.split('\n').map(l => l.trim().replace(/\s+/g, ' ').slice(0, 200)).filter(l => l && !seen.has(l) && seen.add(l))
     .map(l => taskIds[l] || ('task:' + Math.random().toString(36).slice(2, 8) + ':' + l));
 }
-function count(){ const n = $('picker').querySelectorAll('input:checked').length + tasks().length; $('pickCount').textContent = n + ' selected'; $('saveHint').textContent = n ? n + ' exercise' + (n>1?'s':'') + ' selected' : 'Tick at least one exercise above'; }
-$('picker').addEventListener('change', () => { dirty = true; count(); });
+// ticked exercises; a speaking topic with only some questions ticked becomes "speak:p1:<topic>~0.2.4"
+const qpanel = id => [...$('picker').querySelectorAll('.qpick')].find(d => d.dataset.for === id);
+function picked(){
+  return [...$('picker').querySelectorAll('.opts input:checked')].map(i => {
+    const p = qpanel(i.value); if(!p) return i.value;
+    const all = p.querySelectorAll('[data-q]'), on = [...all].filter(x => x.checked).map(x => +x.dataset.q);
+    return on.length === all.length || !on.length ? i.value : i.value + '~' + on.join('.');
+  });
+}
+function count(){ const n = $('picker').querySelectorAll('.opts input:checked').length + tasks().length; $('pickCount').textContent = n + ' selected'; $('saveHint').textContent = n ? n + ' exercise' + (n>1?'s':'') + ' selected' : 'Tick at least one exercise above'; }
+$('picker').addEventListener('change', e => { dirty = true; const p = e.target.value && qpanel(e.target.value); if(p) p.hidden = !e.target.checked; count(); });
 $('aform').addEventListener('input', () => { dirty = true; count(); });
 function msg(t, kind){ if(kind !== 'bad') $('saveHelp').innerHTML = ''; $('saveMsg').textContent = t; $('saveMsg').className = kind || ''; }
 function toast(t){ const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(el._t); el._t = setTimeout(() => el.hidden = true, 3500); }
 function leaveEdit(){ return !dirty || $('vEdit').hidden || confirm("You haven't saved this assignment. Leave without saving?"); }
 window.addEventListener('beforeunload', e => { if(dirty && !$('vEdit').hidden){ e.preventDefault(); e.returnValue = ''; } });
-$('picker').addEventListener('click', e => { const b = e.target.closest('[data-none]'); if(b){ b.closest('.pick').querySelectorAll('input').forEach(i => i.checked = false); count(); } });
+$('picker').addEventListener('click', e => { const b = e.target.closest('[data-none]'); if(b){ b.closest('.pick').querySelectorAll('.opts input').forEach(i => i.checked = false); b.closest('.pick').querySelectorAll('.qpick').forEach(d => d.hidden = true); count(); }
+  const qa = e.target.closest('[data-qall],[data-qnone]'); if(qa){ qa.closest('.qpick').querySelectorAll('[data-q]').forEach(i => i.checked = qa.hasAttribute('data-qall')); dirty = true; } });
 function openEdit(a){
   editing = a && a.id ? a.id : null;
   $('editTitle').textContent = editing ? '✏️ Edit assignment' : '➕ New assignment';
@@ -271,7 +294,9 @@ $('cancelEdit').onclick = () => { if(leaveEdit()){ dirty = false; view('list'); 
 $('aform').addEventListener('invalid', () => msg('❌ Fill in the title, class code, start and deadline.', 'bad'), true);
 $('aform').onsubmit = async e => {
   e.preventDefault();
-  const items = [...$('picker').querySelectorAll('input:checked')].map(i => i.value).concat(tasks());
+  const items = picked().concat(tasks());
+  const empty = [...$('picker').querySelectorAll('.opts input:checked')].find(i => { const p = qpanel(i.value); return p && !p.querySelector('[data-q]:checked'); });
+  if(empty){ msg('❌ ' + empty.parentNode.textContent.trim() + ': tick at least one question, or untick the topic.', 'bad'); return; }
   if(!items.length){ msg('❌ Tick at least one exercise or type an offline exercise first.', 'bad'); return; }
   const start = new Date($('fStart').value), due = new Date($('fDue').value);
   if(isNaN(start) || isNaN(due)){ msg('❌ Choose a start and a deadline.', 'bad'); return; }

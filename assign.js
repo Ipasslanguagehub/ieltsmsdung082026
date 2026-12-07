@@ -34,9 +34,16 @@
   // Offline exercises (not on the site, e.g. "Workbook p. 42") are items "task:<code>:<text>". The student ticks them when done.
   const isTask = id => /^task:/.test(id);
   const taskText = id => String(id).replace(/^task:[^:]*:/, '');
+  // Chosen questions: "speak:p1:hometown~0.2.4" = only questions 1, 3 and 5 of that topic (no "~" = all questions).
+  const baseOf = id => String(id).split('~')[0];
+  const qsOf = id => { const m = String(id).match(/~([\d.]+)$/); return m ? m[1].split('.').map(Number) : null; };
   function info(id){
     if(isTask(id)) return {id, group: 'Offline', label: '📝 ' + taskText(id), link: '', offline: true};
-    return catalogue().find(x => x.id === id) || FALLBACK(id);
+    const qs = qsOf(id), base = baseOf(id);
+    const x = catalogue().find(x => x.id === base) || FALLBACK(base);
+    if(!qs) return x;
+    const p2 = /^speak:p2:/.test(base);
+    return {...x, id, label: x.label + ` · ${p2 ? 'card' : 'Q'}${qs.length > 1 ? (p2 ? 's ' : '') : (p2 ? ' ' : '')}${qs.map(n => n + 1).join(', ')}`};
   }
 
   async function call(body){
@@ -68,6 +75,12 @@
   }
   const active = () => state.assignments;   // started assignments; past ones stay visible (marked late) until the teacher deletes them
   const assignedIds = () => new Set(active().flatMap(a => a.items));
+  // the assigned item for an exercise (an exercise page reports "speak:p1:hometown"; the homework may say "speak:p1:hometown~0.2")
+  const resolve = item => { const ids = [...assignedIds()]; return ids.includes(item) ? item : ids.find(i => baseOf(i) === item) || null; };
+  // chosen(item): the question numbers (from 0) the teacher chose for this exercise, or null = all questions
+  const chosen = item => { const ids = [...assignedIds()].filter(i => baseOf(i) === item); if(!ids.length || ids.some(i => !qsOf(i))) return null;
+    return [...new Set(ids.flatMap(qsOf))].sort((a,b) => a - b); };
+  const ready = () => { if(!loaded) load(); return loaded || Promise.resolve(state); };
   function best(item){ const r = state.results.filter(x => x.item === item); return r.length ? r.reduce((b,x) => (x.score/x.total) > (b.score/b.total) ? x : b) : null; }
 
   // ---------- report a result (only for assigned exercises) ----------
@@ -75,7 +88,7 @@
   async function report(item, score, total, answers){
     const st = student(); if(!st || !total) return;
     if(!loaded) load(); try{ await loaded; }catch(e){}
-    if(!assignedIds().has(item)) return;
+    item = resolve(item); if(!item) return;
     const prev = best(item);
     state.results.push({t: new Date().toISOString(), item, score, total}); render();
     // every check is sent when it carries answers (the teacher sees each try); otherwise only the first try or a better score
@@ -87,7 +100,7 @@
 
   // ---------- students' voice recordings → the teacher's Google Drive (only for assigned speaking exercises) ----------
   // wants(item): is this exercise assigned to the student who is signed in? (then we record the voice)
-  const wants = item => !!student() && assignedIds().has(item);
+  const wants = item => !!student() && !!resolve(item);
   // recStart(): records the microphone next to the speech-to-text. Returns {stop() → Promise<Blob|null>, cancel()}.
   let noVoiceRec = false;
   function recStart(){
@@ -107,7 +120,7 @@
     try{
       const st = student(); if(!st || !blob || !blob.size || blob.size > 2000000) return;
       if(!loaded) load(); try{ await loaded; }catch(e){}
-      if(!assignedIds().has(item)) return;
+      item = resolve(item); if(!item) return;
       await new Promise(r => setTimeout(r, 800));
       const data = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.onerror = rej; fr.readAsDataURL(blob); });
       let h = ''; try{ h = heard ? String(heard() || '') : ''; }catch(e){}
@@ -172,7 +185,7 @@
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-task]'); if(b && b.closest('#myAsg')) tick(b.dataset.task); });
 
-  window.Assign = {load, isTask, taskText, report, catalogue, info, call, wants, recStart, voice, get state(){ return state; }};
+  window.Assign = {load, ready, chosen, baseOf, qsOf, isTask, taskText, report, catalogue, info, call, wants, recStart, voice, get state(){ return state; }};
   document.addEventListener('DOMContentLoaded', () => { render(); load(); });
   // back to this tab (maybe after working on another device): get the latest scores
   let lastLoad = Date.now();
