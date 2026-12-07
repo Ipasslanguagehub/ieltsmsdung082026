@@ -123,6 +123,20 @@
     const h = Math.floor(ms/3600000), dd = Math.floor(h/24);
     return dd >= 1 ? `${dd} day${dd>1?'s':''} ${h%24} h left` : h >= 1 ? `${h} h ${Math.floor(ms/60000)%60} min left` : `${Math.max(1,Math.floor(ms/60000))} min left`;
   }
+  // tasks are shown in groups (Grammar, Listening, Speaking…); a group opens when the student taps it
+  const GICON = {'Grammar':'✏️','Pronunciation':'👄','Listening':'🎧','Speaking':'🗣','Lesson 2':'💻','Word games':'🎮','Offline exercises':'📝'};
+  function groupOf(id){
+    const t = String(id).split(':')[0];
+    return {grammar:'Grammar', pron:'Pronunciation', listening:'Listening', speak:'Speaking', lesson2:'Lesson 2', game:'Word games', task:'Offline exercises'}[t] || 'Other';
+  }
+  function groups(items){ const m = new Map(); items.forEach(i => { const g = groupOf(i); if(!m.has(g)) m.set(g, []); m.get(g).push(i); }); return [...m]; }
+  const openGrp = new Set();
+  document.addEventListener('toggle', e => { const d = e.target; if(d.classList && d.classList.contains('asg-grp')) d.open ? openGrp.add(d.dataset.k) : openGrp.delete(d.dataset.k); }, true);
+  function item(i){ const b = best(i), x = info(i);
+    if(x.offline) return b ? `<span class="asg-item asg-task ok" title="You ticked this ${esc(fmt(b.t))}">✓ ${esc(taskText(i))} <span class="asg-score">done</span></span>`
+      : `<button type="button" class="asg-item asg-task" data-task="${esc(i)}" title="Not on the website. Do it, then tap here.">☐ ${esc(taskText(i))} <span class="asg-tap">tap when done</span></button>`;
+    return `<a class="asg-item${b?' ok':''}" href="${esc(x.link)}">${b ? '✓' : '○'} ${esc(x.label)}${b ? ` <span class="asg-score">${b.score}/${b.total}</span>` : ''}</a>`;
+  }
   function render(offline){
     const box = document.getElementById('myAsg'); if(!box) return;
     const st = student(); const list = active();
@@ -140,10 +154,9 @@
       return `<div class="asg${done===a.items.length?' asg-done':''}${late?' asg-late':''}"><div class="asg-top"><b>${esc(a.title)}</b>
         <span class="asg-due">${a.due ? `Due ${esc(fmt(a.due))} · <span class="asg-left">${esc(left(a.due))}</span>` : 'No deadline'}</span></div>
         ${a.note ? `<p class="asg-note">${esc(a.note)}</p>` : ''}
-        <div class="asg-items">${a.items.map(i => { const b = best(i), x = info(i);
-          if(x.offline) return b ? `<span class="asg-item asg-task ok" title="You ticked this ${esc(fmt(b.t))}">✓ ${esc(taskText(i))} <span class="asg-score">done</span></span>`
-            : `<button type="button" class="asg-item asg-task" data-task="${esc(i)}" title="Not on the website. Do it, then tap here.">☐ ${esc(taskText(i))} <span class="asg-tap">tap when done</span></button>`;
-          return `<a class="asg-item${b?' ok':''}" href="${esc(x.link)}">${b ? '✓' : '○'} ${esc(x.label)}${b ? ` <span class="asg-score">${b.score}/${b.total}</span>` : ''}</a>`; }).join('')}</div>
+        <div class="asg-groups">${groups(a.items).map(([g, its]) => { const n = its.filter(i => best(i)).length, k = a.id + '|' + g;
+          return `<details class="asg-grp${n===its.length?' ok':''}" data-k="${esc(k)}"${openGrp.has(k)?' open':''}><summary><span>${GICON[g]||'📘'} ${esc(g)}</span><span class="asg-gn">${n===its.length?'✓ ':''}${n} / ${its.length}</span></summary>
+          <div class="asg-items">${its.map(item).join('')}</div></details>`; }).join('')}</div>
         <p class="asg-prog">${done} / ${a.items.length} done${offline ? ' · ⚠ offline' : ''}</p></div>`; }).join('')}</div>`;
   }
 
