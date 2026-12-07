@@ -28,7 +28,13 @@
     const p = id.match(/^pron:(.+)/); if(p) return {label: 'Pronunciation /' + p[1] + '/', link: 'index.html#pron/' + encodeURIComponent(p[1])};
     return {label: id, link: 'index.html'};
   };
-  function info(id){ return catalogue().find(x => x.id === id) || FALLBACK(id); }
+  // Offline exercises (not on the site, e.g. "Workbook p. 42") are items "task:<code>:<text>". The student ticks them when done.
+  const isTask = id => /^task:/.test(id);
+  const taskText = id => String(id).replace(/^task:[^:]*:/, '');
+  function info(id){
+    if(isTask(id)) return {id, group: 'Offline', label: '📝 ' + taskText(id), link: '', offline: true};
+    return catalogue().find(x => x.id === id) || FALLBACK(id);
+  }
 
   async function call(body){
     const r = await fetch(URL_, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
@@ -132,11 +138,25 @@
         <span class="asg-due">${a.due ? `Due ${esc(fmt(a.due))} · <span class="asg-left">${esc(left(a.due))}</span>` : 'No deadline'}</span></div>
         ${a.note ? `<p class="asg-note">${esc(a.note)}</p>` : ''}
         <div class="asg-items">${a.items.map(i => { const b = best(i), x = info(i);
+          if(x.offline) return b ? `<span class="asg-item asg-task ok" title="You ticked this ${esc(fmt(b.t))}">✓ ${esc(taskText(i))} <span class="asg-score">done</span></span>`
+            : `<button type="button" class="asg-item asg-task" data-task="${esc(i)}" title="Not on the website. Do it, then tap here.">☐ ${esc(taskText(i))} <span class="asg-tap">tap when done</span></button>`;
           return `<a class="asg-item${b?' ok':''}" href="${esc(x.link)}">${b ? '✓' : '○'} ${esc(x.label)}${b ? ` <span class="asg-score">${b.score}/${b.total}</span>` : ''}</a>`; }).join('')}</div>
         <p class="asg-prog">${done} / ${a.items.length} done${offline ? ' · ⚠ offline' : ''}</p></div>`; }).join('')}</div>`;
   }
 
-  window.Assign = {load, report, catalogue, info, call, wants, recStart, voice, get state(){ return state; }};
+  // ---------- tick an offline exercise as done (sent to the teacher's report as 1/1) ----------
+  async function tick(item){
+    const st = student(); if(!st || best(item)) return;
+    if(!confirm(`Mark "${taskText(item)}" as done?\n\nYour teacher will see the tick in the report.`)) return;
+    const r = {t: new Date().toISOString(), item, score: 1, total: 1};
+    state.results.push(r); render();
+    try{ await call({type:'res_add', name: st.name, cls: st.cls, item, label: taskText(item), score: 1, total: 1}); }
+    catch(e){ state.results = state.results.filter(x => x !== r); render(); alert("⚠ Couldn't save your tick. Check the internet and try again."); return; }
+    try{ localStorage.setItem(CACHE, JSON.stringify(state)); }catch(e){}
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-task]'); if(b && b.closest('#myAsg')) tick(b.dataset.task); });
+
+  window.Assign = {load, isTask, taskText, report, catalogue, info, call, wants, recStart, voice, get state(){ return state; }};
   document.addEventListener('DOMContentLoaded', () => { render(); load(); });
   // back to this tab (maybe after working on another device): get the latest scores
   let lastLoad = Date.now();

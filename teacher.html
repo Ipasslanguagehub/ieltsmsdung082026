@@ -34,6 +34,7 @@ label.f{display:grid;gap:4px;font-weight:700;font-size:14.5px}
 /* picker */
 .pick{border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:10px}
 .pick h3{margin:0 0 6px;font-size:17px;display:flex;justify-content:space-between;gap:8px}
+#fTasks{width:100%;box-sizing:border-box;resize:vertical}
 .pick .opts{display:flex;flex-wrap:wrap;gap:6px}
 .opt{display:inline-flex;gap:6px;align-items:center;border:2px solid var(--line);border-radius:10px;padding:4px 10px;cursor:pointer;font-size:14.5px;user-select:none}
 .opt:has(input:checked){border-color:var(--blue);background:var(--tint)}
@@ -130,6 +131,9 @@ dialog.det{max-width:860px;width:94vw;max-height:88vh;overflow:auto}
         <label class="f" style="margin-top:12px">Note for students (optional)<textarea id="fNote" rows="2" placeholder="e.g. Do Exercise 1 and 2 before Friday's lesson."></textarea></label>
         <h3 style="margin:16px 0 0">Exercises <span class="badge" id="pickCount">0 selected</span></h3>
         <div id="picker"></div>
+        <div class="pick" id="offBox"><h3><span>📝 Offline exercises <span class="note" style="font-weight:400">(not on the website)</span></span></h3>
+          <textarea id="fTasks" rows="3" placeholder="One exercise per line, e.g.&#10;Workbook p. 42, exercises 1–3&#10;Write 150 words about your favourite app"></textarea>
+          <p class="note" style="margin:6px 0 0">Type one exercise per line. Students see each line in <b>My assignments</b> with a box to tick when they have done it, and the ticks show in your report.</p></div>
         <div class="savebar"><button class="btn green" type="submit" id="saveBtn">💾 Save assignment</button><button class="btn ghost" type="button" id="cancelEdit">Cancel</button><span id="saveMsg"></span><span class="note" id="saveHint"></span></div>
         <div id="saveHelp"></div>
       </form>
@@ -235,9 +239,16 @@ function drawPicker(sel){
   count();
 }
 let dirty = false;
-function count(){ const n = $('picker').querySelectorAll('input:checked').length; $('pickCount').textContent = n + ' selected'; $('saveHint').textContent = n ? n + ' exercise' + (n>1?'s':'') + ' selected' : 'Tick at least one exercise above'; }
+// offline exercises: each line of the box = one item "task:<code>:<text>" (the code keeps the ticks when you edit the text of other lines)
+let taskIds = {};
+function tasks(){
+  const seen = new Set();
+  return $('fTasks').value.split('\n').map(l => l.trim().replace(/\s+/g, ' ').slice(0, 200)).filter(l => l && !seen.has(l) && seen.add(l))
+    .map(l => taskIds[l] || ('task:' + Math.random().toString(36).slice(2, 8) + ':' + l));
+}
+function count(){ const n = $('picker').querySelectorAll('input:checked').length + tasks().length; $('pickCount').textContent = n + ' selected'; $('saveHint').textContent = n ? n + ' exercise' + (n>1?'s':'') + ' selected' : 'Tick at least one exercise above'; }
 $('picker').addEventListener('change', () => { dirty = true; count(); });
-$('aform').addEventListener('input', () => { dirty = true; });
+$('aform').addEventListener('input', () => { dirty = true; count(); });
 function msg(t, kind){ if(kind !== 'bad') $('saveHelp').innerHTML = ''; $('saveMsg').textContent = t; $('saveMsg').className = kind || ''; }
 function toast(t){ const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(el._t); el._t = setTimeout(() => el.hidden = true, 3500); }
 function leaveEdit(){ return !dirty || $('vEdit').hidden || confirm("You haven't saved this assignment. Leave without saving?"); }
@@ -250,6 +261,8 @@ function openEdit(a){
   $('fTitle').value = a ? a.title : ''; $('fCls').value = a ? a.cls : '082026';
   $('fStart').value = local(a && a.start ? a.start : now); $('fDue').value = local(a && a.due ? a.due : due);
   $('fNote').value = a ? a.note : ''; msg(''); dirty = false;
+  const own = a ? a.items.filter(Assign.isTask) : [];
+  taskIds = {}; own.forEach(i => taskIds[Assign.taskText(i)] = i); $('fTasks').value = own.map(Assign.taskText).join('\n');
   drawPicker(new Set(a ? a.items : [])); view('edit');
   document.querySelectorAll('.tab')[1].setAttribute('aria-selected', 'true'); document.querySelectorAll('.tab')[0].setAttribute('aria-selected', 'false');
 }
@@ -257,8 +270,8 @@ $('cancelEdit').onclick = () => { if(leaveEdit()){ dirty = false; view('list'); 
 $('aform').addEventListener('invalid', () => msg('❌ Fill in the title, class code, start and deadline.', 'bad'), true);
 $('aform').onsubmit = async e => {
   e.preventDefault();
-  const items = [...$('picker').querySelectorAll('input:checked')].map(i => i.value);
-  if(!items.length){ msg('❌ Tick at least one exercise first.', 'bad'); return; }
+  const items = [...$('picker').querySelectorAll('input:checked')].map(i => i.value).concat(tasks());
+  if(!items.length){ msg('❌ Tick at least one exercise or type an offline exercise first.', 'bad'); return; }
   const start = new Date($('fStart').value), due = new Date($('fDue').value);
   if(isNaN(start) || isNaN(due)){ msg('❌ Choose a start and a deadline.', 'bad'); return; }
   if(due <= start){ msg('❌ The deadline must be after the start.', 'bad'); return; }
@@ -301,11 +314,11 @@ function drawReport(){
   $('repTitle').textContent = '📊 ' + a.title;
   $('repMeta').textContent = `Class ${a.cls} · ${fmt(a.start)} → deadline ${fmt(a.due)} · ${n} exercise${n>1?'s':''}`;
   const all = rows.filter(r => r.done === n).length, some = rows.filter(r => r.done && r.done < n).length, none = rows.filter(r => !r.done).length;
-  const pcts = rows.flatMap(r => r.cells.filter(Boolean).map(c => c.best.score / c.best.total));
-  $('repSum').innerHTML = `<span class="sum"><b>${rows.length}</b>students</span><span class="sum"><b>${all}</b>finished everything</span><span class="sum"><b>${some}</b>started</span><span class="sum"><b>${none}</b>not started</span><span class="sum"><b>${pcts.length ? Math.round(pcts.reduce((x,y)=>x+y,0)/pcts.length*100) : 0}%</b>average score</span>`;
+  const pcts = rows.flatMap(r => r.cells.filter((c,ci) => c && !Assign.isTask(a.items[ci])).map(c => c.best.score / c.best.total));
+  $('repSum').innerHTML = `<span class="sum"><b>${rows.length}</b>students</span><span class="sum"><b>${all}</b>finished everything</span><span class="sum"><b>${some}</b>started</span><span class="sum"><b>${none}</b>not started</span><span class="sum"><b>${pcts.length ? Math.round(pcts.reduce((x,y)=>x+y,0)/pcts.length*100) + '%' : '–'}</b>average score</span>`;
   const cls = c => !c ? 'c-none' : c.best.score === c.best.total ? 'c-full' : c.best.score/c.best.total >= .5 ? 'c-part' : 'c-low';
   $('repTable').innerHTML = `<thead><tr><th>Student</th>${a.items.map(i => `<th>${esc(Assign.info(i).label)}</th>`).join('')}<th>Done</th></tr></thead><tbody>${
-    rows.length ? rows.map(r => `<tr><td>${esc(r.name)}</td>${r.cells.map((c,ci) => `<td class="${cls(c)}">${c ? `<button type="button" class="cellbtn" data-who="${esc(r.k)}" data-item="${esc(a.items[ci])}"><b>${c.best.score}/${c.best.total}</b>${c.late ? ' <span class="late" title="first done after the deadline">⏰</span>' : ''}<span class="small">${c.tries} tr${c.tries>1?'ies':'y'} · ${new Date(c.first.t).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</span><span class="see">${(report.voices || []).some(v => v.item === a.items[ci] && normName(v.name) === r.k) ? '🎙 ' : ''}${c.best.answers || c.tries > 1 ? 'see answers ›' : ''}</span></button>` : '–'}</td>`).join('')}<td><b>${r.done}/${n}</b></td></tr>`).join('')
+    rows.length ? rows.map(r => `<tr><td>${esc(r.name)}</td>${r.cells.map((c,ci) => `<td class="${cls(c)}">${c && Assign.isTask(a.items[ci]) ? `<b>✓ done</b>${c.late ? ' <span class="late" title="ticked after the deadline">⏰</span>' : ''}<span class="small">${new Date(c.first.t).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</span>` : c ? `<button type="button" class="cellbtn" data-who="${esc(r.k)}" data-item="${esc(a.items[ci])}"><b>${c.best.score}/${c.best.total}</b>${c.late ? ' <span class="late" title="first done after the deadline">⏰</span>' : ''}<span class="small">${c.tries} tr${c.tries>1?'ies':'y'} · ${new Date(c.first.t).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</span><span class="see">${(report.voices || []).some(v => v.item === a.items[ci] && normName(v.name) === r.k) ? '🎙 ' : ''}${c.best.answers || c.tries > 1 ? 'see answers ›' : ''}</span></button>` : '–'}</td>`).join('')}<td><b>${r.done}/${n}</b></td></tr>`).join('')
     : `<tr><td colspan="${n+2}" style="text-align:center;padding:20px">No students yet.</td></tr>`}</tbody>`;
   drawQs();
   $('repOld').hidden = !report.results.length || report.results.some(r => r.answers);
@@ -364,7 +377,7 @@ $('csv').onclick = () => {
   if(!report) return;
   const a = report.assignment, rows = table(), q = v => '"' + String(v).replace(/"/g,'""') + '"';
   const lines = [['Student', ...a.items.map(i => Assign.info(i).label), 'Done'].map(q).join(',')]
-    .concat(rows.map(r => [r.name, ...r.cells.map(c => c ? `${c.best.score}/${c.best.total}${c.late?' (late)':''}` : ''), `${r.done}/${a.items.length}`].map(q).join(',')));
+    .concat(rows.map(r => [r.name, ...r.cells.map((c,ci) => c ? `${Assign.isTask(a.items[ci]) ? 'done' : c.best.score + '/' + c.best.total}${c.late?' (late)':''}` : ''), `${r.done}/${a.items.length}`].map(q).join(',')));
   const blob = new Blob(['﻿' + lines.join('\n')], {type:'text/csv'}), url = URL.createObjectURL(blob);
   const link = document.createElement('a'); link.href = url; link.download = a.title.replace(/[^\w\- ]+/g,'') + ' – report.csv'; link.click(); URL.revokeObjectURL(url);
 };
