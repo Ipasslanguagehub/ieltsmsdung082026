@@ -306,10 +306,10 @@ const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}},
 const norm = s => String(s).toLowerCase().replace(/[’']/g,"'").replace(/[^a-z0-9:.,'$ ]+/g,' ').replace(/\s+/g,' ').trim();
 
 // ---------- Student (shared with Roll & Speak: same website, same browser storage) ----------
-// Students log in on the lessons homepage (name + class code). Not logged in → go there first.
+// Students log in on the lessons homepage (name + password). Not logged in → go there first.
 const CLASS_CODE = '082026';
 let student = null;
-try{ const s = JSON.parse(store.get('rs_student')||'null'); if(s && s.name && String(s.cls)===CLASS_CODE) student = s; }catch(e){}
+try{ const s = JSON.parse(store.get('rs_student')||'null'); if(s && s.name && String(s.cls)===CLASS_CODE && s.auth==='p1') student = s; }catch(e){}
 if(!student){ location.replace('index.html?next=lesson2-technology.html'); }
 const bankKey = () => 'rs_vocab_' + (student.name+'|'+student.cls).toLowerCase();
 function bank(){ try{ return JSON.parse(store.get(bankKey())||'[]'); }catch(e){ return []; } }
