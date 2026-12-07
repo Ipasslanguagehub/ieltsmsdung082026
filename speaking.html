@@ -535,6 +535,7 @@ dialog.bank::backdrop{background:rgba(29,27,46,.55)}
 </div></main>
 
 <script src="speaking-samples.js"></script>
+<script src="speaking-audio.js"></script>
 <script src="speaking-reviews.js"></script>
 <script>
 {
@@ -674,6 +675,7 @@ function roll(){
   setTimeout(()=>{ rolling=false; showQuestion(); }, delay);
 }
 function showQuestion(keepQ){
+  stopClip();
   const c = $('card'); c.classList.remove('empty','pop'); void c.offsetWidth; c.classList.add('pop');
   
   $('count').textContent = PARTS[part].name + ' · ' + topic.name + (current.topic ? ' · ' + current.topic : '');
@@ -1088,7 +1090,19 @@ function markPhrases(text, phrases){
   ranges.forEach(([s,e])=>{ out += esc(text.slice(at,s)) + '<mark>' + esc(text.slice(s,e)) + '</mark>'; at = e; });
   return out + esc(text.slice(at));
 }
+// Recorded sample answers (natural neural voice): speaking-audio.js maps the question to an MP3 in audio/speaking/.
+function clipFor(c){ const k = String(c && (c.title || c.q) || '').trim().toLowerCase(); return (window.SAMPLE_AUDIO || {})[k] || ''; }
+let clipAudio = null, clipBtn = null;
+function stopClip(){ if(clipAudio){ clipAudio.pause(); clipAudio = null; } if(clipBtn){ clipBtn.textContent = clipBtn.dataset.label || clipBtn.textContent; delete clipBtn.dataset.label; clipBtn = null; } }
+function playClip(src, btn){
+  const same = clipBtn === btn && clipAudio; stopClip(); if(window.speechSynthesis) speechSynthesis.cancel();
+  if(same) return;   // pressing again stops it
+  clipAudio = new Audio(src); clipBtn = btn; btn.dataset.label = btn.textContent; btn.textContent = '⏹ Stop';
+  clipAudio.onended = stopClip;
+  clipAudio.play().catch(() => { const t = sampleFor(current); stopClip(); if(t) speak(t.a, btn); });
+}
 function showSample(){
+  stopClip();
   const sm = sampleFor(current); if(!sm) return;
   const box = $('sample'), saved = w => !!findWord(w);
   const btn = w => `<button class="save" type="button" data-w="${esc(w)}" aria-pressed="${saved(w)}">${saved(w)?'★ Saved':'+ Save'}</button>`;
@@ -1101,7 +1115,7 @@ function showSample(){
         <button class="btn" type="button" id="sampleHear">🔊 Listen</button>
         <button class="btn ghost" type="button" id="sampleAgain">Try again using these words</button>
       </div>
-      ${hasNaturalVoice() ? '' : '<p class="note" style="margin:8px 0 0">🔈 Voice sounds robotic? Open this app in <b>Microsoft Edge</b> for a natural voice.</p>'}
+      ${clipFor(current) || hasNaturalVoice() ? '' : '<p class="note" style="margin:8px 0 0">🔈 Voice sounds robotic? Open this app in <b>Microsoft Edge</b> for a natural voice.</p>'}
     </div>
     <div>
       <h3 style="margin:0 0 4px">Nice vocabulary</h3>
@@ -1118,7 +1132,7 @@ function showSample(){
     refresh();
   });
   $('saveAllSample').onclick = () => { sm.v.forEach(([w,vi]) => { if(!saved(w)) add(w, vi); }); refresh(); };
-  $('sampleHear').onclick = () => speak(sm.a, $('sampleHear'));
+  $('sampleHear').onclick = () => { const c = clipFor(current); if(c) playClip(c, $('sampleHear')); else speak(sm.a, $('sampleHear')); };
   fillPron(box);
   $('sampleAgain').onclick = () => { tryAgain(); $('sampleWrap').hidden = false; $('card').scrollIntoView({behavior:'smooth', block:'start'}); };
   $('sampleWrap').hidden = false;
