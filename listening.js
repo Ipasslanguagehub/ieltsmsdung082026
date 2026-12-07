@@ -41,6 +41,21 @@ window.LISTENING = [
    {n: 20, context: "You will hear two colleagues talking about a meeting.", q: "How do they feel after the meeting?",
     opts: ["pleased", "worried", "tired"], a: 0},
   ]},
+ {id: "a2-unit5-listening4", title: "A2_Unit5_Listening 4", level: "A2",
+  instructions: "For each question, choose the correct answer.",
+  audio: "audio/a2-unit5-listening4.mp3",
+  questions: [
+   {n: 1, context: "You will hear a girl talking to her friend about a pair of shoes.", q: "Why does she buy them?",
+    opts: ["Because they are comfortable.", "Because she likes the colour.", "Because they are good for sports."], a: null},
+   {n: 2, context: "You will hear a football manager talking to his team at half-time.", q: "What does he want them to do?",
+    opts: ["Keep the ball for longer.", "Try harder to get the ball.", "Run faster with the ball."], a: null},
+   {n: 3, context: "You will hear a woman talking to her son.", q: "Why doesn't she want him to go out?",
+    opts: ["Because she wants him to eat first.", "Because it's not light enough.", "Because the weather is bad."], a: null},
+   {n: 4, context: "You will hear a woman talking about surfing.", q: "What advice does she give to someone who wants to start the sport?",
+    opts: ["Don't try to learn without a teacher.", "Don't spend too much money on a board.", "Don't think that it is easy to learn."], a: null},
+   {n: 5, context: "You will hear a girl talking about running.", q: "While she's training, what does she think about?",
+    opts: ["Running as fast as possible.", "How to win the next race.", "Many different things."], a: null},
+  ]},
 ];
 
 // ------------------------------------------------------------------ engine
