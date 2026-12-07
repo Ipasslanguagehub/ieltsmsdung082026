@@ -576,6 +576,16 @@ R(2, 'media', {
   s7: [["What I liked most about it was ...", "What I liked most about it was the soundtrack, which perfectly captured the mood of every scene."], P2_S7[1]],
   links: [P2_LINKS[0], P2_LINKS[1], ["Reuters Institute: Digital News Report 2025", "https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2025/dnr-executive-summary", "Read"]],
 });
+R(2, 'education', {
+  intro: "Education cards: your favourite subject, a lesson you remember, something useful you learned at school, a school trip, a subject for the future. Plan: what it is → who / when → what you do or learn → why it matters to you.",
+  ideas: [["Be specific", "Name the subject, the teacher, the grade.", "Give one real example: a game, a project, a trip."], ["Tell a short story", "One lesson or one day you remember.", "Use the past simple: we went, she showed us, I learned…"], ["Explain why", "Useful now (school, daily life) and useful later (university, job).", "How it changed you: more confident, more interested."]],
+  facts: [],
+  v6: [["favourite subject", "môn học yêu thích", "My favourite subject is English."], ["teacher", "giáo viên", "Our teacher is very friendly."], ["useful", "hữu ích", "First aid is very useful."], ["learn about", "học về", "We learn about other countries."], ["school trip", "chuyến đi của trường", "We went on a school trip to Hanoi."]],
+  v7: [["opens a lot of doors", "mở ra nhiều cơ hội", "English opens a lot of doors."], ["make mistakes", "mắc lỗi", "She lets us make mistakes and learn from them."], ["hands-on", "thực hành trực tiếp", "The lesson was very hands-on."], ["broaden my horizons", "mở rộng tầm nhìn", "The trip broadened my horizons."], ["job opportunities", "cơ hội việc làm", "It gives you good job opportunities."]],
+  s6: P2_S6,
+  s7: [["The reason why ... is that ...", "The reason why English is my favourite subject is that the lessons are never boring."], P2_S7[1]],
+  links: P2_LINKS,
+});
 // Topic vocabulary for each review. V(key, [[word, Vietnamese, synonyms ('' if none), example, lowerFrequency 0/1]])
 // '*' (lowerFrequency = 1) marks words that are less common in everyday speech but natural and useful in IELTS.
 // Examples are written like parts of real spoken answers; harder words get 2–3 sentences to show the context.
@@ -784,6 +794,18 @@ V('2:media', [
   ["user-friendly", "dễ sử dụng", "easy to use", "What I appreciate most about the app is that it's extremely user-friendly; even my grandmother figured it out within a few minutes.", 0],
   ["highly recommend", "rất muốn giới thiệu", "", "I'd highly recommend it to anyone learning English, because the lessons are short, entertaining and completely free of charge.", 0],
   ["it really stuck with me", "nó đọng lại trong tôi", "", "I watched it years ago, but its message really stuck with me: success means very little if you have no one to share it with.", 0],
+]);
+V('2:education', [
+  ["my favourite subject", "môn học yêu thích của tôi", "the subject I like best", "My favourite subject is English, because the lessons are never boring and I can use it every day.", 0],
+  ["full of energy", "tràn đầy năng lượng", "energetic", "Our teacher is young and full of energy, so nobody falls asleep in her class.", 0],
+  ["make mistakes", "mắc lỗi", "get things wrong", "She always tells us it's OK to make mistakes, because that's how we learn.", 0],
+  ["work in pairs", "làm việc theo cặp", "work with a partner", "We often work in pairs to practise conversations before we speak in front of the class.", 0],
+  ["give a presentation", "thuyết trình", "present", "Last month I had to give a presentation about Tet, and I was really nervous at first.", 0],
+  ["take notes", "ghi chép", "write notes", "In most lessons we just listen and take notes, so this lesson felt really different.", 0],
+  ["first aid", "sơ cứu", "", "We learned basic first aid from a nurse, and it was useful when my brother cut his knee.", 0],
+  ["a school trip", "chuyến đi của trường", "a class trip", "We went on a school trip to a museum in Hanoi, and we sang songs on the coach all the way.", 0],
+  ["job opportunities", "cơ hội việc làm", "career options", "Business English can give you good job opportunities, because more foreign companies are coming to Vietnam.", 0],
+  ["broaden my horizons", "mở rộng tầm nhìn", "open my mind*", "The trip really broadened my horizons – I learned about ethnic groups I had never heard of.", 1],
 ]);
 
 // ---------- Part 3 ----------
