@@ -56,6 +56,16 @@ window.LISTENING = [
    {n: 5, context: "You will hear a girl talking about running.", q: "While she's training, what does she think about?",
     opts: ["Running as fast as possible.", "How to win the next race.", "Many different things."], a: null},
   ]},
+ {id: "a2-unit6-listening3", title: "A2_Unit6_Listening3", level: "A2",
+  instructions: "For these questions, choose the correct answer. You will hear Louis and Rachel talking about their new schools.",
+  audio: "audio/a2-unit6-listening3.mp3",
+  questions: [
+   {n: 1, context: "", q: "What does Louis wear to school?", opts: ["jeans and trainers", "the school uniform", "trousers and a T-shirt"], a: null},
+   {n: 2, context: "", q: "Lessons at his school start at", opts: ["half past eight", "a quarter to nine", "nine o'clock"], a: null},
+   {n: 3, context: "", q: "Rachel likes her maths teacher because she", opts: ["speaks quietly", "makes her laugh", "is good at explaining things"], a: null},
+   {n: 4, context: "", q: "For her English homework, Rachel is going to write about", opts: ["her family", "a famous actor", "a sports star"], a: null},
+   {n: 5, context: "", q: "What sport is Louis playing at school now?", opts: ["basketball", "badminton", "hockey"], a: null},
+  ]},
 ];
 
 // ------------------------------------------------------------------ engine
