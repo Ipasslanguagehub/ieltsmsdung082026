@@ -41,6 +41,31 @@ window.LISTENING = [
    {n: 20, context: "You will hear two colleagues talking about a meeting.", q: "How do they feel after the meeting?",
     opts: ["pleased", "worried", "tired"], a: 0},
   ]},
+ {id: "a2-unit5-listening4", title: "A2_Unit5_Listening 4", level: "A2",
+  instructions: "For each question, choose the correct answer.",
+  audio: "audio/a2-unit5-listening4.mp3",
+  questions: [
+   {n: 1, context: "You will hear a girl talking to her friend about a pair of shoes.", q: "Why does she buy them?",
+    opts: ["Because they are comfortable.", "Because she likes the colour.", "Because they are good for sports."], a: 2},
+   {n: 2, context: "You will hear a football manager talking to his team at half-time.", q: "What does he want them to do?",
+    opts: ["Keep the ball for longer.", "Try harder to get the ball.", "Run faster with the ball."], a: 0},
+   {n: 3, context: "You will hear a woman talking to her son.", q: "Why doesn't she want him to go out?",
+    opts: ["Because she wants him to eat first.", "Because it's not light enough.", "Because the weather is bad."], a: 1},
+   {n: 4, context: "You will hear a woman talking about surfing.", q: "What advice does she give to someone who wants to start the sport?",
+    opts: ["Don't try to learn without a teacher.", "Don't spend too much money on a board.", "Don't think that it is easy to learn."], a: 2},
+   {n: 5, context: "You will hear a girl talking about running.", q: "While she's training, what does she think about?",
+    opts: ["Running as fast as possible.", "How to win the next race.", "Many different things."], a: 2},
+  ]},
+ {id: "a2-unit6-listening3", title: "A2_Unit6_Listening3", level: "A2",
+  instructions: "For these questions, choose the correct answer. You will hear Louis and Rachel talking about their new schools.",
+  audio: "audio/a2-unit6-listening3.mp3",
+  questions: [
+   {n: 1, context: "", q: "What does Louis wear to school?", opts: ["jeans and trainers", "the school uniform", "trousers and a T-shirt"], a: 2},
+   {n: 2, context: "", q: "Lessons at his school start at", opts: ["half past eight", "a quarter to nine", "nine o'clock"], a: 2},
+   {n: 3, context: "", q: "Rachel likes her maths teacher because she", opts: ["speaks quietly", "makes her laugh", "is good at explaining things"], a: 2},
+   {n: 4, context: "", q: "For her English homework, Rachel is going to write about", opts: ["her family", "a famous actor", "a sports star"], a: 2},
+   {n: 5, context: "", q: "What sport is Louis playing at school now?", opts: ["basketball", "badminton", "hockey"], a: 0},
+  ]},
 ];
 
 // ------------------------------------------------------------------ engine
@@ -116,11 +141,14 @@ window.LISTENING = [
       tries++; let right = 0;
       list.querySelectorAll('.lqi').forEach(li => {
         const i = +li.dataset.i, q = p.questions[i], ok = pick[i] === q.a; if(ok) right++;
-        li.classList.toggle('ok', ok); li.classList.toggle('no', !ok && pick[i] !== null);
-        const w = li.querySelector('.mwhy'); w.hidden = !(tries >= 2 && !ok); w.innerHTML = '✗ Answer: <b>' + LET[q.a] + ' – ' + esc(q.opts[q.a]) + '</b>' + (q.why ? ' – ' + esc(q.why) : '');
+        // Missed questions never show the right answer: students listen again and retry as many times as they like.
+        li.classList.toggle('ok', ok); li.classList.toggle('no', !ok);
+        const w = li.querySelector('.mwhy'); w.hidden = false;
+        w.innerHTML = ok ? '<span style="color:var(--green)">✓ Correct: <b>' + LET[q.a] + ' – ' + esc(q.opts[q.a]) + '</b></span>' + (q.why ? ' – ' + esc(q.why) : '')
+          : '<span style="color:var(--coral)">✗ ' + (pick[i] === null ? 'Not answered' : 'Not quite') + ' – listen again and try once more.</span>';
       });
       const total = p.questions.length;
-      $('lqScore').textContent = `${right} / ${total}` + (right === total ? ' 🎉' : tries < 2 ? ' – listen again and change the red ones' : '');
+      $('lqScore').textContent = `${right} / ${total}` + (right === total ? ' 🎉' : ' – listen again and change the red ones');
       const answers = p.questions.map((q,i) => ({q: q.n || i+1, s: q.q, a: pick[i] === null ? '' : LET[pick[i]] + ' ' + q.opts[pick[i]], ok: pick[i] === q.a, c: LET[q.a] + ' ' + q.opts[q.a]}));
       window.Assign && Assign.report('listening:' + p.id, right, total, answers);
     };
