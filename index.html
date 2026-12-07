@@ -463,17 +463,35 @@ a.part .what{display:block;color:var(--soft);font-size:15px}
 </dialog>
 <dialog id="signin">
   <form method="dialog" id="signForm">
-    <h2 style="margin-top:0;font-family:Fredoka,sans-serif">👋 Log in</h2>
-    <p class="note">Type your username and the password from your teacher.</p>
+    <h2 style="margin-top:0;font-family:Fredoka,sans-serif" id="sTitle">👋 Log in</h2>
+    <p class="note" id="sNote">Type your username and password. Your username is your full name with no accents or spaces, e.g. nguyentoanthang.</p>
     <label>Username<input id="sName" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="e.g. nguyentoanthang" required></label>
-    <label>Password<input id="sPass" type="password" autocomplete="current-password" placeholder="Password from your teacher" required></label>
+    <label>Password<input id="sPass" type="password" autocomplete="current-password" placeholder="Your password" required></label>
     <p class="err" id="sErr"></p>
-    <button class="btn" type="submit">Start</button>
+    <div class="row" style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" type="submit" id="sGo">Log in</button>
+      <button class="btn ghost" type="button" id="sPwOpen" hidden>🔑 Change password</button>
+      <button class="btn ghost" type="button" id="sOut" hidden>Log out</button>
+      <button class="btn ghost" type="button" id="sClose" hidden>Close</button>
+    </div>
+  </form>
+  <form method="dialog" id="pwForm" hidden>
+    <h2 style="margin-top:0;font-family:Fredoka,sans-serif" id="pwTitle">🔑 Change your password</h2>
+    <p class="note" id="pwNote">Your new password works on every phone and computer.</p>
+    <label>Current password<input id="pwOld" type="password" autocomplete="current-password" maxlength="60" required></label>
+    <label>New password (at least 6 letters or numbers)<input id="pwNew" type="password" autocomplete="new-password" minlength="6" maxlength="60" required></label>
+    <label>New password again<input id="pwNew2" type="password" autocomplete="new-password" minlength="6" maxlength="60" required></label>
+    <p class="err" id="pwMsg"></p>
+    <div class="row" style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" type="submit" id="pwSave">Save new password</button>
+      <button class="btn ghost" type="button" id="pwBack">Not now</button>
+    </div>
   </form>
 </dialog>
 
 <script>window.ROLL_SPEAK_CONFIG = {aiUrl: "https://ielts082026.dothithanhdung.workers.dev"};  // this lesson site's own Worker (AI + Google Sheet)</script>
 <script src="https://ipasslanguagehub.github.io/Ieltsspeakingmsdung/wordsync.js"></script>
+<script src="accounts.js"></script>
 <script src="progsync.js"></script>
 <script src="pron-data.js"></script>
 
@@ -486,35 +504,107 @@ const norm = s => String(s).toLowerCase().replace(/\s+/g,' ').trim();
 const BOX_DAYS = [0, 1, 2, 4, 7, 14];   // same spaced-repetition steps as Roll & Speak (box 5 = learned)
 
 // ---- Student (shared by all lessons and Roll & Speak) ----
-// Only these students can log in. Username = full name, lowercase, no accents, no spaces (e.g. nguyentoanthang).
-// To add a student, add their full name here (exactly as it should appear in reports).
+// Only the students in accounts.js can log in (username = full name, lowercase, no accents, no spaces).
+// Passwords are checked by the Worker (/account): students can change theirs, and the new one is kept in the Google Sheet.
 const CLASS_CODE = '082026';
-const STUDENTS = ['Nguyễn Toàn Thắng', 'Nguyễn Mai Phương', 'Lại Thế Minh', 'Trần Gia Bảo', 'Ngô Nhật Minh'];
-// The password is not kept here in plain text: this is SHA-256 of "082026|<password>".
-const PASS_HASH = '72f3a6442414d393f2c356cfee0177bc7dc670fcf246d74f285edc4af399a679';
-const AUTH = 'p1';   // marks a log-in with the password; the lesson pages ask for it too
-let student = null;
-try{ const s = JSON.parse(store.get('rs_student')||'null'); if(s && s.name && String(s.cls)===CLASS_CODE && s.auth===AUTH && STUDENTS.includes(s.name)) student = s; }catch(e){}
+const ACCOUNTS = (window.LESSON_ACCOUNTS || []).filter(a => a.cls === CLASS_CODE);
+const AUTH = 'p1';   // marks a log-in with a password; the lesson pages ask for it too
+const AI_URL = (window.ROLL_SPEAK_CONFIG && window.ROLL_SPEAK_CONFIG.aiUrl) || '';
 const uname = n => String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase().replace(/[^a-z0-9]/g,'');
-const byUser = Object.fromEntries(STUDENTS.map(n => [uname(n), n]));
+const findAcc = u => ACCOUNTS.find(a => a.user === uname(u));
+let student = null;
+try{ const s = JSON.parse(store.get('rs_student')||'null'); if(s && s.name && String(s.cls)===CLASS_CODE && s.auth===AUTH && ACCOUNTS.some(a => a.name === s.name)) student = s; }catch(e){}
+if(student && !student.user) student.user = (ACCOUNTS.find(a => a.name === student.name) || {}).user;
 async function sha256(t){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join(''); }
+// Ask the Worker to check a log-in or change a password. Returns null if the service cannot be reached.
+async function accountCall(body){
+  if(!AI_URL) return null;
+  try{
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 15000);
+    const res = await fetch(AI_URL.replace(/\/+$/,'')+'/account', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body), signal:ctl.signal});
+    clearTimeout(t); return await res.json();
+  }catch(e){ return null; }
+}
 // After logging in, go back to the lesson the student came from (only pages of this site).
 const NEXT = (() => { const n = new URLSearchParams(location.search).get('next') || ''; return /^[\w\-. ()%]+\.html$/.test(n) ? n : ''; })();
 const key = () => 'rs_vocab_' + (student.name+'|'+student.cls).toLowerCase();
 let bank = [];
 function load(){ bank = []; if(student){ try{ bank = JSON.parse(store.get(key())||'[]'); }catch(e){} } }
 function save(){ if(window.WordSync) bank = WordSync.commit(student, bank); else store.set(key(), JSON.stringify(bank)); }
-function askName(){ $('sName').value = student ? uname(student.name) : ''; $('sPass').value = ''; $('sErr').textContent=''; $('signin').showModal(); }
+function askName(){
+  const inn = !!student;
+  $('pwForm').hidden = true; $('signForm').hidden = false;
+  $('sName').value = inn ? student.user || '' : ''; $('sPass').value = ''; $('sErr').textContent = '';
+  $('sTitle').textContent = inn ? '👤 ' + student.name : '👋 Log in';
+  $('sNote').textContent = inn ? 'You are logged in (username: ' + (student.user || '') + '). Not you? Log out, then log in with your own account.'
+    : 'Type your username and password. Your username is your full name with no accents or spaces, e.g. nguyentoanthang.';
+  $('sName').closest('label').hidden = $('sPass').closest('label').hidden = $('sGo').hidden = inn;
+  $('sName').required = $('sPass').required = !inn;
+  $('sPwOpen').hidden = $('sOut').hidden = $('sClose').hidden = !inn;
+  if(!$('signin').open) $('signin').showModal();
+}
+function afterLogin(){
+  $('signin').close();
+  if(NEXT) setTimeout(() => location.href = NEXT, 50);
+}
 $('signForm').onsubmit = async e => {
   e.preventDefault();
-  const name = byUser[uname($('sName').value)], pass = $('sPass').value.trim();
-  if(!name){ $('sErr').textContent = 'Username not found. It is your full name with no accents or spaces, e.g. nguyentoanthang.'; $('sName').select(); return; }
-  if(await sha256(CLASS_CODE + '|' + pass) !== PASS_HASH){ $('sErr').textContent = 'Wrong password. Please check with your teacher.'; $('sPass').select(); return; }
-  student = {name, cls: CLASS_CODE, auth: AUTH}; store.set('rs_student', JSON.stringify(student)); $('signin').close(); refresh();
+  if(student) return;
+  const acc = findAcc($('sName').value), pass = $('sPass').value;
+  const bad = m => { $('sErr').textContent = m; };
+  if(!acc){ bad('Username not found. It is your full name with no accents or spaces, e.g. nguyentoanthang.'); $('sName').select(); return; }
+  let h; try{ h = await sha256(acc.user + ':' + pass); }catch(err){ return bad('This browser cannot check passwords. Please use Google Chrome.'); }
+  $('sGo').disabled = true; $('sGo').textContent = 'Checking…'; bad('');
+  const r = await accountCall({action:'login', user: acc.user, hash: h});
+  $('sGo').disabled = false; $('sGo').textContent = 'Log in';
+  let ok, isDefault;
+  if(r && r.acc && (r.ok || r.error === 'wrong password')){ ok = r.ok; isDefault = !!r.isDefault; }
+  else { ok = h === acc.hash; isDefault = false; }   // password service not reachable: only the starting password works
+  if(!ok){ bad('Wrong password. Please try again, or ask your teacher.'); $('sPass').select(); return; }
+  student = {user: acc.user, name: acc.name, cls: CLASS_CODE, auth: AUTH}; store.set('rs_student', JSON.stringify(student)); refresh();
   if(window.ProgSync) ProgSync.sync();   // load this student's progress from the other devices
   if(window.Assign) Assign.load();
-  if(NEXT) setTimeout(() => location.href = NEXT, 50);
+  if(isDefault && !store.get('rs_pwskip_' + acc.user)){ openPw(true, pass); return; }   // first log-in: choose your own password
+  afterLogin();
 };
+// ---- Change password ----
+let pwFirst = false;
+function openPw(first, oldPass){
+  pwFirst = !!first;
+  $('signForm').hidden = true; $('pwForm').hidden = false; $('pwMsg').textContent = ''; $('pwMsg').style.color = '';
+  ['pwOld','pwNew','pwNew2'].forEach(id => $(id).value = '');
+  if(first && oldPass) $('pwOld').value = oldPass;
+  $('pwOld').closest('label').hidden = !!(first && oldPass);
+  $('pwTitle').textContent = first ? '🔑 Welcome, ' + student.name + '! Choose your own password' : '🔑 Change your password';
+  $('pwNote').textContent = first ? 'You logged in with the password from your teacher. Now make a password only you know. It will work on every phone and computer.'
+    : 'Your new password works on every phone and computer.';
+  $('pwBack').textContent = first ? 'Not now' : 'Back';
+  if(!$('signin').open) $('signin').showModal();
+  (first && oldPass ? $('pwNew') : $('pwOld')).focus();
+}
+$('sPwOpen').onclick = () => openPw(false);
+$('pwBack').onclick = () => {
+  if(pwFirst){ store.set('rs_pwskip_' + student.user, '1'); afterLogin(); }
+  else askName();
+};
+$('pwForm').onsubmit = async e => {
+  e.preventDefault();
+  const msg = (m, good) => { $('pwMsg').textContent = m; $('pwMsg').style.color = good ? '#2a9d5b' : ''; };
+  const o = $('pwOld').value, n = $('pwNew').value, n2 = $('pwNew2').value;
+  if(n.length < 6) return msg('The new password needs at least 6 letters or numbers.');
+  if(n !== n2) return msg('The two new passwords are not the same.');
+  if(n === o) return msg('The new password is the same as the old one.');
+  $('pwSave').disabled = true; $('pwSave').textContent = 'Saving…';
+  const r = await accountCall({action:'change', user: student.user, hash: await sha256(student.user + ':' + o), newHash: await sha256(student.user + ':' + n)});
+  $('pwSave').disabled = false; $('pwSave').textContent = 'Save new password';
+  if(!r || !r.acc) return msg('Changing passwords is not switched on yet. Please ask your teacher.');
+  if(!r.ok) return msg(r.error === 'wrong password' ? 'Your current password is not right.' : 'Sorry, the password could not be saved. Please try again later.');
+  store.set('rs_pwskip_' + student.user, '1');
+  msg('✅ Saved! Use your new password next time you log in.', true);
+  setTimeout(afterLogin, 1400);
+};
+$('sOut').onclick = () => { student = null; store.set('rs_student', ''); refresh(); askName(); };
+$('sClose').onclick = () => $('signin').close();
 $('signin').addEventListener('cancel', e => { if(!student) e.preventDefault(); });
 $('whoBtn').onclick = askName;
 

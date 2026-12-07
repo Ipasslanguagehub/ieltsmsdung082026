@@ -16,6 +16,7 @@ function doPost(e) {
   if (/^CHANGE-ME/.test(SECRET)) return out({ ok: false, error: 'wrong secret', why: 'line 4 (SECRET) in Apps Script still says CHANGE-ME', sheet: sheetName, version: 7 });
   if (!d || String(d.secret || '').trim() !== SECRET.trim()) return out({ ok: false, error: 'wrong secret', why: 'SECRET (line 4) is not the same as SHEET_SECRET in Cloudflare', sheet: sheetName, version: 7 });
   if (d.type === 'gemini') return gemini(d);
+  if (d.type === 'acc_get' || d.type === 'acc_set') return accounts(d);
   if (/^(asg_|res_|voice_)/.test(d.type || '')) return classroom(d);
 
   const lock = LockService.getScriptLock();
@@ -210,7 +211,7 @@ function authorizeDrive() { DriveApp.getRootFolder(); }
 function doGet() {
   const ready = !/^CHANGE-ME/.test(SECRET);
   const tReady = !/^CHANGE-ME/.test(TEACHER_PASSWORD);
-  return ContentService.createTextOutput('Roll & Speak sheet script is running (version 8 – word banks + AI relay + assignments + answers + voice recordings). Password set: ' + (ready ? 'YES' : 'NO - change the SECRET line') + '. Teacher password set: ' + (tReady ? 'YES' : 'NO - change the TEACHER_PASSWORD line'));
+  return ContentService.createTextOutput('Roll & Speak sheet script is running (version 9 – word banks + AI relay + assignments + answers + voice recordings + student passwords). Password set: ' + (ready ? 'YES' : 'NO - change the SECRET line') + '. Teacher password set: ' + (tReady ? 'YES' : 'NO - change the TEACHER_PASSWORD line'));
 }
 
 // Stops text that starts with = + - @ from being treated as a formula.
@@ -218,6 +219,24 @@ function safe(v) {
   const s = String(v == null ? '' : v);
   return /^[=+\-@]/.test(s) ? "'" + s : s;
 }
+// Student passwords (version 9): one row per student who changed the starting password (tab "Accounts").
+// Only a fingerprint of the password is kept. To reset a student to the starting password, delete their row.
+const ACC_HEAD = ['Username', 'Full name', 'Class', 'Password fingerprint (do not edit)', 'Changed on'];
+function accounts(d) {
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const sh = tab(SpreadsheetApp.getActiveSpreadsheet(), 'Accounts', ACC_HEAD);
+    const user = String(d.user || '').trim().toLowerCase();
+    if (!user) return out({ ok: false, error: 'no user' });
+    const list = rows(sh), i = list.findIndex(r => String(r[0]).replace(/^'/, '').toLowerCase() === user);
+    if (d.type === 'acc_get') return out({ ok: true, hash: i >= 0 ? String(list[i][3]).replace(/^'/, '') : '' });
+    if (!/^[0-9a-f]{64}$/.test(String(d.hash || ''))) return out({ ok: false, error: 'bad password' });
+    const row = [txt(user), txt(d.name), txt(d.cls), txt(d.hash), new Date()];
+    if (i >= 0) sh.getRange(i + 2, 1, 1, row.length).setValues([row]); else sh.appendRow(row);
+    return out({ ok: true });
+  } finally { lock.releaseLock(); }
+}
+
 function out(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
