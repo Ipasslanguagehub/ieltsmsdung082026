@@ -156,7 +156,7 @@ const SETS = window.VOCAB_SETS || [];
 // ---------- student: log in on the homepage first (same as the lessons) ----------
 const CLASS_CODE = '082026';
 let student = null;
-try{ const s = JSON.parse(store.get('rs_student')||'null'); if(s && s.name && String(s.cls)===CLASS_CODE) student = s; }catch(e){}
+try{ const s = JSON.parse(store.get('rs_student')||'null'); if(s && s.name && String(s.cls)===CLASS_CODE && s.auth==='p1') student = s; }catch(e){}
 if(!student) location.replace('index.html?next=games.html');
 else $('who').textContent = '👤 ' + student.name;
 
