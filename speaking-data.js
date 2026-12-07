@@ -249,6 +249,35 @@ Describe a TV programme or video you learned something from.
 - when and where you watched it
 - what you learned from it
 and explain why it was useful for you.`},
+{id:'education', name:'Education', text:`Describe your favourite subject at school.
+- what it is
+- who teaches it
+- what you learn in it
+and explain why it is your favourite subject.
+
+Describe a lesson you remember well.
+- what subject it was
+- when you had it
+- what happened in the lesson
+and explain why you remember it well.
+
+Describe something you learned at school that is useful in your life.
+- what it is
+- when and how you learned it
+- how you have used it
+and explain why it is useful for you.
+
+Describe a school trip you went on.
+- where you went
+- when you went and who went with you
+- what you did there
+and explain why you enjoyed it.
+
+Describe a subject you would like to study in the future.
+- what it is
+- how you became interested in it
+- what people learn in this subject
+and explain why you would like to study it.`},
 ];
 window.SPEAK_P1 = P1_TOPICS; window.SPEAK_P2 = P2_TOPICS;
 })();

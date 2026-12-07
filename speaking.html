@@ -1064,7 +1064,7 @@ function showOutline(on){
   const o = outlineFor(current);
   const step = t => { const i = t.indexOf(':'); return i > 0 && i < 40 ? '<b>' + esc(t.slice(0, i)) + ':</b>' + esc(t.slice(i + 1)) : esc(t); };
   box.innerHTML = `<h4>📝 Answer outline</h4>
-    <p class="note">${o.own ? 'Key points for a Band 7 answer. Build your own sentences – don\'t just read them.' : 'A plan for this kind of question. Fill it with your own ideas.'}</p>
+    <p class="note">${o.own ? 'Key points for a Band 6 answer. Build your own sentences – don\'t just read them.' : 'A plan for this kind of question. Fill it with your own ideas.'}</p>
     <ol>${o.steps.map(t => '<li>' + step(t) + '</li>').join('')}</ol>`;
   box.hidden = false;
 }
