@@ -1,0 +1,31 @@
+# Records the Minimal pairs words and sentences with a natural voice (edge-tts) and commits the MP3s.
+# Runs when minpairs.js or the recording tools change, or by hand (Actions → Minimal pairs audio → Run workflow).
+name: Minimal pairs audio
+on:
+  push:
+    paths: ['minpairs.js', 'tools/minpairs-texts.mjs', 'tools/make-minpairs-audio.py', '.github/workflows/minpairs-audio.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: minpairs-audio-${{ github.ref }}
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install edge-tts
+      - run: node tools/minpairs-texts.mjs > /tmp/minpairs-texts.jsonl && wc -l /tmp/minpairs-texts.jsonl
+      - run: python tools/make-minpairs-audio.py /tmp/minpairs-texts.jsonl
+      - name: Commit the recordings
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git add audio/minpairs minpairs-audio.js
+          git diff --cached --quiet && echo "No new recordings" && exit 0
+          git commit -m "Minimal pairs: natural-voice recordings"
+          git push
