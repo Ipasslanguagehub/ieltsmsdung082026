@@ -14,6 +14,8 @@
       id: `grammar:${t.id}:${i}`, group: 'Grammar', label: `${t.title} – Exercise ${i+1}`, link: `index.html#grammar/${t.id}/${i}` }))));
     (window.PRON_SOUNDS || []).forEach(s => list.push({
       id: `pron:${s.ipa}`, group: 'Pronunciation', label: `Pronunciation /${s.ipa}/ as in “${s.key}”`, link: `index.html#pron/${encodeURIComponent(s.ipa)}` }));
+    (window.MIN_PAIRS || []).forEach(m => list.push({
+      id: `mp:${m.id}`, group: 'Minimal pairs', label: `Minimal pairs ${mpName(m)} (${m.ka} · ${m.kb})`, link: `index.html#pron/pairs/${m.id}` }));
     (window.LISTENING || []).forEach(p => list.push({
       id: `listening:${p.id}`, group: 'Listening', label: `Listening · ${p.title}`, link: `index.html#listening/${p.id}` }));
     [['reading','Reading'],['listening','Listening'],['speaking','Speaking']].forEach(([k,n]) => list.push({
@@ -22,12 +24,14 @@
       id: `speak:p${p}:${t.id}`, group: `Speaking Part ${p}`, label: `Speaking Part ${p} · ${t.name}`, link: `speaking.html#p${p}/${t.id}` })));
     return list;
   }
+  const mpName = m => m.a === '–' ? 'Final sounds' : `/${m.a}/ – /${m.b}/`;
   // labels known even on pages that don't load grammar / pronunciation data
   const FALLBACK = id => {
     const m = id.match(/^lesson2:(\w+)/); if(m) return {label: 'Lesson 2 · ' + m[1][0].toUpperCase() + m[1].slice(1), link: 'lesson2-technology.html#' + m[1]};
     const g = id.match(/^grammar:([\w-]+):(\d+)/); if(g) return {label: 'Grammar – Exercise ' + (+g[2]+1), link: `index.html#grammar/${g[1]}/${g[2]}`};
     const sp = id.match(/^speak:p([12]):([\w-]+)/); if(sp) return {label: 'Speaking Part ' + sp[1] + ' · ' + sp[2].replace(/-p\d$/, '').replace(/-/g, ' ').replace(/^./, c => c.toUpperCase()), link: `speaking.html#p${sp[1]}/${sp[2]}`};
     const li = id.match(/^listening:(.+)/); if(li) return {label: 'Listening · ' + li[1].replace(/practice(\d+)/, 'Practice $1'), link: 'index.html#listening/' + li[1]};
+    const mp = id.match(/^mp:([\w-]+)/); if(mp) return {label: 'Minimal pairs · ' + mp[1], link: 'index.html#pron/pairs/' + mp[1]};
     const p = id.match(/^pron:(.+)/); if(p) return {label: 'Pronunciation /' + p[1] + '/', link: 'index.html#pron/' + encodeURIComponent(p[1])};
     return {label: id, link: 'index.html'};
   };
@@ -140,7 +144,7 @@
   const GICON = {'Grammar':'✏️','Pronunciation':'👄','Listening':'🎧','Speaking':'🗣','Lesson 2':'💻','Word games':'🎮','Offline exercises':'📝'};
   function groupOf(id){
     const t = String(id).split(':')[0];
-    return {grammar:'Grammar', pron:'Pronunciation', listening:'Listening', speak:'Speaking', lesson2:'Lesson 2', game:'Word games', task:'Offline exercises'}[t] || 'Other';
+    return {grammar:'Grammar', pron:'Pronunciation', mp:'Pronunciation', listening:'Listening', speak:'Speaking', lesson2:'Lesson 2', game:'Word games', task:'Offline exercises'}[t] || 'Other';
   }
   function groups(items){ const m = new Map(); items.forEach(i => { const g = groupOf(i); if(!m.has(g)) m.set(g, []); m.get(g).push(i); }); return [...m]; }
   const openGrp = new Set();

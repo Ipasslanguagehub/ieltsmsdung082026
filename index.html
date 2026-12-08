@@ -144,6 +144,15 @@ a.part .what{display:block;color:var(--soft);font-size:15px}
 .pbtns button.rec{background:var(--coral);border-color:var(--coral);animation:blink 1s infinite}
 @keyframes blink{50%{opacity:.55}}
 .pres{font-size:14px;color:var(--soft)}
+.mp-pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.mp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.mp-game{background:var(--card);gap:12px}
+.mp-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mp-opt{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:14px 10px;font:600 20px Fredoka,Nunito,sans-serif;cursor:pointer;min-height:56px}
+.mp-opt:hover:not(:disabled){border-color:var(--blue)}
+.mp-opt.right{border-color:var(--green);background:var(--green);color:#fff}
+.mp-opt.wrong{border-color:var(--coral);background:var(--coral);color:#fff}
+#pPairs .pbtns button{min-height:36px}
 .pres b{color:var(--ink)}
 .pprog{font:600 14px Fredoka,sans-serif;color:var(--green)}
 .gsech{font:600 20px Fredoka,sans-serif;margin:6px 0 8px}
@@ -367,7 +376,7 @@ button.asg-item{font:inherit;font-size:14.5px;text-align:left;font-weight:600;ba
       <h2 class="colh">🧩 English elements</h2>
       <a class="part" href="#words"><span class="ico">⭐</span><span><b>Word bank</b><span class="what">Your saved words from every lesson – list, flashcards and quiz.</span><span class="pcount" id="partWords"></span></span><span class="go">›</span></a>
       <a class="part" href="#grammar"><span class="ico">📐</span><span><b>Grammar</b><span class="what">Short rules with practice exercises – tenses and more.</span></span><span class="go">›</span></a>
-      <a class="part" href="#pron"><span class="ico">🔊</span><span><b>Pronunciation</b><span class="what">Practise 41 sounds of English out loud, and watch videos.</span></span><span class="go">›</span></a>
+      <a class="part" href="#pron"><span class="ico">🔊</span><span><b>Pronunciation</b><span class="what">Practise 41 sounds of English out loud, minimal pairs (ship or sheep?), and videos.</span></span><span class="go">›</span></a>
     </aside>
 
     <!-- COLUMN 3: English skills -->
@@ -423,6 +432,7 @@ button.asg-item{font:inherit;font-size:14.5px;text-align:left;font-weight:600;ba
         <h2 class="colh" style="margin-bottom:8px">🔊 Pronunciation</h2>
         <div class="ptabs">
           <button class="chip" type="button" data-pt="practice" aria-pressed="true">🎯 Practice</button>
+          <button class="chip" type="button" data-pt="pairs" aria-pressed="false">👂 Minimal pairs</button>
           <button class="chip" type="button" data-pt="videos" aria-pressed="false">📺 Videos</button>
         </div>
         <div id="pPractice" class="two-side">
@@ -433,6 +443,7 @@ button.asg-item{font:inherit;font-size:14.5px;text-align:left;font-weight:600;ba
           </div>
           <div class="right" id="soundBox"></div>
         </div>
+        <div id="pPairs" hidden></div>
         <div id="pVideos" hidden>
         <p class="note" style="margin:0 0 14px">Watch these videos to improve your sounds and intonation. Practise a little every day – say the words out loud with the teacher!</p>
         <div class="res">
@@ -916,7 +927,7 @@ window.addEventListener('hashchange', route); route(); window.addEventListener('
   });
   document.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => {
     document.querySelectorAll('[data-pt]').forEach(x => x.setAttribute('aria-pressed', x===b));
-    $('pPractice').hidden = b.dataset.pt!=='practice'; $('pVideos').hidden = b.dataset.pt!=='videos'; stopRec();
+    $('pPractice').hidden = b.dataset.pt!=='practice'; $('pPairs').hidden = b.dataset.pt!=='pairs'; $('pVideos').hidden = b.dataset.pt!=='videos'; stopRec();
   });
   document.addEventListener('partchange', e => {
     stopRec();
@@ -985,5 +996,7 @@ async function lookUp(word){
 <script src="grammar.js"></script>
 <script src="listening.js"></script>
 <script src="assign.js"></script>
+<script src="minpairs-audio.js"></script>
+<script src="minpairs.js"></script>
 </body>
 </html>

@@ -169,6 +169,7 @@ function secretHelp(e){
 }
 window.ROLL_SPEAK_CONFIG = {aiUrl: "https://ielts082026.dothithanhdung.workers.dev"};</script>
 <script src="pron-data.js"></script>
+<script src="minpairs.js"></script>
 <script src="grammar.js"></script>
 <script src="listening.js"></script>
 <script src="speaking-data.js"></script>
@@ -237,6 +238,8 @@ function drawPicker(sel){
       body = topics.map(t => `<p class="topicname">${esc(t)}</p><div class="opts">${items.filter(c => c.label.startsWith(t + ' – ')).map(c => opt(c, 'Exercise ' + c.label.split(' – Exercise ')[1])).join('')}</div>`).join('');
     } else if(g === 'Pronunciation'){
       body = `<div class="opts">${items.map(c => opt(c, '/' + c.id.slice(5) + '/ ' + c.label.split('“')[1].replace('”',''))).join('')}</div>`;
+    } else if(g === 'Minimal pairs'){
+      body = `<div class="opts">${items.map(c => opt(c, c.label.replace(/^Minimal pairs /, ''))).join('')}</div>`;
     } else if(/^Speaking Part/.test(g)){
       // tick a topic → its questions appear below; untick the ones you don't want to give
       const p = +g.slice(-1), topics = p === 2 ? window.SPEAK_P2 : window.SPEAK_P1;
