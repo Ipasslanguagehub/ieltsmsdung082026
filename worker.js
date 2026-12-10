@@ -221,9 +221,12 @@ Give at most 5 errors, 2-3 structures and 4-6 vocabulary items, all at a level j
     const question = String(body.question || "").slice(0, 900);
     const part = [1, 2, 3].includes(+body.part) ? +body.part : 0;
     const answer = String(body.answer || "").slice(0, 3000);
+    // Spoken answer (vocabulary lessons): a WAV recording instead of text. The AI writes what the student said, then upgrades it.
+    const audio = typeof body.audio === "string" && body.audio.length < 9000000 && /^[A-Za-z0-9+/=]+$/.test(body.audio) ? body.audio : "";
+    const audioMime = /^audio\/(wav|mp3|mpeg|aac|ogg|flac|webm|mp4)$/i.test(String(body.mime || "")) ? String(body.mime).toLowerCase() : "audio/wav";
     const level = String(body.level || "IELTS Speaking, target band 6-6.5 (B2)").slice(0, 120);
     const secs = Math.min(Math.max(parseInt(body.secs) || 60, 15), 300);
-    if (!question || !answer) return json({ error: "Missing question or answer" }, 400, cors);
+    if (!question || (!answer && !audio)) return json({ error: "Missing question or answer" }, 400, cors);
 
     const partNote = part === 1 ? "\nThis is IELTS Speaking Part 1 (short interview about the student's own life)."
       : part === 2 ? "\nThis is IELTS Speaking Part 2 (long turn). The question is a cue card: the student had 1 minute to prepare and should speak for up to 2 minutes, covering every point on the card."
@@ -238,18 +241,18 @@ Give at most 5 errors, 2-3 structures and 4-6 vocabulary items, all at a level j
 A student was asked this speaking question and answered out loud in ${secs} seconds.${partNote} The text is a speech-to-text transcript, so ignore missing punctuation and capital letters.
 
 QUESTION: ${question}
-STUDENT'S ANSWER: ${answer}
+STUDENT'S ANSWER: ${audio ? "(in the attached audio recording – first write down exactly what they said, in English, as \"transcript\")" : answer}
 
 Write an upgraded version of THEIR answer: keep their own ideas and facts, fix grammar, add better words, linking words and one extra detail or reason. Keep it at a level just above theirs, natural for speaking aloud. Length: ${lengthRule}. ${structure} Do not invent big new stories.
 Return ONLY JSON with this shape:
-{"praise":"one short sentence praising something specific they did well",
+{${audio ? '"transcript":"exactly what the student said in the recording",\n' : ""}"praise":"one short sentence praising something specific they did well",
 "upgraded":"the upgraded answer",
 "changes":[{"from":"short phrase they said","to":"better phrase","why":"very simple reason, max 10 words"}],
 "words":[{"word":"useful new word or phrase from the upgraded answer","vi":"Vietnamese meaning"}],
 "tip":"one short speaking tip for next time"}
 Give 2-4 changes and 3-5 words. If the answer is off-topic or nearly empty, still be kind and write a simple model answer using any words they said.`;
 
-    return askGemini(env, prompt, cors);
+    return askGemini(env, prompt, cors, audio ? [{ inline_data: { mime_type: audioMime, data: audio } }] : []);
   },
 };
 
