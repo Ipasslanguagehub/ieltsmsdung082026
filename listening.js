@@ -66,20 +66,69 @@ window.LISTENING = [
    {n: 4, context: "", q: "For her English homework, Rachel is going to write about", opts: ["her family", "a famous actor", "a sports star"], a: 2},
    {n: 5, context: "", q: "What sport is Louis playing at school now?", opts: ["basketball", "badminton", "hockey"], a: 0},
   ]},
+ // ---- A2 (KET - Part 2 & Part 3). section = the small heading these practices are listed under.
+ // Part 2 is matching: "bank" = the letters A–H shown once; each question's "a" = index in the bank (0 = A … 7 = H).
+ {id: "a2-ket-t3-part2", title: "Test 3 – Part 2: Sports at a new centre", level: "A2", section: "A2 (KET - Part 2 & Part 3)",
+  instructions: "Listen to Jack and Mark talking about a new sports centre. Which sport can they do each day at the centre? For questions 6–10, choose a letter A–H for each day. You will hear the conversation twice.",
+  example: "Example: 0 Monday – D golf",
+  audio: "audio/a2-ket-t3-part2.mp3",
+  bank: ["badminton", "basketball", "football", "golf", "hockey", "swimming", "tennis", "volleyball"],
+  questions: [
+   {n: 6, q: "Tuesday", a: null},
+   {n: 7, q: "Wednesday", a: null},
+   {n: 8, q: "Thursday", a: null},
+   {n: 9, q: "Friday", a: null},
+   {n: 10, q: "Saturday", a: null},
+  ]},
+ {id: "a2-ket-t3-part3", title: "Test 3 – Part 3: A trip to London", level: "A2", section: "A2 (KET - Part 2 & Part 3)",
+  instructions: "Listen to Diane talking to a friend about a trip to London. For questions 11–15, choose A, B or C. You will hear the conversation twice.",
+  example: "Example: 0 Diane went to London yesterday … C evening.",
+  audio: "audio/a2-ket-t3-part3.mp3",
+  questions: [
+   {n: 11, q: "Diane went to London by", opts: ["car.", "bus.", "underground."], a: null},
+   {n: 12, q: "Diane and her friends ate", opts: ["Mexican food.", "Chinese food.", "Spanish food."], a: null},
+   {n: 13, q: "Diane says the restaurant was", opts: ["full.", "expensive.", "quiet."], a: null},
+   {n: 14, q: "After the meal, Diane and her friends", opts: ["sat and talked.", "saw a film.", "walked by the water."], a: null},
+   {n: 15, q: "During Diane's trip to London,", opts: ["it rained.", "it snowed.", "it was windy."], a: null},
+  ]},
+ {id: "a2-ket-t4-part2", title: "Test 4 – Part 2: Problems at a sports centre", level: "A2", section: "A2 (KET - Part 2 & Part 3)",
+  instructions: "Listen to Sarah talking to a friend about a sports centre. What is the problem with the different things at the sports centre? For questions 6–10, choose a letter A–H for each thing. You will hear the conversation twice.",
+  example: "Example: 0 T-shirt – A big",
+  audio: "audio/a2-ket-t4-part2.mp3",
+  bank: ["big", "cold", "dirty", "expensive", "hot", "late", "noisy", "small"],
+  questions: [
+   {n: 6, q: "swimming pool", a: null},
+   {n: 7, q: "car park", a: null},
+   {n: 8, q: "café", a: null},
+   {n: 9, q: "football club", a: null},
+   {n: 10, q: "tennis lessons", a: null},
+  ]},
+ {id: "a2-ket-t4-part3", title: "Test 4 – Part 3: A photography course", level: "A2", section: "A2 (KET - Part 2 & Part 3)",
+  instructions: "Listen to Philip talking to a friend about his photography course. For questions 11–15, choose A, B or C. You will hear the conversation twice.",
+  example: "Example: 0 Where does Philip do the photography classes? … B City College",
+  audio: "audio/a2-ket-t4-part3.mp3",
+  questions: [
+   {n: 11, q: "What time do the photography classes begin?", opts: ["5.15 p.m.", "6.00 p.m.", "6.45 p.m."], a: null},
+   {n: 12, q: "How much does Philip pay for the photography course?", opts: ["£55", "£75", "£95"], a: null},
+   {n: 13, q: "Philip's happy with the course because he's", opts: ["learning about famous photographers.", "using a new camera.", "getting better at photography."], a: null},
+   {n: 14, q: "Philip thinks it's easy to take photographs of", opts: ["trees.", "animals.", "children."], a: null},
+   {n: 15, q: "After the course, Philip will", opts: ["buy a new camera.", "get a job in photography.", "make photography his hobby."], a: null},
+  ]},
 ];
 
 // ------------------------------------------------------------------ engine
 (function(){
   const root = document.getElementById('listening'); if(!root || !window.LISTENING) return;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const L = window.LISTENING, LET = 'ABCDEFG';
+  const L = window.LISTENING, LET = 'ABCDEFGH';
+  L.forEach(p => { if(p.bank) p.questions.forEach(q => { q.opts = p.bank; }); });
   let audio = null;
 
   function showList(){
     if(audio){ audio.pause(); audio = null; }
     root.innerHTML = `<h2 class="colh" style="margin-bottom:6px">🎧 Listening</h2>
       <p class="note" style="margin:0 0 14px">Choose a practice. Read the questions first, then listen and choose the answers.</p>
-      <div class="gcards">${L.map(p => `<button type="button" class="gcard" data-p="${esc(p.id)}"><b>${esc(p.title)}</b><span class="gmeta">${p.level ? esc(p.level) + ' · ' : ''}${p.questions.length} questions</span><span class="go">›</span></button>`).join('')}</div>`;
+      ${[...new Set(L.map(p => p.section || ''))].map(sec => `${sec ? `<h3 class="lsec">${esc(sec)}</h3>` : ''}<div class="gcards">${L.filter(p => (p.section || '') === sec).map(p => `<button type="button" class="gcard" data-p="${esc(p.id)}"><b>${esc(p.title)}</b><span class="gmeta">${p.level ? esc(p.level) + ' · ' : ''}${p.questions.length} questions</span><span class="go">›</span></button>`).join('')}</div>`).join('')}`;
   }
   root.addEventListener('click', e => {
     const c = e.target.closest('.gcard'); if(c){ showPractice(L.find(p => p.id === c.dataset.p)); return; }
@@ -106,7 +155,7 @@ window.LISTENING = [
         <div class="right">
           <div class="lqnav"><span class="note">Go to question:</span>${p.questions.map((q,i) => `<button type="button" class="lqjump" data-i="${i}">${q.n || i+1}</button>`).join('')}
             <span class="lqarrows"><button type="button" class="btn ghost sm" id="lqUp" title="Previous question">▲</button><button type="button" class="btn ghost sm" id="lqDown" title="Next question">▼</button></span></div>
-          <div class="lqwrap"><div class="lqbox" id="lqBox"><ol class="lq">${p.questions.map((q,i) => `<li class="lqi" data-i="${i}" value="${q.n || i+1}">${q.context ? `<p class="lctx">${esc(q.context)}</p>` : ''}<p class="lqq">${esc(q.q)}</p>
+          ${p.example ? `<p class="lex note">${esc(p.example)}</p>` : ''}<div class="lqwrap"><div class="lqbox" id="lqBox"><ol class="lq${p.bank ? ' lmatch' : ''}">${p.questions.map((q,i) => `<li class="lqi" data-i="${i}" value="${q.n || i+1}">${q.context ? `<p class="lctx">${esc(q.context)}</p>` : ''}<p class="lqq">${esc(q.q)}</p>
             <div class="lopts">${q.opts.map((o,k) => `<button type="button" class="lopt" data-k="${k}"><b>${LET[k]}</b> ${esc(o)}</button>`).join('')}</div><p class="mwhy" hidden></p></li>`).join('')}</ol></div><div class="lqrail" aria-hidden="true"><div class="lqthumb"></div></div></div>
           <p class="lq-hint note">⇅ Scroll inside the box, drag the blue bar on the right, or use ▲ ▼ to see all the questions.</p>
           <div class="row"><button class="btn" type="button" id="lqCheck">✔ Check</button><button class="btn ghost" type="button" id="lqReset">↺ Start again</button><span class="score" id="lqScore"></span></div>

@@ -15,7 +15,7 @@
     (window.PRON_SOUNDS || []).forEach(s => list.push({
       id: `pron:${s.ipa}`, group: 'Pronunciation', label: `Pronunciation /${s.ipa}/ as in “${s.key}”`, link: `index.html#pron/${encodeURIComponent(s.ipa)}` }));
     (window.LISTENING || []).forEach(p => list.push({
-      id: `listening:${p.id}`, group: 'Listening', label: `Listening · ${p.title}`, link: `index.html#listening/${p.id}` }));
+      id: `listening:${p.id}`, group: 'Listening', label: `Listening · ${p.title}${p.section ? " (A2 KET)" : ""}`, link: `index.html#listening/${p.id}` }));
     [['reading','Reading'],['listening','Listening'],['speaking','Speaking']].forEach(([k,n]) => list.push({
       id: `lesson2:${k}`, group: 'Lesson 2 – Technology', label: `Lesson 2 · ${n}`, link: `lesson2-technology.html#${k}` }));
     // Vocabulary lessons (vocab-lessons.js): one item per activity, "lesson:<lesson>-<part>:<n>"; the link opens that activity as homework
