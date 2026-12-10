@@ -1,6 +1,7 @@
 // Lessons site (Class 082026) – Cloudflare Worker "ielts082026". Same as the Roll & Speak worker.js, plus:
 //   • student accounts: kept in the Google Sheet (tab "Accounts", managed on the teacher page); this site's accounts.js only for an older sheet script
 //   • /class also lets the voice recordings through (voice_add, voice_get)
+//   • mode "feedback": AI feedback on one student recording for the teacher page (the AI listens to it)
 // Paste ALL of this into Cloudflare → Workers → ielts082026 → Edit code → Deploy.
 //
 // Roll & Speak – AI upgrade service (Cloudflare Worker)
@@ -11,7 +12,7 @@
 //   GEMINI_API_KEY  (Secret, required)  – your key from https://aistudio.google.com/apikey
 //   ALLOWED_ORIGIN  (Text, optional)    – e.g. https://ipasslanguagehub.github.io  (blocks other websites)
 //   MODEL           (Text, optional)    – defaults to gemini-flash-lite-latest (Flash-Lite: the biggest free daily limit, so more students can use the AI)
-//   BACKUP_MODEL    (Text, optional)    – a second model to try when the main one is busy; none by default (Flash's free limit is tiny)
+//   BACKUP_MODEL    (Text, optional)    – models to try when the main one is busy, comma-separated; default gemini-2.5-flash-lite,gemini-flash-latest
 //   SHEET_URL       (Secret, optional)  – your Google Apps Script web app link (saves student work to Google Sheets)
 //   SHEET_SECRET    (Secret, optional)  – the same password you typed in the Apps Script (SECRET = "...")
 //   ACCOUNTS_URL    (Text, optional)    – where accounts.js is; defaults to this lessons website
@@ -192,6 +193,31 @@ Write in simple English (B1 level).`;
       return askGemini(env, scorePrompt, cors);
     }
 
+    // Teacher page: AI feedback on one recorded speaking answer (the AI listens to the recording, so it can also comment on pronunciation).
+    if (body.mode === "feedback") {
+      const q = String(body.question || "").slice(0, 900), heard = String(body.answer || "").slice(0, 3000);
+      const au = typeof body.audio === "string" && body.audio.length < 9000000 && /^[A-Za-z0-9+/=]+$/.test(body.audio) ? body.audio : "";
+      const mime = /^audio\/(wav|mp3|mpeg|aac|ogg|flac|webm|mp4)$/i.test(String(body.mime || "")) ? String(body.mime).toLowerCase() : "audio/wav";
+      if (!au && !heard) return json({ error: "Missing recording" }, 400, cors);
+      const pt = [1, 2, 3].includes(+body.part) ? `IELTS Speaking Part ${+body.part}` : "a speaking task";
+      const fbPrompt = `You are an experienced, fair IELTS Speaking teacher helping a teacher give feedback to a Vietnamese adult student (B1 level, target band 5.5-6).
+The student answered ${pt}${q ? ` – QUESTION/TASK: ${q}` : ""}.
+${au ? "Listen to the attached recording carefully." : "Only a speech-to-text transcript is available (pronunciation cannot be judged)."}${heard ? `\nThe browser's speech-to-text heard (may contain recognition mistakes): ${heard}` : ""}
+Use the public IELTS Speaking band descriptors. Be specific and quote the student's own words. Do not be generous: short answers cannot show higher bands.
+Return ONLY JSON:
+{"transcript":"what the student actually said${au ? "" : " (copy the transcript)"}",
+"band":"estimated overall band, e.g. 5.5",
+"fc":{"band":whole number,"note":"one short sentence with evidence"},
+"lr":{"band":whole number,"note":"..."},
+"gra":{"band":whole number,"note":"..."},
+"pron":{"band":${au ? "whole number" : "null"},"note":"${au ? "specific sounds, word stress or intonation problems with example words" : "cannot be judged from text"}"},
+"good":["2-3 specific things the student did well"],
+"improve":["2-3 specific, practical things to work on, each with an example from the answer and a better version"],
+"errors":[{"said":"exact phrase","better":"corrected phrase"}]}
+Give at most 5 errors. Write in simple, clear English (B1 level) because the teacher may copy it to the student.`;
+      return askGemini(env, fbPrompt, cors, au ? [{ inline_data: { mime_type: mime, data: au } }] : []);
+    }
+
     const question = String(body.question || "").slice(0, 900);
     const part = [1, 2, 3].includes(+body.part) ? +body.part : 0;
     const answer = String(body.answer || "").slice(0, 3000);
@@ -257,26 +283,29 @@ async function callGemini(env, model, reqBody) {
   return new Response(j.text || "", { status: j.status });
 }
 
-async function askGemini(env, prompt, cors) {
+async function askGemini(env, prompt, cors, extraParts = []) {
   // Flash-Lite only (it has by far the biggest free limit), so the whole class shares one big quota.
-  // Each call to Google counts as one request (even failed ones), so keep it small: at most 2 tries per click,
-  // and only try again when Google is busy (500/503).
+  // Each call to Google counts as one request (even failed ones): other models are only tried when Google is busy.
   // When the per-MINUTE limit is hit (many students clicking at once), tell the app to wait and try again
   // ("kind":"minute"), instead of saying the daily limit is used up.
   const main = (env.MODEL || "gemini-flash-lite-latest").trim();
-  const backup = (env.BACKUP_MODEL || "").trim();
+  // When Google says the model is overloaded (503 "high demand") or this model's per-minute limit is full, wait a little
+  // and try again, then move to other models (each has its own free limit): the stable Flash-Lite, then Flash.
+  const backups = (env.BACKUP_MODEL || "gemini-2.5-flash-lite,gemini-flash-latest").split(",").map(x => x.trim()).filter(x => x && x !== main);
   const reqBody = JSON.stringify({
-    contents: [{ role: "user", parts: [{ text: prompt }] }],
+    contents: [{ role: "user", parts: [{ text: prompt }, ...extraParts] }],
     generationConfig: { responseMimeType: "application/json", temperature: 0.7 },
   });
-  const plan = backup && backup !== main ? [main, main, backup] : [main, main];
+  const plan = [main, main, ...backups.flatMap(b => [b])];
+  const busy = l => l.status === 500 || l.status === 503 || l.status === 0 || l.unreadable || (l.status === 429 && !l.perDay);
 
   let last = { status: 0, detail: "" };
   for (let i = 0; i < plan.length; i++) {
     const model = plan[i];
     if (i > 0) {
-      if (last.status !== 500 && last.status !== 503 && last.status !== 0) break;   // only try again when Google was busy
-      if (plan[i - 1] === model) await sleep(1500);
+      if (!busy(last)) break;   // only try again when Google was busy, a per-minute limit was hit, or the reply could not be read
+      if (last.status === 429 && plan[i - 1] === model) continue;   // per-minute limit: go straight to the next model
+      await sleep(plan[i - 1] === model ? 2500 : 800);
     }
     let r;
     try {
@@ -286,27 +315,33 @@ async function askGemini(env, prompt, cors) {
       continue;
     }
     if (r.ok) {
-      const data = await r.json();
-      const text = (data.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("");
-      try {
-        const clean = text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1);
-        return json(JSON.parse(clean), 200, cors);
-      } catch {
-        last = { status: 200, detail: `${model}: could not read AI answer` };
-        continue;
-      }
+      const data = await r.json().catch(() => ({}));
+      const cand = data.candidates?.[0] || {};
+      // the AI's reply (thinking notes left out); sometimes wrapped in ```json fences or with text around it
+      const text = (cand.content?.parts || []).filter(p => !p.thought).map(p => p.text || "").join("").trim();
+      const tries = [text, text.replace(/^```(?:json)?\s*|\s*```$/g, ""), text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1)];
+      let parsed = null;
+      for (const t of tries) { try { const v = JSON.parse(t); parsed = Array.isArray(v) ? v[0] : v; if (parsed && typeof parsed === "object") break; parsed = null; } catch {} }
+      if (parsed) return json(parsed, 200, cors);
+      const why = !text ? `empty reply (finishReason ${cand.finishReason || "none"}${data.promptFeedback?.blockReason ? ", blocked: " + data.promptFeedback.blockReason : ""})`
+        : `reply was not complete (finishReason ${cand.finishReason || "?"}): ${text.slice(0, 120)}`;
+      last = { status: 200, detail: `${model}: ${why}`, unreadable: true };
+      continue;
     }
     const errText = await r.text();
+    if (model !== main && (r.status === 400 || r.status === 404)) continue;   // a backup model this key can't use: keep the main model's answer
     last = { status: r.status, detail: `${model}: ${errText.slice(0, 300)}` };
     if (r.status === 401 || r.status === 403) return json({ error: "AI key problem", status: r.status, detail: last.detail }, 502, cors);
     if (r.status === 429) {
       // Google names the limit that was hit, e.g. "...PerDay..." or "...PerMinute...", and often a "retryDelay".
       const perDay = /per\s*day|PerDay|daily/i.test(errText) && !/PerMinute|per\s*minute/i.test(errText);
       const m = errText.match(/"retryDelay"\s*:\s*"(\d+(?:\.\d+)?)s"/);
-      const retryAfter = Math.min(60, Math.max(10, m ? Math.ceil(+m[1]) : 20));
-      return json({ error: "Too many requests", kind: perDay ? "day" : "minute", retryAfter, detail: last.detail }, 429, cors);
+      last.perDay = perDay; last.retryAfter = Math.min(60, Math.max(10, m ? Math.ceil(+m[1]) : 20)); last.limit = true;
+      if (perDay && model === main) last.perDay = false;   // the main model's daily limit is used up: the other models may still have theirs
     }
   }
+  if (last.limit) return json({ error: "Too many requests", kind: last.perDay ? "day" : "minute", retryAfter: last.retryAfter || 20, detail: last.detail }, 429, cors);
+  if (last.unreadable) return json({ error: "AI reply unreadable", kind: "unreadable", detail: last.detail }, 502, cors);
   if (last.status === 400 || last.status === 404) return json({ error: "AI setup problem", status: last.status, detail: last.detail }, 502, cors);
   return json({ error: "AI busy", status: last.status, detail: last.detail }, 503, cors);
 }

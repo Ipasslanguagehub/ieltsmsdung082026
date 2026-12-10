@@ -92,6 +92,34 @@ dialog.det{max-width:860px;width:94vw;max-height:88vh;overflow:auto}
 .qbar{display:inline-block;height:10px;border-radius:6px;background:var(--green);vertical-align:middle;margin-right:6px}
 .qbar.bad{background:var(--coral)}
 .wrong{font-size:14px;color:var(--soft)}
+/* 💬 feedback, ✨ AI feedback on recordings, RECORD AGAIN, Do your homework now */
+.tag-hwnow{display:inline-block;background:#ffd84d;color:#3a2a00;font:600 12px Fredoka,sans-serif;border-radius:7px;padding:1px 7px;margin-top:2px;white-space:nowrap}
+.tag-recagain,.recagain-t{color:#c0392b;font-weight:700}
+.rep tr.grp td{background:light-dark(#fff7dc,#2f2b1a);text-align:left;font:600 14px Fredoka,sans-serif}
+.rep td.fbtodo{background:light-dark(#fff1b8,#3a3520)}.rep td.recagain{background:light-dark(#ffe0dc,#3a1d22);color:#c0392b;font-weight:700}.rep td.fbok{background:light-dark(#d9f2e1,#1d3a2a)}
+.rep th.fbcol{background:light-dark(#ffd0a8,#4a3520) !important}
+.reccard{border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin:12px 0;background:var(--card)}
+.rc-head b{font:600 16px Fredoka,sans-serif}
+.rc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:10px}
+.rc-col{border:2px solid var(--line);border-radius:12px;padding:8px 12px}
+.rc-col h4{margin:0 0 6px;font:600 15px Fredoka,sans-serif}
+.rc-ai{background:light-dark(#f3f0ff,#25234a)}
+.rc-ai ul{margin:4px 0 8px;padding-left:20px}.rc-ai p{margin:6px 0 2px}
+.fRec textarea,#fbGood{width:100%;resize:vertical}
+.fblv{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.fbc{border:2px solid var(--line);border-left:6px solid var(--blue);border-radius:12px;padding:8px 12px;margin:8px 0}
+.fbc.class{border-left-color:var(--green)}.fbc.plan{border-left-color:#e3a008}.fbc.redo{border-left-color:#e74c3c}
+.fbc p{margin:4px 0}
+.pill{display:inline-block;border-radius:999px;padding:0 9px;font-size:12.5px;font-weight:700;background:var(--tint)}
+.lv-excellent{background:#d8f5e1;color:#146c34}.lv-good{background:#dcecff;color:#174a8b}.lv-ok{background:#fff1b8;color:#6b5200}.lv-work{background:#ffe0dc;color:#9b2a1d}
+.chipx{display:inline-block;border:2px solid var(--line);border-radius:999px;padding:0 8px;margin:2px 4px 0 0;font-size:12.5px}
+.fbgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:10px 0}
+.fbbox{border:2px solid var(--line);border-radius:14px;padding:10px 12px}.fbbox h4{margin:0 0 8px}
+.bar{display:grid;grid-template-columns:9em 1fr 2em;gap:6px;align-items:center;font-size:14px;margin:3px 0}
+.bar i{display:block;height:12px;border-radius:6px;background:var(--blue);min-width:2px}
+.bar i.lv-excellent{background:#2fae5b}.bar i.lv-good{background:#2b59c3}.bar i.lv-ok{background:#e3a008}.bar i.lv-work{background:#e74c3c}
+.linkish{all:unset;cursor:pointer;color:var(--blue);font-weight:700}.linkish:hover{text-decoration:underline}
+table.fbt{border-collapse:collapse;width:100%;font-size:14.5px}.fbt td,.fbt th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
 </style>
 </head>
 <body>
@@ -114,6 +142,7 @@ dialog.det{max-width:860px;width:94vw;max-height:88vh;overflow:auto}
       <button class="tab" type="button" data-v="list" aria-selected="true">📋 Assignments</button>
       <button class="tab" type="button" data-v="edit" aria-selected="false">➕ New assignment</button>
       <button class="tab" type="button" data-v="students" aria-selected="false">👥 Students</button>
+      <button class="tab" type="button" data-v="fb" aria-selected="false">💬 Feedback</button>
     </div>
 
     <!-- list -->
@@ -166,6 +195,12 @@ dialog.det{max-width:860px;width:94vw;max-height:88vh;overflow:auto}
       <div class="tbl-wrap" id="oWrap" style="margin-top:10px" hidden><table class="rep" id="oTable"></table></div>
     </div>
 
+    <!-- feedback to students -->
+    <div class="card" id="vFb" hidden>
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">💬 Feedback</h2><button class="btn ghost sm" type="button" id="fbReload">↻ Refresh</button></div>
+      <div id="fbBody"><p class="note">Loading…</p></div>
+    </div>
+
     <!-- report -->
     <div class="card" id="vReport" hidden>
       <div class="row" style="justify-content:space-between"><h2 style="margin:0" id="repTitle">📊 Report</h2>
@@ -174,6 +209,7 @@ dialog.det{max-width:860px;width:94vw;max-height:88vh;overflow:auto}
       <div class="sumrow" id="repSum"></div>
       <div class="tbl-wrap"><table class="rep" id="repTable"></table></div>
       <p class="note" id="repOld" hidden>ℹ To see each student's answers, put the new <b>sheet-script.gs (version 7)</b> into your Google Sheet and deploy a <b>New version</b>. Results done before that show the score only.</p>
+      <p class="note">💬 <b>Feedback</b> columns (one for each speaking exercise, right after the names): <b>✍️ To do</b> = recordings waiting for your feedback – click it to listen, get ✨ AI feedback and write yours; <b>✓ Given</b> = done; <b class="tag-recagain">RECORD AGAIN</b> = you asked the student to record it again. From 12 hours before the deadline, students who haven't finished get a yellow <span class="tag-hwnow">Do your homework now</span> (they see it too) and move to the top; students asked to RECORD AGAIN come next, then everyone else.</p>
       <p class="note">👆 <b>Click a score</b> to see the student's answers (✓ right / ✗ wrong) for every try. Each cell = the student's best score · number of tries · <span class="late">⏰</span> = first done after the deadline. Students appear when they have logged in on the lesson site with this class code (and saved a word or done an exercise).</p>
       <div class="qa" id="repQs"></div>
     </div>
@@ -209,7 +245,7 @@ const local = d => { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getT
 // ---------- login ----------
 async function tryLogin(p){
   tpass = p; $('loginErr').textContent = 'Checking…';
-  try{ const j = await api({type:'asg_all'}); list = j.assignments || []; sessionStorage.setItem('t_pass', p);
+  try{ const j = await api({type:'asg_all'}); list = j.assignments || []; setFb(j.feedback, j.version); sessionStorage.setItem('t_pass', p);
     $('loginBox').hidden = true; $('app').hidden = false; $('logout').hidden = false; $('loginErr').textContent = ''; drawList(); }
   catch(e){ $('loginErr').innerHTML = esc(/password|OLD script/i.test(e.message) ? '❌ ' + e.message : '❌ Could not connect: ' + e.message) + secretHelp(e); sessionStorage.removeItem('t_pass'); }
 }
@@ -220,10 +256,10 @@ if(tpass) tryLogin(tpass);
 // ---------- views ----------
 function view(v){
   document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.v === v));
-  $('vList').hidden = v !== 'list'; $('vEdit').hidden = v !== 'edit'; $('vReport').hidden = v !== 'report'; $('vStudents').hidden = v !== 'students';
+  $('vList').hidden = v !== 'list'; $('vEdit').hidden = v !== 'edit'; $('vReport').hidden = v !== 'report'; $('vStudents').hidden = v !== 'students'; $('vFb').hidden = v !== 'fb';
   window.scrollTo(0, 0);
 }
-document.querySelectorAll('.tab').forEach(t => t.onclick = () => { if(!leaveEdit()) return; dirty = false; if(t.dataset.v === 'edit') openEdit(null); else if(t.dataset.v === 'students'){ view('students'); loadStudents(); } else view('list'); });
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => { if(!leaveEdit()) return; dirty = false; if(t.dataset.v === 'edit') openEdit(null); else if(t.dataset.v === 'students'){ view('students'); loadStudents(); } else if(t.dataset.v === 'fb'){ view('fb'); openFb(); } else view('list'); });
 
 // ---------- students & accounts (sheet tab "Accounts") ----------
 const OLD_ACC = 'Your Google Sheet script is older than version 10. Put the newest sheet-script.gs into Apps Script and deploy a New version, and paste the newest worker.js into the Cloudflare Worker ielts082026.';
@@ -307,7 +343,7 @@ $('oAll').onclick = () => purgeOthers(others);
 $('oTable').onclick = e => { const b = e.target.closest('[data-purge]'); if(b) purgeOthers([others[+b.dataset.purge]]); };
 
 // ---------- list ----------
-async function reloadList(){ $('listMsg').textContent = 'Loading…'; try{ list = (await api({type:'asg_all'})).assignments || []; $('listMsg').textContent = ''; drawList(); }catch(e){ $('listMsg').textContent = '❌ ' + e.message; } }
+async function reloadList(){ $('listMsg').textContent = 'Loading…'; try{ const j = await api({type:'asg_all'}); list = j.assignments || []; setFb(j.feedback, j.version); $('listMsg').textContent = ''; drawList(); }catch(e){ $('listMsg').textContent = '❌ ' + e.message; } }
 $('reload').onclick = reloadList;
 function status(a){ const now = Date.now(); return new Date(a.start) > now ? 'future' : a.due && new Date(a.due) < now ? 'past' : 'now'; }
 function drawList(){
@@ -420,7 +456,7 @@ $('aform').onsubmit = async e => {
 // ---------- report ----------
 async function openReport(id){
   view('report'); $('repTitle').textContent = '📊 Report'; $('repMeta').textContent = 'Loading…'; $('repSum').innerHTML = ''; $('repTable').innerHTML = '';
-  try{ report = await api({type:'asg_report', id}); drawReport(); }catch(e){ $('repMeta').textContent = '❌ ' + e.message; }
+  try{ report = await api({type:'asg_report', id}); setFb(report.feedback, report.version, report.assignment.cls); drawReport(); }catch(e){ $('repMeta').textContent = '❌ ' + e.message; }
   $('repReload').onclick = () => openReport(id);
 }
 $('repBack').onclick = () => view('list');
@@ -445,11 +481,21 @@ function drawReport(){
   $('repMeta').textContent = `Class ${a.cls} · ${fmt(a.start)} → deadline ${fmt(a.due)} · ${n} exercise${n>1?'s':''}`;
   const all = rows.filter(r => r.done === n).length, some = rows.filter(r => r.done && r.done < n).length, none = rows.filter(r => !r.done).length;
   const pcts = rows.flatMap(r => r.cells.filter((c,ci) => c && !Assign.isTask(a.items[ci])).map(c => c.best.score / c.best.total));
-  $('repSum').innerHTML = `<span class="sum"><b>${rows.length}</b>students</span><span class="sum"><b>${all}</b>finished everything</span><span class="sum"><b>${some}</b>started</span><span class="sum"><b>${none}</b>not started</span><span class="sum"><b>${pcts.length ? Math.round(pcts.reduce((x,y)=>x+y,0)/pcts.length*100) + '%' : '–'}</b>average score</span>`;
+  // 💬 Feedback columns (speaking exercises) come right after the names
+  const fbItems = a.items.filter(i => isSpeakItem(i) || (report.voices || []).some(v => v.item === i));
+  rows.forEach(r => { r.fb = fbItems.map(i => fbState(r.k, i, a)); r.redo = r.fb.some(x => x && !x.todo && x.redo);
+    r.miss = !!(a.due && Date.now() >= new Date(a.due) - 12 * 3600e3 && r.done < n); r.g = r.miss ? 0 : r.redo ? 1 : 2; });
+  const waiting = rows.reduce((t, r) => t + r.fb.reduce((u, x) => u + (x ? x.todo : 0), 0), 0);
+  $('repSum').innerHTML = `<span class="sum"><b>${rows.length}</b>students</span><span class="sum"><b>${all}</b>finished everything</span><span class="sum"><b>${some}</b>started</span><span class="sum"><b>${none}</b>not started</span><span class="sum"><b>${pcts.length ? Math.round(pcts.reduce((x,y)=>x+y,0)/pcts.length*100) + '%' : '–'}</b>average score</span>${fbItems.length ? `<span class="sum"><b>${waiting}</b>recording${waiting === 1 ? '' : 's'} waiting for feedback</span>` : ''}`;
   const cls = c => !c ? 'c-none' : c.best.score === c.best.total ? 'c-full' : c.best.score/c.best.total >= .5 ? 'c-part' : 'c-low';
-  $('repTable').innerHTML = `<thead><tr><th>Student</th>${a.items.map(i => `<th>${esc(Assign.info(i).label)}</th>`).join('')}<th>Done</th></tr></thead><tbody>${
-    rows.length ? rows.map(r => `<tr><td>${esc(r.name)}</td>${r.cells.map((c,ci) => `<td class="${cls(c)}">${c && Assign.isTask(a.items[ci]) ? `<b>✓ done</b>${c.late ? ' <span class="late" title="ticked after the deadline">⏰</span>' : ''}<span class="small">${new Date(c.first.t).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</span>` : c ? `<button type="button" class="cellbtn" data-who="${esc(r.k)}" data-item="${esc(a.items[ci])}"><b>${c.best.score}/${c.best.total}</b>${c.late ? ' <span class="late" title="first done after the deadline">⏰</span>' : ''}<span class="small">${c.tries} tr${c.tries>1?'ies':'y'} · ${new Date(c.first.t).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</span><span class="see">${(report.voices || []).some(v => v.item === a.items[ci] && normName(v.name) === r.k) ? '🎙 ' : ''}${c.best.answers || c.tries > 1 ? 'see answers ›' : ''}</span></button>` : '–'}</td>`).join('')}<td><b>${r.done}/${n}</b></td></tr>`).join('')
-    : `<tr><td colspan="${n+2}" style="text-align:center;padding:20px">No students yet.</td></tr>`}</tbody>`;
+  const fbCell = (r, i, x) => !x ? '<td class="c-none" title="No recording yet">–</td>'
+    : `<td class="${x.todo ? 'fbtodo' : x.redo ? 'recagain' : 'fbok'}"><button type="button" class="cellbtn" data-recs="${esc(r.k)}" data-item="${esc(i)}">${x.todo ? `<b>✍️ ${x.todo === x.n ? 'To do' : x.todo + ' to do'}</b>` : x.redo ? '<b>RECORD AGAIN</b>' : '<b>✓ Given</b>'}<span class="small">${x.n} recording${x.n > 1 ? 's' : ''}</span></button></td>`;
+  const order = rows.slice().sort((x, y) => x.g - y.g);   // stable: alphabetical inside each group
+  const GH = [['tag-hwnow', '⏰ Do your homework now'], ['tag-recagain', 'RECORD AGAIN'], ['', 'Everyone else']], cols = fbItems.length + n + 2;
+  const groupRow = g => { const k = order.filter(x => x.g === g).length; return k && order.some(x => x.g !== g) ? `<tr class="grp"><td colspan="${cols}"><span class="${GH[g][0]}">${GH[g][1]}</span> <span class="note">(${k})</span></td></tr>` : ''; };
+  $('repTable').innerHTML = `<thead><tr><th>Student</th>${fbItems.map(i => `<th class="fbcol">💬 Feedback<br><span class="small">${esc(Assign.info(i).label)}</span></th>`).join('')}${a.items.map(i => `<th>${esc(Assign.info(i).label)}</th>`).join('')}<th>Done</th></tr></thead><tbody>${
+    order.length ? order.map((r, ri) => `${ri === 0 || order[ri-1].g !== r.g ? groupRow(r.g) : ''}<tr><td>${esc(r.name)}${r.miss ? '<br><span class="tag-hwnow">⏰ Do your homework now</span>' : ''}</td>${fbItems.map((i, fi) => fbCell(r, i, r.fb[fi])).join('')}${r.cells.map((c,ci) => `<td class="${cls(c)}">${c && Assign.isTask(a.items[ci]) ? `<b>✓ done</b>${c.late ? ' <span class="late" title="ticked after the deadline">⏰</span>' : ''}<span class="small">${new Date(c.first.t).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</span>` : c ? `<button type="button" class="cellbtn" data-who="${esc(r.k)}" data-item="${esc(a.items[ci])}"><b>${c.best.score}/${c.best.total}</b>${c.late ? ' <span class="late" title="first done after the deadline">⏰</span>' : ''}<span class="small">${c.tries} tr${c.tries>1?'ies':'y'} · ${new Date(c.first.t).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</span><span class="see">${(report.voices || []).some(v => v.item === a.items[ci] && normName(v.name) === r.k) ? '🎙 ' : ''}${c.best.answers || c.tries > 1 ? 'see answers ›' : ''}</span></button>` : '–'}</td>`).join('')}<td><b>${r.done}/${n}</b></td></tr>`).join('')
+    : `<tr><td colspan="${cols}" style="text-align:center;padding:20px">No students yet.</td></tr>`}</tbody>`;
   drawQs();
   $('repOld').hidden = !report.results.length || report.results.some(r => r.answers);
 }
@@ -465,9 +511,9 @@ function openDetail(k, item){
   $('detBody').innerHTML = `<p class="note">${rs.length} tr${rs.length>1?'ies':'y'} – newest first. Red rows = wrong answers.</p>` + rs.map((r,i) =>
     `<div class="try"><h4>Try ${rs.length - i} · <b>${r.score}/${r.total}</b> · ${esc(fmt(r.t))}</h4>${r.answers ? ansTable(r.answers) : '<p class="note">Only the score was saved for this try (sheet script older than version 7, or this exercise has no single answers).</p>'}</div>`).join('');
   const vs = (report.voices || []).filter(v => v.item === item && normName(v.name) === k);
-  if(vs.length) $('detBody').insertAdjacentHTML('afterbegin', `<div class="voices"><h4>🎙 Recordings (${vs.length}) – the newest for each question</h4>${vs.map(v =>
-    `<div class="vrow"><button type="button" class="btn sm vplay" data-id="${esc(v.id)}">▶ Play</button><div><b>${esc(v.text || ('Question ' + v.q))}</b><span class="small">Computer heard: ${v.heard ? '“' + esc(v.heard) + '”' : '<i>(nothing)</i>'} · ${esc(fmt(v.t))}</span></div></div>`).join('')}</div>`);
-  $('detDlg').showModal();
+  if(vs.length) $('detBody').insertAdjacentHTML('afterbegin', `<div class="voices"><h4>🎙 Recordings (${vs.length}) – the newest for each question · listen, ✨ AI feedback and your feedback</h4>${vs.map(v => recCard(v)).join('')}</div>`);
+  curDlg = () => openDetail(k, item);
+  if(!$('detDlg').open) $('detDlg').showModal();
 }
 // play a recording (it is kept in the teacher's Google Drive; the script sends it only with the teacher password)
 const vcache = {};
@@ -480,8 +526,9 @@ document.addEventListener('click', async e => {
   }catch(err){ b.textContent = '⚠ Could not play'; }
   b.disabled = false;
 });
-$('repTable').addEventListener('click', e => { const b = e.target.closest('.cellbtn'); if(b) openDetail(b.dataset.who, b.dataset.item); });
+$('repTable').addEventListener('click', e => { const b = e.target.closest('.cellbtn'); if(!b) return; if(b.dataset.recs) openRecs(b.dataset.recs, b.dataset.item); else openDetail(b.dataset.who, b.dataset.item); });
 $('detClose').onclick = () => $('detDlg').close();
+$('detDlg').addEventListener('close', () => { curDlg = null; });
 $('detDlg').addEventListener('click', e => { if(e.target === $('detDlg')) $('detDlg').close(); });
 // question by question for the whole class (each student's LAST try)
 const normT = t => String(t || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
@@ -511,6 +558,235 @@ $('csv').onclick = () => {
   const blob = new Blob(['﻿' + lines.join('\n')], {type:'text/csv'}), url = URL.createObjectURL(blob);
   const link = document.createElement('a'); link.href = url; link.download = a.title.replace(/[^\w\- ]+/g,'') + ' – report.csv'; link.click(); URL.revokeObjectURL(url);
 };
+// ================= 💬 Teacher feedback · ✨ AI feedback on recordings · RECORD AGAIN (sheet script version 11, tab "Feedback") =================
+// Same as the L19 · L20 class site. Students see feedback and RECORD AGAIN on their home page (assign.js), and you see when they have read it.
+let fbList = null, sheetV = 0, curDlg = null;
+const AI_BASE = ((window.ROLL_SPEAK_CONFIG && window.ROLL_SPEAK_CONFIG.aiUrl) || 'https://ielts082026.dothithanhdung.workers.dev').replace(/\/+$/, '');
+const CLS = '082026';
+const normC = c => String(c == null ? '' : c).trim().toLowerCase().replace(/^0+(?=\d)/, '');
+const OLD_FB = 'Feedback needs the new sheet script (version 11). Paste the newest sheet-script.gs into Apps Script (keep your SECRET and TEACHER_PASSWORD on lines 4 and 5), then Deploy → Manage deployments → ✏️ → Version: New version → Deploy, and press ↻ Refresh.';
+// feedback from asg_all (every class) or asg_report (one class)
+function setFb(list, v, cls){
+  if(v) sheetV = v;
+  if(!Array.isArray(list)) return;
+  fbList = cls == null ? list : (fbList || []).filter(f => normC(f.cls) !== normC(cls)).concat(list);
+}
+const fbAll = () => (fbList || []).slice().sort((a,b) => String(b.t).localeCompare(String(a.t)));
+const FB_LEVELS = [['excellent','⭐ Excellent'],['good','👍 Good'],['ok','🙂 OK'],['work','⚠️ Needs more work']];
+const FB_AREAS = ['Pronunciation','Vocabulary','Grammar','Fluency','Ideas & organisation','Listening','Reading','Writing','Homework on time','Effort in class'];
+const lvlName = k => (FB_LEVELS.find(x => x[0] === k) || [k, ''])[1];
+const fday = t => new Date(t).toLocaleString('en-GB', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
+const fbText = f => [f.good, f.improve ? (f.good ? 'To improve: ' : '') + f.improve : ''].filter(Boolean).join('\n');
+const br = t => esc(t || '').replace(/\n/g, '<br>');
+function fbCard(f, small){
+  return `<div class="fbc ${esc(f.kind)}"><div><b>${f.kind === 'class' ? '📣 To the whole class' : f.kind === 'plan' ? '📝 My notes for the next lesson' : (f.kind === 'redo' ? '<span class="recagain-t">RECORD AGAIN</span> – ' : '') + esc(f.name)}</b>
+    <span class="note">· ${esc(f.about || 'General')} · ${fday(f.t)}${f.kind === 'student' || f.kind === 'redo' ? (f.read ? ' · 👀 ' + (f.kind === 'redo' ? 'pressed Record again ' : 'read ') + fday(f.read) : ' · not read yet') : ''}</span>
+    ${f.level && f.kind !== 'redo' ? ` <span class="pill lv-${esc(f.level)}">${esc(lvlName(f.level))}</span>` : ''}</div>
+    <p>${br(fbText(f))}</p>${f.areas && f.areas.length ? `<p>${f.areas.map(a => `<span class="chipx">${esc(a)}</span>`).join('')}</p>` : ''}
+    ${small ? '' : `<div class="row">${f.kind === 'redo' ? '' : `<button class="btn ghost sm" type="button" data-fbedit="${esc(f.id)}">✏️ Edit</button>`}<button class="btn ghost sm" type="button" data-fbdel="${esc(f.id)}">🗑 Delete</button></div>`}</div>`;
+}
+
+// ---------- recordings: which exercises have them, and has the teacher answered each one? ----------
+const isSpeakItem = i => /^(speak:|pron:|lesson2:speaking)/.test(i);
+const recLabel = v => Assign.info(v.item).label;
+const recAbout = v => '🎙️ ' + recLabel(v) + (v.text ? ' – “' + String(v.text).slice(0, 70) + '”' : v.q ? ' – Q' + v.q : '');
+const after = (f, v) => !f.t || !v.t || f.t >= v.t;   // written after this recording (a new recording needs new feedback)
+// fbState(student key, item, assignment) → null (no recording) or {n, todo, redo}
+function fbState(k, item, a){
+  const V = (report.voices || []).filter(v => v.item === item && normName(v.name) === k); if(!V.length) return null;
+  const F = fbAll().filter(f => (f.kind === 'student' || f.kind === 'redo') && normName(f.name) === k && normC(f.cls) === normC(a.cls));
+  const todo = V.filter(v => !F.some(f => (f.about === recAbout(v) && after(f, v)) || f.about === a.title));
+  return {n: V.length, todo: todo.length, redo: F.some(f => f.kind === 'redo' && V.some(v => f.about === recAbout(v) && after(f, v)))};
+}
+// all recordings of one student for one exercise, each with AI feedback + your feedback
+function openRecs(k, item){
+  const vs = (report.voices || []).filter(v => v.item === item && normName(v.name) === k); if(!vs.length) return;
+  $('detTitle').textContent = `${vs[0].name.trim()} · ${Assign.info(item).label}`;
+  $('detBody').innerHTML = `<p class="note">The newest recording for each question. Listen, press ✨ AI feedback if you like, then write your feedback – the student sees it on their home page. If it needs a new try, ask for <b class="recagain-t">RECORD AGAIN</b>.</p>${vs.map(v => recCard(v)).join('')}`;
+  curDlg = () => openRecs(k, item);
+  if(!$('detDlg').open) $('detDlg').showModal();
+}
+const redraw = () => { if(report && !$('vReport').hidden) drawReport(); if(curDlg){ const y = $('detDlg').scrollTop; curDlg(); $('detDlg').scrollTop = y; } };
+
+// ---------- one recording card ----------
+const R = {ai: {}, drafts: {}, blob: {}};
+const aiOf = v => v.ai || R.ai[v.id] || (() => { try{ return JSON.parse(localStorage.getItem('aifb_' + v.id) || 'null'); }catch(e){ return null; } })();
+function aiHTML(v){
+  const a = aiOf(v);
+  if(!a) return `<button class="btn sm" type="button" data-aifb="${esc(v.id)}">✨ AI feedback</button><p class="note">The AI listens to the recording (about 10–20 seconds) and uses 1 of the free AI requests. Each recording is analysed only once – the result is kept in the Google Sheet.</p>`;
+  const crit = [['fc','Fluency'],['lr','Vocabulary'],['gra','Grammar'],['pron','Pronunciation']].filter(([k]) => a[k] && (a[k].band || a[k].note));
+  return `${a.band ? `<p><b>Estimated band: ${esc(a.band)}</b></p>` : ''}${crit.length ? `<ul>${crit.map(([k, n]) => `<li><b>${n}${a[k].band ? ' ' + esc(a[k].band) : ''}:</b> ${esc(a[k].note || '')}</li>`).join('')}</ul>` : ''}
+    ${(a.good || []).length ? `<p><b>✅ Good:</b></p><ul>${a.good.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${(a.improve || []).length ? `<p><b>🎯 To improve:</b></p><ul>${a.improve.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    ${(a.errors || []).length ? `<p><b>Corrections:</b></p><ul>${a.errors.map(x => `<li><s>${esc(x.said)}</s> → ${esc(x.better)}</li>`).join('')}</ul>` : ''}
+    ${a.transcript ? `<details><summary>What the AI heard</summary><p>${esc(a.transcript)}</p></details>` : ''}${a.old ? `<p class="note">${esc(a.old)}</p>` : ''}`;
+}
+function recCard(v){
+  const about = recAbout(v), k = normName(v.name), cls = report.assignment.cls;
+  const mine = fbAll().filter(f => f.kind === 'student' && normName(f.name) === k && f.about === about);
+  const asked = fbAll().filter(f => f.kind === 'redo' && normName(f.name) === k && f.about === about && after(f, v))[0];
+  const dr = R.drafts[v.id] || {}, lv = dr.level != null ? dr.level : (mine[0] || {}).level || '';
+  const first = v.name.trim().split(/\s+/).pop();
+  return `<div class="reccard" data-rc="${esc(v.id)}"><div class="rc-head"><b>${esc(recLabel(v))}</b> <span class="note">· ${esc(fmt(v.t))}</span>${v.text ? `<div class="note">${esc(v.text)}</div>` : ''}</div>
+  <div class="row" style="margin-top:8px"><button type="button" class="btn sm vplay" data-id="${esc(v.id)}">▶ Play</button>
+    ${asked ? `<span class="note"><b class="recagain-t">RECORD AGAIN</b> asked ${fday(asked.t)}${asked.read ? ' · ✅ student pressed Record again ' + fday(asked.read) : ' · not opened yet'}</span> <button class="btn ghost sm" type="button" data-fbdel="${esc(asked.id)}">Cancel</button>`
+      : `<button class="btn coral sm" type="button" data-redo="${esc(v.id)}">🔁 Ask ${esc(first)} to RECORD AGAIN</button>`}</div>
+  <p class="note" style="margin:6px 0 0">Computer heard: ${v.heard ? '“' + esc(v.heard.slice(0, 400)) + '”' : '<i>(nothing)</i>'}</p>
+  <div class="rc-grid"><div class="rc-col rc-ai"><h4>✨ AI feedback</h4><div class="rc-aibody">${aiHTML(v)}</div></div>
+  <div class="rc-col"><h4>✍️ Your feedback</h4>${mine.map(f => fbCard(f, true)).join('')}
+    <form class="fRec" data-id="${esc(v.id)}"><div class="fblv">${FB_LEVELS.map(([x, l]) => `<label class="opt"><input type="radio" name="lv_${esc(v.id)}" value="${x}" ${lv === x ? 'checked' : ''}>${l}</label>`).join('')}</div>
+    <textarea name="good" rows="6" placeholder="Your feedback – what went well and what to work on next…">${esc(dr.good || '')}</textarea>
+    <div class="row" style="margin-top:6px"><button class="btn ghost sm" type="button" data-useai="${esc(v.id)}">⬅ Use AI points</button><button class="btn green sm" type="submit">${mine.length ? 'Send more feedback' : 'Send to student'}</button><span class="note rc-msg"></span></div></form></div></div></div>`;
+}
+// keep what you type when the card is drawn again
+document.addEventListener('input', e => { const f = e.target.closest && e.target.closest('.fRec'); if(f && e.target.name === 'good') (R.drafts[f.dataset.id] = R.drafts[f.dataset.id] || {}).good = e.target.value; });
+document.addEventListener('change', e => { const f = e.target.closest && e.target.closest('.fRec'); if(f && e.target.type === 'radio') (R.drafts[f.dataset.id] = R.drafts[f.dataset.id] || {}).level = e.target.value; });
+const voiceOf = id => (report && report.voices || []).find(v => v.id === id);
+async function saveFb(fb){
+  if(sheetV < 11) throw new Error(OLD_FB);
+  const j = await api({type:'asg_save', fb});
+  fbList = (fbList || []).filter(f => f.id !== j.id);
+  const old = fb.id ? fbAll().find(f => f.id === fb.id) : null;
+  fbList.push({...fb, id: j.id, t: old ? old.t : new Date().toISOString(), read: old ? old.read : ''});
+  return j.id;
+}
+// send your feedback on one recording
+document.addEventListener('submit', async e => { const f = e.target; if(!f.classList || !f.classList.contains('fRec')) return; e.preventDefault();
+  const v = voiceOf(f.dataset.id), msg = f.querySelector('.rc-msg'); if(!v) return;
+  const fb = {id: '', cls: report.assignment.cls, name: v.name.trim(), kind: 'student', about: recAbout(v), level: (f.querySelector('input[type=radio]:checked') || {}).value || '', good: f.good.value.trim(), improve: '', areas: []};
+  if(!fb.good){ msg.textContent = 'Write your feedback first.'; return; }
+  msg.textContent = 'Sending…';
+  try{ await saveFb(fb); delete R.drafts[v.id]; toast('✓ Sent to ' + fb.name); redraw(); }catch(err){ msg.textContent = '❌ ' + err.message; }
+});
+document.addEventListener('click', async e => { const b = e.target.closest('button'); if(!b) return;
+  // 🔁 RECORD AGAIN: the student sees it at the top of their home page with a RECORD AGAIN button (it opens the exercise)
+  if(b.dataset.redo){ const v = voiceOf(b.dataset.redo); if(!v) return;
+    const note = b.closest('.reccard').querySelector('.fRec textarea');
+    const txt = (note && note.value.trim()) || 'Please record this answer again. Listen to your first recording, then try to speak more clearly and say more.';
+    b.disabled = true; b.textContent = 'Sending…';
+    try{ await saveFb({id: '', cls: report.assignment.cls, name: v.name.trim(), kind: 'redo', about: recAbout(v), level: Assign.info(v.item).link || 'index.html', good: txt, improve: '', areas: []}); toast('✓ RECORD AGAIN sent'); redraw(); }
+    catch(err){ b.disabled = false; b.textContent = '❌ ' + err.message.slice(0, 120); }
+    return; }
+  if(b.dataset.aifb){ b.disabled = true; aiFeedback(b.dataset.aifb); return; }
+  if(b.dataset.useai){ const v = voiceOf(b.dataset.useai), a = v && aiOf(v), f = b.closest('.fRec'); if(!a || a.error){ f.querySelector('.rc-msg').textContent = 'Press ✨ AI feedback first.'; return; }
+    const t = [...(a.good || []), ...(a.improve || []), ...(a.errors || []).map(x => `“${x.said}” → “${x.better}”`)].filter(Boolean).map(x => '• ' + x).join('\n');
+    if(t) f.good.value = f.good.value.trim() ? f.good.value.trim() + '\n' + t : t; f.good.dispatchEvent(new Event('input', {bubbles: true}));
+    const nb = parseFloat(a.band); if(nb && !f.querySelector('input[type=radio]:checked')){ const rb = f.querySelector(`input[value=${nb >= 7 ? 'excellent' : nb >= 6 ? 'good' : nb >= 5 ? 'ok' : 'work'}]`); if(rb){ rb.checked = true; rb.dispatchEvent(new Event('change', {bubbles: true})); } }
+    f.good.focus(); return; }
+  if(b.dataset.fbdel){ if(!b.dataset.sure){ b.dataset.sure = 1; b.textContent = 'Tap again to delete'; return; }
+    try{ await api({type:'asg_delete', fb: true, id: b.dataset.fbdel}); fbList = (fbList || []).filter(f => f.id !== b.dataset.fbdel); redraw(); if(!$('vFb').hidden) drawFb(); }catch(err){ b.textContent = '❌ Could not delete'; }
+    return; }
+});
+// ✨ AI feedback: Gemini (through the class Worker, mode "feedback") listens to the recording
+async function aiFeedback(id){
+  const v = voiceOf(id); if(!v) return;
+  const box = () => document.querySelector(`[data-rc="${CSS.escape(id)}"] .rc-aibody`), say = t => { const x = box(); if(x) x.innerHTML = `<p class="note">${t}</p>`; };
+  try{
+    say('Getting the recording…');
+    if(!R.blob[id]){ const j = await api({type:'voice_get', id}); vcache[id] = vcache[id] || 'data:' + j.mime + ';base64,' + j.data;
+      R.blob[id] = new Blob([Uint8Array.from(atob(j.data), ch => ch.charCodeAt(0))], {type: j.mime || 'audio/webm'}); }
+    say('Preparing the audio…'); let audio = '';
+    try{ audio = await toWav16k(R.blob[id]); }catch(err){ audio = ''; }
+    say('✨ The AI is listening and writing feedback…');
+    const sp = String(v.item).match(/^speak:p([12])/), pron = /^pron:/.test(v.item);
+    const question = pron ? 'Pronunciation practice – read this aloud: ' + (v.text || recLabel(v)) : (v.text || recLabel(v));
+    const ask = async au => { const r = await fetch(AI_BASE, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({mode:'feedback', question, part: sp ? +sp[1] : 0, answer: v.heard || '', audio: au, mime: 'audio/wav', secs: 60})});
+      return r.json().catch(() => ({error: 'no answer', detail: 'HTTP ' + r.status})); };
+    let a = await ask(audio);
+    // the AI could not analyse the recording itself: try once more from the computer's transcript (no pronunciation then)
+    if(a && a.error && audio && v.heard && a.kind !== 'minute' && a.kind !== 'day' && /unreadable|could not read|setup/i.test(a.error + ' ' + (a.detail || ''))){
+      say("✨ The AI couldn't analyse the recording itself – trying again with what the computer heard…");
+      const b2 = await ask(''); if(b2 && !b2.error){ a = b2; a.old = "Based on the computer's transcript only (the AI couldn't analyse the recording itself), so there is no pronunciation feedback."; }
+    }
+    if(a && !a.error && !a.fc && !a.good && (a.upgraded || a.praise)) a = {error: 'old worker'};
+    if(!a || a.error){ const er = a || {};
+      const m = er.error === 'old worker' ? 'Your Cloudflare Worker is older. Paste the newest worker.js into Cloudflare → Workers → ielts082026 → Edit code → Deploy.'
+        : er.kind === 'minute' ? 'The AI is busy – wait one minute and try again.' : er.kind === 'day' ? "Today's free AI requests are used up. Try again tomorrow."
+        : er.error === 'AI busy' ? "Google's AI is very busy right now. Please wait a few minutes and press Try again."
+        : er.error === 'Missing recording' ? 'This recording has no sound the AI can use, and the computer heard nothing. Please write your feedback yourself.'
+        : "The AI couldn't give feedback on this recording (" + (er.detail || er.error || 'no answer') + '). Press Try again later.';
+      const x = box(); if(x) x.innerHTML = `<p class="note" style="color:var(--coral)">${esc(m)}</p><button class="btn sm" type="button" data-aifb="${esc(id)}">Try again</button>`; return; }
+    try{ localStorage.setItem('aifb_' + id, JSON.stringify(a)); }catch(err){}
+    v.ai = a; R.ai[id] = a; api({type:'asg_save', aifb: a, id}).catch(() => {});
+    const x = box(); if(x) x.innerHTML = aiHTML(v);
+  }catch(err){ say(`<span style="color:var(--coral)">Could not get AI feedback: ${esc(err.message)}</span> <button class="btn sm" type="button" data-aifb="${esc(id)}">Try again</button>`); }
+}
+// any recording (webm / m4a) → 16 kHz mono WAV, which the AI reads best
+async function toWav16k(blob){
+  const AC = window.AudioContext || window.webkitAudioContext; const ac = new AC();
+  const buf = await new Promise((ok, bad) => blob.arrayBuffer().then(ab => ac.decodeAudioData(ab, ok, bad)).catch(bad)); try{ ac.close(); }catch(e){}
+  const rate = 16000, len = Math.ceil(buf.duration * rate), off = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, len, rate);
+  const src = off.createBufferSource(); src.buffer = buf; src.connect(off.destination); src.start(0);
+  const pcm = (await off.startRendering()).getChannelData(0), out = new DataView(new ArrayBuffer(44 + pcm.length * 2));
+  const w = (o, t) => { for(let k = 0; k < t.length; k++) out.setUint8(o + k, t.charCodeAt(k)); };
+  w(0, 'RIFF'); out.setUint32(4, 36 + pcm.length * 2, true); w(8, 'WAVE'); w(12, 'fmt '); out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true);
+  out.setUint32(24, rate, true); out.setUint32(28, rate * 2, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true); w(36, 'data'); out.setUint32(40, pcm.length * 2, true);
+  for(let k = 0; k < pcm.length; k++){ const x = Math.max(-1, Math.min(1, pcm[k])); out.setInt16(44 + k * 2, x < 0 ? x * 0x8000 : x * 0x7fff, true); }
+  const bytes = new Uint8Array(out.buffer); let bin = ''; for(let k = 0; k < bytes.length; k += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(k, k + 0x8000));
+  return btoa(bin);
+}
+
+// ---------- 💬 Feedback tab: write to one student, the whole class, or notes for yourself ----------
+const F = {to: '', about: 'General', msg: '', busy: false, edit: '', filter: ''};
+async function openFb(){
+  $('fbBody').innerHTML = '<p class="note">Loading…</p>';
+  try{ const j = await api({type:'asg_all'}); list = j.assignments || []; setFb(j.feedback, j.version);
+    if(!students.length){ const s = await api({type:'acc_list'}).catch(() => ({})); if(Array.isArray(s.students)) students = s.students; } }
+  catch(e){ $('fbBody').innerHTML = `<p class="err">❌ ${esc(e.message)}</p>`; return; }
+  drawFb();
+}
+$('fbReload').onclick = openFb;
+function drawFb(){
+  if(sheetV < 11){ $('fbBody').innerHTML = `<p class="err">${esc(OLD_FB)}</p>`; return; }
+  const all = fbAll().filter(f => normC(f.cls) === normC(CLS)), names = students.map(x => x.name).sort((a,b) => a.localeCompare(b, 'vi'));
+  const ed = F.edit ? all.find(f => f.id === F.edit) : null, v = ed || {};
+  const to = ed ? (ed.kind === 'class' ? '*' : ed.kind === 'plan' ? 'plan' : ed.name) : F.to || names[0] || '*';
+  const about = ed ? ed.about : F.about;
+  const abouts = ['General', ...list.slice().sort((a,b) => new Date(b.due || 0) - new Date(a.due || 0)).map(a => a.title)];
+  if(about && !abouts.includes(about)) abouts.push(about);
+  const form = `<form id="fFb"><div class="grid2"><label class="f">To<select id="fbTo">${[['*','📣 The whole class'], ...names.map(n => [n, n]), ['plan',"📝 My notes for the next lesson (students don't see)"]].map(([k, l]) => `<option value="${esc(k)}" ${k === to ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+    <label class="f">About<select id="fbAbout">${abouts.map(a => `<option ${a === about ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select></label></div>
+    <div class="fblv">${FB_LEVELS.map(([k, l]) => `<label class="opt"><input type="radio" name="fblv" value="${k}" ${v.level === k ? 'checked' : ''}>${l}</label>`).join('')}<label class="opt"><input type="radio" name="fblv" value="" ${!v.level ? 'checked' : ''}>No level</label></div>
+    <textarea id="fbGood" rows="5" placeholder="Your feedback – what went well and what to work on next (e.g. You used 3 linking words well. Next: say the /θ/ sound in 'think' – practise it in Pronunciation.)">${esc(ed ? fbText(ed) : '')}</textarea>
+    <p class="note" style="margin:6px 0 4px">Areas to work on (they add up in the class overview):</p><div class="opts" style="display:flex;flex-wrap:wrap;gap:6px">${FB_AREAS.map(a => `<label class="opt"><input type="checkbox" class="fbArea" value="${esc(a)}" ${(v.areas || []).includes(a) ? 'checked' : ''}>${esc(a)}</label>`).join('')}</div>
+    <div class="row" style="margin-top:10px"><button class="btn green" type="submit" ${F.busy ? 'disabled' : ''}>${ed ? '💾 Save changes' : '📨 Send feedback'}</button>${ed ? '<button class="btn ghost" type="button" id="fbCancel">Cancel</button>' : `<button class="btn ghost" type="submit" data-next="1" ${F.busy ? 'disabled' : ''}>Send and go to the next student ›</button>`}<span class="note">${esc(F.msg)}</span></div></form>`;
+  // class overview: the newest feedback for each student
+  const latest = {}; all.filter(f => f.kind === 'student' && (!F.filter || f.about === F.filter)).forEach(f => { const k = normName(f.name); if(!latest[k]) latest[k] = f; });
+  const lv = FB_LEVELS.map(([k, l]) => [l, Object.values(latest).filter(f => f.level === k).length, k]), max = Math.max(1, ...lv.map(x => x[1]));
+  const areas = {}; Object.values(latest).forEach(f => (f.areas || []).forEach(a => areas[a] = (areas[a] || 0) + 1));
+  const A = Object.entries(areas).sort((a,b) => b[1] - a[1]);
+  const plans = all.filter(f => f.kind === 'plan'), msgs = all.filter(f => f.kind === 'class'), redos = all.filter(f => f.kind === 'redo');
+  $('fbBody').innerHTML = `<p class="note">Write feedback to one student or the whole class. Students see it on their home page under <b>💬 Feedback from your teacher</b>, and you see when they have read it. Feedback on a recording is written in the report: press <b>✍️ To do</b> in a 💬 Feedback column.</p>
+   <div class="card" id="fbForm" style="box-shadow:none;border:2px solid var(--line)"><h3 style="margin-top:0">${ed ? '✏️ Edit feedback' : '✍️ Write feedback'}</h3>${form}</div>
+   <h3 style="margin-top:22px">📊 Class overview</h3>
+   <div class="row"><span class="note">Show feedback about:</span><select id="fbFilter"><option value="">Everything (newest for each student)</option>${abouts.map(a => `<option ${a === F.filter ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select></div>
+   <div class="fbgrid"><div class="fbbox"><h4>Levels (${Object.keys(latest).length} of ${names.length} students)</h4>${lv.map(([l, n, k]) => `<div class="bar"><span>${esc(l)}</span><i class="lv-${k}" style="width:${Math.round(100 * n / max)}%"></i><b>${n}</b></div>`).join('')}</div>
+   <div class="fbbox"><h4>Areas to work on</h4>${A.length ? A.map(([a, n]) => `<div class="bar"><span>${esc(a)}</span><i style="width:${Math.round(100 * n / A[0][1])}%"></i><b>${n}</b></div>`).join('') : '<p class="note">Tick areas when you write feedback and they add up here.</p>'}</div></div>
+   <div class="tbl-wrap" style="max-height:none"><table class="fbt"><thead><tr><th>Student</th><th>Level</th><th>Feedback</th><th>Areas</th><th>When</th></tr></thead><tbody>
+   ${names.map(n => { const f = latest[normName(n)]; return `<tr><td><button class="linkish" type="button" data-fbwrite="${esc(n)}">${esc(n)}</button></td>${f ? `<td>${f.level ? `<span class="pill lv-${esc(f.level)}">${esc(lvlName(f.level))}</span>` : '–'}</td><td>${br(fbText(f))}<div class="note">${esc(f.about)}</div></td><td>${esc((f.areas || []).join(', '))}</td><td class="note">${fday(f.t)}${f.read ? '<br>👀 read' : ''}</td>` : '<td colspan="4" class="note">No feedback yet</td>'}</tr>`; }).join('')}</tbody></table></div>
+   ${redos.length ? `<h3 style="margin-top:22px">🔁 RECORD AGAIN asked (${redos.length})</h3>${redos.map(f => fbCard(f)).join('')}` : ''}
+   <h3 style="margin-top:22px">📝 My notes for the next lesson</h3><p class="note">Choose "My notes for the next lesson" in <b>To</b> above to add one. Students never see these.</p>${plans.length ? plans.map(f => fbCard(f)).join('') : '<p class="note">No notes yet.</p>'}
+   <h3 style="margin-top:22px">📣 Messages to the whole class</h3>${msgs.length ? msgs.map(f => fbCard(f)).join('') : '<p class="note">None yet.</p>'}
+   <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">All feedback to students (${all.filter(f => f.kind === 'student').length})</summary>${all.filter(f => f.kind === 'student').map(f => fbCard(f)).join('')}</details>`;
+}
+document.addEventListener('submit', async e => { if(e.target.id !== 'fFb') return; e.preventDefault();
+  const next = e.submitter && e.submitter.dataset.next, to = $('fbTo').value, ed = F.edit ? fbAll().find(f => f.id === F.edit) : null;
+  const fb = {id: ed ? ed.id : '', cls: CLS, name: to === '*' ? '*' : to === 'plan' ? '' : to, kind: to === '*' ? 'class' : to === 'plan' ? 'plan' : 'student',
+    about: $('fbAbout').value, level: (document.querySelector('input[name=fblv]:checked') || {}).value || '', good: $('fbGood').value.trim(), improve: '',
+    areas: [...document.querySelectorAll('.fbArea:checked')].map(x => x.value)};
+  if(!fb.good){ F.msg = 'Write your feedback first.'; drawFb(); return; }
+  F.busy = true; F.msg = 'Sending…'; drawFb();
+  try{ await saveFb(fb); F.msg = '✓ Sent' + (fb.kind === 'student' ? ' to ' + fb.name : ''); F.edit = ''; F.about = fb.about;
+    const names = students.map(x => x.name).sort((a,b) => a.localeCompare(b, 'vi'));
+    F.to = next && fb.kind === 'student' ? names[names.indexOf(fb.name) + 1] || names[0] : to; }
+  catch(err){ F.msg = '❌ ' + err.message; }
+  F.busy = false; drawFb(); if(next) $('fbGood').focus();
+});
+document.addEventListener('change', e => { if(e.target.id === 'fbFilter'){ F.filter = e.target.value; drawFb(); } if(e.target.id === 'fbTo') F.to = e.target.value; if(e.target.id === 'fbAbout') F.about = e.target.value; });
+document.addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.fbwrite){ F.to = b.dataset.fbwrite; F.edit = ''; F.msg = ''; drawFb(); $('fbForm').scrollIntoView({behavior: 'smooth'}); $('fbGood').focus(); }
+  if(b.dataset.fbedit){ F.edit = b.dataset.fbedit; F.msg = ''; if($('detDlg').open) $('detDlg').close(); view('fb'); drawFb(); $('fbForm').scrollIntoView({behavior: 'smooth'}); }
+  if(b.id === 'fbCancel'){ F.edit = ''; drawFb(); }
+});
 }
 </script>
 </body>
