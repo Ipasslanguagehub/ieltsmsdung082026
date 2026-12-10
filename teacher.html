@@ -124,6 +124,13 @@ dialog.det{max-width:860px;width:94vw;max-height:88vh;overflow:auto}
 .bar i{display:block;height:12px;border-radius:6px;background:var(--blue);min-width:2px}
 .bar i.lv-excellent{background:#2fae5b}.bar i.lv-good{background:#2b59c3}.bar i.lv-ok{background:#e3a008}.bar i.lv-work{background:#e74c3c}
 .linkish{all:unset;cursor:pointer;color:var(--blue);font-weight:700}.linkish:hover{text-decoration:underline}
+/* syllabus */
+table.syl{border-collapse:collapse;width:100%;font-size:15px}.syl td,.syl th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+.syl thead th{background:light-dark(#ffe08a,#3a3520);font:600 14px Fredoka,sans-serif;position:sticky;top:0;z-index:1}
+.syl td.txt{white-space:pre-wrap;min-width:200px}.syl td.nw{white-space:nowrap}.syl td.act{white-space:nowrap;text-align:right}
+.syl tr.ed td{background:var(--tint)}.syl input,.syl textarea{width:100%;box-sizing:border-box;font-size:15px}.syl textarea{resize:vertical;min-height:90px}
+.syl tr.today td:first-child{box-shadow:inset 4px 0 0 var(--green)}
+@media print{body.print-syl *{visibility:hidden}body.print-syl #vSyl,body.print-syl #vSyl *{visibility:visible}body.print-syl #vSyl{position:absolute;left:0;top:0;width:100%;box-shadow:none;margin:0}body.print-syl #vSyl .btn,body.print-syl .syl td.act,body.print-syl .syl th:last-child{display:none}body.print-syl .tbl-wrap{overflow:visible;border:0}}
 table.fbt{border-collapse:collapse;width:100%;font-size:14.5px}.fbt td,.fbt th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
 </style>
 </head>
@@ -148,6 +155,7 @@ table.fbt{border-collapse:collapse;width:100%;font-size:14.5px}.fbt td,.fbt th{b
       <button class="tab" type="button" data-v="edit" aria-selected="false">➕ New assignment</button>
       <button class="tab" type="button" data-v="students" aria-selected="false">👥 Students</button>
       <button class="tab" type="button" data-v="fb" aria-selected="false">💬 Feedback</button>
+      <button class="tab" type="button" data-v="syl" aria-selected="false">📚 Syllabus</button>
     </div>
 
     <!-- list -->
@@ -206,6 +214,13 @@ table.fbt{border-collapse:collapse;width:100%;font-size:14.5px}.fbt td,.fbt th{b
       <div id="fbBody"><p class="note">Loading…</p></div>
     </div>
 
+    <!-- syllabus (teacher only) -->
+    <div class="card" id="vSyl" hidden>
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">📚 Syllabus</h2><div class="row"><button class="btn green sm" type="button" id="sylAdd">➕ Add a lesson</button><button class="btn ghost sm" type="button" id="sylPrint">🖨 Print</button><button class="btn ghost sm" type="button" id="sylReload">↻ Refresh</button></div></div>
+      <p class="note">Your notes on what you teach in each lesson. They are saved in the Google Sheet (tab <b>Syllabus</b>), so you see them on every computer and phone. Students never see this page.</p>
+      <div id="sylBody"><p class="note">Loading…</p></div>
+    </div>
+
     <!-- report -->
     <div class="card" id="vReport" hidden>
       <div class="row" style="justify-content:space-between"><h2 style="margin:0" id="repTitle">📊 Report</h2>
@@ -262,10 +277,10 @@ if(tpass) tryLogin(tpass);
 // ---------- views ----------
 function view(v){
   document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.v === v));
-  $('vList').hidden = v !== 'list'; $('vEdit').hidden = v !== 'edit'; $('vReport').hidden = v !== 'report'; $('vStudents').hidden = v !== 'students'; $('vFb').hidden = v !== 'fb';
+  $('vList').hidden = v !== 'list'; $('vEdit').hidden = v !== 'edit'; $('vReport').hidden = v !== 'report'; $('vStudents').hidden = v !== 'students'; $('vFb').hidden = v !== 'fb'; $('vSyl').hidden = v !== 'syl';
   window.scrollTo(0, 0);
 }
-document.querySelectorAll('.tab').forEach(t => t.onclick = () => { if(!leaveEdit()) return; dirty = false; if(t.dataset.v === 'edit') openEdit(null); else if(t.dataset.v === 'students'){ view('students'); loadStudents(); } else if(t.dataset.v === 'fb'){ view('fb'); openFb(); } else view('list'); });
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => { if(!leaveEdit() || !leaveSyl()) return; dirty = false; if(t.dataset.v === 'syl'){ view('syl'); openSyl(); return; } if(t.dataset.v === 'edit') openEdit(null); else if(t.dataset.v === 'students'){ view('students'); loadStudents(); } else if(t.dataset.v === 'fb'){ view('fb'); openFb(); } else view('list'); });
 
 // ---------- students & accounts (sheet tab "Accounts") ----------
 const OLD_ACC = 'Your Google Sheet script is older than version 10. Put the newest sheet-script.gs into Apps Script and deploy a New version, and paste the newest worker.js into the Cloudflare Worker ielts082026.';
@@ -853,6 +868,57 @@ document.addEventListener('click', e => { const b = e.target.closest('button'); 
   if(b.dataset.fbwrite){ F.to = b.dataset.fbwrite; F.edit = ''; F.msg = ''; drawFb(); $('fbForm').scrollIntoView({behavior: 'smooth'}); $('fbGood').focus(); }
   if(b.dataset.fbedit){ F.edit = b.dataset.fbedit; F.msg = ''; if($('detDlg').open) $('detDlg').close(); view('fb'); drawFb(); $('fbForm').scrollIntoView({behavior: 'smooth'}); }
   if(b.id === 'fbCancel'){ F.edit = ''; drawFb(); }
+});
+
+// ---------- 📚 Syllabus: Lesson · Date · Contents · Notes (sheet script version 13, tab "Syllabus"; teacher only) ----------
+const OLD_SYL = 'The Syllabus needs the new sheet script (version 13). Paste the newest sheet-script.gs into Apps Script (keep your SECRET and TEACHER_PASSWORD on lines 4 and 5), then Deploy → Manage deployments → ✏️ → Version: New version → Deploy, and press ↻ Refresh.';
+const S = {rows: null, edit: '', busy: false, msg: '', dirty: false};
+function leaveSyl(){ return !S.dirty || $('vSyl').hidden || confirm("You haven't saved this lesson. Leave without saving?"); }
+window.addEventListener('beforeunload', e => { if(S.dirty && !$('vSyl').hidden){ e.preventDefault(); e.returnValue = ''; } });
+const todayISO = () => local(new Date()).slice(0, 10);
+const sylDay = d => /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(d + 'T12:00').toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short', year:'numeric'}) : esc(d || '–');
+const sylSort = (a, b) => (a.date || '9999').localeCompare(b.date || '9999') || String(a.lesson).localeCompare(String(b.lesson), 'en', {numeric: true});
+async function openSyl(){
+  S.edit = ''; S.dirty = false; S.msg = ''; $('sylBody').innerHTML = '<p class="note">Loading…</p>';
+  try{ const j = await api({type:'asg_all'}); list = j.assignments || []; setFb(j.feedback, j.version);
+    S.rows = Array.isArray(j.syllabus) ? j.syllabus.filter(r => normC(r.cls) === normC(CLS)) : null; }
+  catch(e){ $('sylBody').innerHTML = `<p class="err">❌ ${esc(e.message)}</p>`; return; }
+  drawSyl();
+}
+function sylEditRow(r){
+  return `<tr class="ed" id="sylEd"><td><input id="sLesson" maxlength="200" value="${esc(r.lesson || '')}" placeholder="e.g. 5"></td><td><input id="sDate" type="date" value="${esc(r.date || '')}"></td>
+    <td><textarea id="sContents" rows="5" placeholder="What you taught, e.g.&#10;Speaking Part 1 – Hometown&#10;Grammar: present perfect&#10;Vocab: Lesson 3 Favourite subjects">${esc(r.contents || '')}</textarea></td>
+    <td><textarea id="sNotes" rows="5" placeholder="Your notes, e.g. what went well, what to repeat next time, homework given">${esc(r.notes || '')}</textarea></td>
+    <td class="act"><button class="btn green sm" type="button" id="sylSave" ${S.busy ? 'disabled' : ''}>💾 Save</button><br><button class="btn ghost sm" type="button" id="sylCancel" style="margin-top:6px">Cancel</button></td></tr>`;
+}
+function drawSyl(){
+  if(!S.rows){ $('sylBody').innerHTML = `<p class="err">${esc(OLD_SYL)}</p>`; return; }
+  const rs = S.rows.slice().sort(sylSort), today = todayISO();
+  const body = rs.map(r => S.edit === r.id ? sylEditRow(r) : `<tr class="${r.date === today ? 'today' : ''}"><td class="nw"><b>${esc(r.lesson || '–')}</b></td><td class="nw">${sylDay(r.date)}</td><td class="txt">${esc(r.contents)}</td><td class="txt">${esc(r.notes)}</td>
+    <td class="act"><button class="btn ghost sm" type="button" data-syledit="${esc(r.id)}">✏️ Edit</button> <button class="btn ghost sm" type="button" data-syldel="${esc(r.id)}" title="Delete this lesson">🗑</button></td></tr>`).join('');
+  const add = S.edit === 'new' ? sylEditRow({lesson: String((Math.max(0, ...S.rows.map(r => parseInt(r.lesson, 10)).filter(n => n > 0)) || 0) + 1), date: today}) : '';
+  $('sylBody').innerHTML = `${S.msg ? `<p class="note">${esc(S.msg)}</p>` : ''}<div class="tbl-wrap" style="max-height:none"><table class="syl"><thead><tr><th style="width:9%">Lesson</th><th style="width:14%">Date</th><th>Contents</th><th>Notes</th><th style="width:1%"></th></tr></thead><tbody>
+    ${body}${add}${!rs.length && !add ? '<tr><td colspan="5" class="note">No lessons yet. Press <b>➕ Add a lesson</b>.</td></tr>' : ''}</tbody></table></div>`;
+  const ed = $('sylEd'); if(ed){ ed.addEventListener('input', () => S.dirty = true); ed.scrollIntoView({block: 'nearest'}); }
+}
+async function saveSyl(){
+  const y = {id: S.edit === 'new' ? '' : S.edit, cls: CLS, lesson: $('sLesson').value.trim(), date: $('sDate').value, contents: $('sContents').value.trim(), notes: $('sNotes').value.trim()};
+  if(!y.lesson && !y.contents && !y.notes){ S.msg = 'Write something first.'; drawSyl(); return; }
+  S.busy = true; S.msg = 'Saving…'; $('sylSave').disabled = true;
+  try{ const r = await api({type:'asg_save', syl: y}); if(!r.version || r.version < 13) throw new Error(OLD_SYL);
+    y.id = r.id; S.rows = S.rows.filter(x => x.id !== y.id).concat([y]); S.edit = ''; S.dirty = false; S.msg = '✓ Saved'; }
+  catch(e){ S.msg = '❌ ' + e.message; }
+  S.busy = false; drawSyl();
+}
+$('sylReload').onclick = () => { if(leaveSyl()) openSyl(); };
+$('sylAdd').onclick = () => { if(!S.rows || !leaveSyl()) return; S.edit = 'new'; S.dirty = false; S.msg = ''; drawSyl(); $('sContents').focus(); };
+$('sylPrint').onclick = () => { if(S.edit && !leaveSyl()) return; S.edit = ''; S.dirty = false; drawSyl(); document.body.classList.add('print-syl'); window.print(); document.body.classList.remove('print-syl'); };
+document.addEventListener('click', async e => { const b = e.target.closest('button'); if(!b || $('vSyl').hidden) return;
+  if(b.dataset.syledit){ if(!leaveSyl()) return; S.edit = b.dataset.syledit; S.dirty = false; S.msg = ''; drawSyl(); }
+  if(b.id === 'sylCancel'){ if(!leaveSyl()) return; S.edit = ''; S.dirty = false; S.msg = ''; drawSyl(); }
+  if(b.id === 'sylSave') saveSyl();
+  if(b.dataset.syldel){ const r = S.rows.find(x => x.id === b.dataset.syldel); if(!r || !confirm(`Delete Lesson ${r.lesson || ''} (${sylDay(r.date).replace(/<[^>]*>/g, '')}) from the syllabus?`)) return;
+    try{ await api({type:'asg_delete', syl: true, id: r.id}); S.rows = S.rows.filter(x => x.id !== r.id); S.msg = '✓ Deleted'; }catch(err){ S.msg = '❌ ' + err.message; } drawSyl(); }
 });
 }
 </script>

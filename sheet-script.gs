@@ -143,6 +143,12 @@ function readFb(ss) {
   return rows(tab(ss, 'Feedback', FB_HEAD)).filter(r => r[0]).map(r => ({ id: unq(r[0]), t: iso(r[1]), cls: unq(r[2]), name: unq(r[3]), about: unq(r[4]), level: unq(r[5]),
     good: unq(r[6]), improve: unq(r[7]), kind: unq(r[8]) || 'student', read: iso(r[9]), areas: unq(r[10]) ? unq(r[10]).split(', ') : [] }));
 }
+// Syllabus (version 13), tab "Syllabus": the teacher's notes on what each lesson teaches. Teacher page only – students never see it.
+const SYL_HEAD = ['ID', 'Class', 'Lesson', 'Date', 'Contents', 'Notes', 'Last changed'];
+function readSyl(ss) {
+  return rows(tab(ss, 'Syllabus', SYL_HEAD)).filter(r => r[0]).map(r => ({ id: unq(r[0]), cls: unq(r[1]), lesson: unq(r[2]),
+    date: r[3] instanceof Date ? Utilities.formatDate(r[3], Session.getScriptTimeZone(), 'yyyy-MM-dd') : unq(r[3]), contents: unq(r[4]), notes: unq(r[5]), changed: iso(r[6]) }));
+}
 // Students' work is saved whether or not it was assigned (DD, 2026-12-10). Practice done before the teacher assigns it
 // counts for that assignment: "speak:p1:hometown" (practice) matches the assigned "speak:p1:hometown~0.2" (chosen questions).
 const baseId = x => String(x).replace(/^'/, '').split('~')[0];
@@ -154,7 +160,19 @@ function classroom(d) {
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
-    if (d.type === 'asg_all') return out({ ok: true, version: 11, assignments: readAsg(ss), feedback: readFb(ss) });
+    if (d.type === 'asg_all') return out({ ok: true, version: 13, assignments: readAsg(ss), feedback: readFb(ss), syllabus: readSyl(ss) });
+    if (d.type === 'asg_save' && d.syl) {   // teacher: add or change one syllabus row (version 13, tab "Syllabus")
+      const y = d.syl, sh = tab(ss, 'Syllabus', SYL_HEAD), id = String(y.id || ('S' + Date.now().toString(36)));
+      const list = rows(sh), i = list.findIndex(r => unq(r[0]) === id);
+      const row = [txt(id), txt(y.cls), txt(String(y.lesson || '').slice(0, 200)), txt(String(y.date || '').slice(0, 10)), txt(String(y.contents || '').slice(0, 20000)), txt(String(y.notes || '').slice(0, 20000)), new Date()];
+      if (i >= 0) sh.getRange(i + 2, 1, 1, row.length).setValues([row]); else sh.appendRow(row);
+      return out({ ok: true, id, version: 13 });
+    }
+    if (d.type === 'asg_delete' && d.syl) {
+      const sh = tab(ss, 'Syllabus', SYL_HEAD), i = rows(sh).findIndex(r => unq(r[0]) === String(d.id));
+      if (i >= 0) sh.deleteRow(i + 2);
+      return out({ ok: true, version: 13 });
+    }
     if (d.type === 'asg_save' && d.aifb) {   // teacher: keep the AI feedback of one recording (so each recording is analysed only once)
       const sh = tab(ss, 'Recordings', VOICE_HEAD), list = rows(sh), i = list.findIndex(r => unq(r[7]) === String(d.id));
       if (i < 0) return out({ ok: false, error: 'recording not found' });
@@ -269,7 +287,7 @@ function authorizeDrive() { DriveApp.getRootFolder(); }
 function doGet() {
   const ready = !/^CHANGE-ME/.test(SECRET);
   const tReady = !/^CHANGE-ME/.test(TEACHER_PASSWORD);
-  return ContentService.createTextOutput('Roll & Speak sheet script is running (version 12 – word banks + AI relay + assignments + answers + voice recordings + student accounts + teacher feedback + all practice saved). Password set: ' + (ready ? 'YES' : 'NO - change the SECRET line') + '. Teacher password set: ' + (tReady ? 'YES' : 'NO - change the TEACHER_PASSWORD line'));
+  return ContentService.createTextOutput('Roll & Speak sheet script is running (version 13 – word banks + AI relay + assignments + answers + voice recordings + student accounts + teacher feedback + all practice saved + syllabus). Password set: ' + (ready ? 'YES' : 'NO - change the SECRET line') + '. Teacher password set: ' + (tReady ? 'YES' : 'NO - change the TEACHER_PASSWORD line'));
 }
 
 // Stops text that starts with = + - @ from being treated as a formula.
