@@ -233,7 +233,7 @@ const ACC_SEED = [
   ['ngonhatminh', 'Ngô Nhật Minh', '082026', 'b2804192fd27413c9f65c8d764806e08e8745e72e11f2184b7035f9de3bf04e1']
 ];
 function accounts(d) {
-  const teacher = ['acc_list', 'acc_add', 'acc_remove', 'acc_reset'].includes(d.type);
+  const teacher = ['acc_list', 'acc_add', 'acc_remove', 'acc_reset', 'acc_others', 'acc_purge'].includes(d.type);
   if (teacher && (/^CHANGE-ME/.test(TEACHER_PASSWORD) || String(d.tpass || '') !== TEACHER_PASSWORD))
     return out({ ok: false, error: /^CHANGE-ME/.test(TEACHER_PASSWORD) ? 'Set TEACHER_PASSWORD in Apps Script first' : 'wrong teacher password' });
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
@@ -248,6 +248,21 @@ function accounts(d) {
     }
     const list = rows(sh);
     const find = u => list.findIndex(r => clean(r[0]).toLowerCase() === u);
+    // Data of students who are not in the list (old names, removed students): find it, or delete it.
+    if (d.type === 'acc_others') {
+      const known = new Set(list.map(r => who(r[1], r[2])));
+      const found = {};
+      studentData().forEach(x => { if (known.has(x.key)) return;
+        const f = found[x.key] = found[x.key] || { key: x.key, name: x.name, cls: x.cls, rows: 0, recordings: 0, tabs: [] };
+        f.rows++; if (x.tab === 'Recordings') f.recordings++; if (!f.tabs.includes(x.tab)) f.tabs.push(x.tab); });
+      return out({ ok: true, v: 10, others: Object.values(found) });
+    }
+    if (d.type === 'acc_purge') {
+      const keys = new Set((d.keys || []).map(String));
+      const known = new Set(list.map(r => who(r[1], r[2])));
+      if ([...keys].some(k => known.has(k))) return out({ ok: false, error: 'Remove the student from the list first' });
+      return out({ ok: true, deleted: purge(keys) });
+    }
     const user = String(d.user || '').trim().toLowerCase();
     const hex = /^[0-9a-f]{64}$/.test(String(d.hash || '')) ? String(d.hash) : '';
     if (d.type === 'acc_list') return out({ ok: true, v: 10, students: list.filter(r => clean(r[0])).map(r => ({
@@ -266,7 +281,11 @@ function accounts(d) {
       return out({ ok: true });
     }
     if (i < 0) return out({ ok: false, error: 'no such user' });
-    if (d.type === 'acc_remove') { sh.deleteRow(i + 2); return out({ ok: true }); }
+    if (d.type === 'acc_remove') {
+      const k = who(list[i][1], list[i][2]);
+      sh.deleteRow(i + 2);
+      return out({ ok: true, deleted: d.purge ? purge(new Set([k])) : 0 });   // purge: also delete all their data
+    }
     if (!hex) return out({ ok: false, error: 'bad password' });
     if (d.type === 'acc_reset' || d.type === 'acc_set') {
       sh.getRange(i + 2, 4, 1, 3).setValues([[txt(hex), new Date(), d.type === 'acc_reset' ? 'starting' : 'own']]);
@@ -274,6 +293,31 @@ function accounts(d) {
     }
     return out({ ok: false, error: 'bad type' });
   } finally { lock.releaseLock(); }
+}
+
+// One student across all tabs: same name (any letter case / spaces) and same class (also "082026 (progress)").
+function who(name, cls) {
+  return String(name == null ? '' : name).replace(/^'/, '').trim().toLowerCase().replace(/\s+/g, ' ') + '|' +
+    normCls(String(cls == null ? '' : cls).replace(/^'/, '').replace(/\s*\(progress\)\s*$/i, ''));
+}
+// Every row of student data: tabs whose columns B and C are "Name" and "Class" (Results, Word banks, Recordings, answer tabs).
+function studentData() {
+  const outRows = [];
+  SpreadsheetApp.getActiveSpreadsheet().getSheets().forEach(sh => {
+    const t = sh.getName(); if (t === 'Accounts' || t === 'Assignments' || sh.getLastRow() < 2) return;
+    const head = sh.getRange(1, 1, 1, 3).getValues()[0];
+    if (String(head[1]).trim() !== 'Name' || String(head[2]).trim() !== 'Class') return;
+    rows(sh).forEach((r, i) => { const n = String(r[1]).replace(/^'/, '').trim(); if (n)
+      outRows.push({ sheet: sh, tab: t, row: i + 2, key: who(r[1], r[2]), name: n, cls: String(r[2]).replace(/^'/, '').replace(/\s*\(progress\)\s*$/i, ''), r }); });
+  });
+  return outRows;
+}
+// Delete every row of these students (and move their recordings to the Drive bin, where they stay 30 days).
+function purge(keys) {
+  const hit = studentData().filter(x => keys.has(x.key));
+  hit.forEach(x => { if (x.tab === 'Recordings') { try { DriveApp.getFileById(String(x.r[7]).replace(/^'/, '')).setTrashed(true); } catch (e) {} } });
+  hit.sort((a, b) => b.row - a.row).forEach(x => x.sheet.deleteRow(x.row));   // bottom rows first
+  return hit.length;
 }
 
 function out(obj) {

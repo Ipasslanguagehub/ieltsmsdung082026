@@ -160,6 +160,10 @@ dialog.det{max-width:860px;width:94vw;max-height:88vh;overflow:auto}
         <div class="row" style="margin-top:12px"><button class="btn green" type="submit" id="stAdd">➕ Add student</button><span id="stAddMsg"></span></div>
         <p class="note" style="margin:6px 0 0">At their first log-in the student is asked to choose their own password. Only a fingerprint of each password is saved – nobody (not even you) can read it. If a student forgets their password, press <b>Reset password</b>.</p>
       </form>
+      <h3 style="margin:26px 0 6px">🧹 Data of students who are not in the list</h3>
+      <p class="note" style="margin:0 0 8px">Old names (for example from before the accounts, or removed students) that still have results, words or recordings in the Google Sheet and in your reports.</p>
+      <div class="row"><button class="btn ghost sm" type="button" id="oFind">🔎 Find</button><button class="btn coral sm" type="button" id="oAll" hidden>🗑 Delete all of it</button><span id="oMsg" class="note"></span></div>
+      <div class="tbl-wrap" id="oWrap" style="margin-top:10px" hidden><table class="rep" id="oTable"></table></div>
     </div>
 
     <!-- report -->
@@ -262,8 +266,10 @@ $('stTable').onclick = async e => {
   const rm = e.target.closest('[data-remove]'), rs = e.target.closest('[data-reset]');
   if(rm){
     const x = students.find(s => s.user === rm.dataset.remove);
-    if(!confirm(`Remove ${x ? x.name : rm.dataset.remove}? They will not be able to log in any more. (Their results stay in the Google Sheet.)`)) return;
-    try{ await api({type:'acc_remove', user: rm.dataset.remove}); toast('🗑 Removed'); loadStudents(); }catch(err){ alert('❌ ' + accErr(err)); }
+    const nm = x ? x.name : rm.dataset.remove;
+    if(!confirm(`Remove ${nm}? They will not be able to log in any more.`)) return;
+    const purge = confirm(`Also DELETE all of ${nm}'s data (results, saved words, progress, answers and voice recordings)?\n\nOK = delete everything (cannot be undone; recordings go to your Google Drive bin for 30 days)\nCancel = keep their data in the Google Sheet`);
+    try{ const j = await api({type:'acc_remove', user: rm.dataset.remove, purge}); toast(purge ? `🗑 Removed, ${j.deleted || 0} rows of data deleted` : '🗑 Removed (data kept)'); loadStudents(); if(!$('oWrap').hidden) findOthers(); }catch(err){ alert('❌ ' + accErr(err)); }
   }
   if(rs){
     const x = students.find(s => s.user === rs.dataset.reset);
@@ -273,6 +279,32 @@ $('stTable').onclick = async e => {
     try{ await api({type:'acc_reset', user: rs.dataset.reset, hash: await sha256(rs.dataset.reset + ':' + p.trim())}); toast('🔑 Password reset'); loadStudents(); }catch(err){ alert('❌ ' + accErr(err)); }
   }
 };
+
+// ---------- data of students not in the list ----------
+let others = [];
+async function findOthers(){
+  $('oMsg').textContent = 'Looking…';
+  try{
+    const j = await api({type:'acc_others'});
+    if(!Array.isArray(j.others)) throw new Error('bad type');
+    others = j.others;
+    $('oMsg').textContent = others.length ? others.length + (others.length === 1 ? ' name found.' : ' names found.') : '✅ Nothing found – all data belongs to students in the list.';
+    $('oAll').hidden = others.length < 2; $('oWrap').hidden = !others.length;
+    $('oTable').innerHTML = '<tr><th>Name</th><th>Class</th><th>Data</th><th></th></tr>' + others.map((x, i) => `<tr><td>${esc(x.name)}</td><td>${esc(x.cls)}</td>
+      <td>${x.rows} row${x.rows === 1 ? '' : 's'} <span class="note">(${esc(x.tabs.join(', '))})</span>${x.recordings ? ' · 🎤 ' + x.recordings : ''}</td>
+      <td><button class="btn ghost sm" type="button" data-purge="${i}">🗑 Delete</button></td></tr>`).join('');
+  }catch(e){ $('oMsg').textContent = '❌ ' + accErr(e); }
+}
+async function purgeOthers(list){
+  const names = list.map(x => x.name).join(', ');
+  if(!confirm(`Delete ALL data of: ${names}?\n\nResults, saved words, progress, answers and voice recordings. This cannot be undone (recordings go to your Google Drive bin for 30 days).`)) return;
+  $('oMsg').textContent = 'Deleting…';
+  try{ const j = await api({type:'acc_purge', keys: list.map(x => x.key)}); toast(`🗑 ${j.deleted || 0} rows deleted`); findOthers(); }
+  catch(e){ $('oMsg').textContent = '❌ ' + accErr(e); }
+}
+$('oFind').onclick = findOthers;
+$('oAll').onclick = () => purgeOthers(others);
+$('oTable').onclick = e => { const b = e.target.closest('[data-purge]'); if(b) purgeOthers([others[+b.dataset.purge]]); };
 
 // ---------- list ----------
 async function reloadList(){ $('listMsg').textContent = 'Loading…'; try{ list = (await api({type:'asg_all'})).assignments || []; $('listMsg').textContent = ''; drawList(); }catch(e){ $('listMsg').textContent = '❌ ' + e.message; } }

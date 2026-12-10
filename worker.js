@@ -84,7 +84,7 @@ export default {
     // Assignments & results (lesson site): forward to the Google Sheet script, which checks the teacher password.
     if (new URL(request.url).pathname === "/class") {
       if (!env.SHEET_URL || !env.SHEET_SECRET) return json({ ok: false, error: "Sheet not connected" }, 200, cors);
-      const allowed = ["asg_list", "res_add", "asg_all", "asg_save", "asg_delete", "asg_report", "voice_add", "voice_get", "acc_list", "acc_add", "acc_remove", "acc_reset"];
+      const allowed = ["asg_list", "res_add", "asg_all", "asg_save", "asg_delete", "asg_report", "voice_add", "voice_get", "acc_list", "acc_add", "acc_remove", "acc_reset", "acc_others", "acc_purge"];
       if (!allowed.includes(body.type)) return json({ ok: false, error: "bad type" }, 200, cors);
       const msg = { ...body, secret: String(env.SHEET_SECRET).trim() };
       if (JSON.stringify(msg).length > (body.type === "voice_add" ? 3000000 : 200000)) return json({ ok: false, error: "too big" }, 200, cors);
