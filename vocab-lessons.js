@@ -924,7 +924,7 @@ window.VOCAB_LESSONS = [
           ["Chris","I tried skiing once but I found it really difficult. After three days I {gave up} and went home!"],
           ["Ava","Well, the lessons {go on} until the afternoon, every day, so I hope I can improve quickly. I'm really {looking forward to} trying, anyway!"],
           ["Chris","Yes, I'm sure you'll have a great time."]],
-   listen:true, audio:"audio/vocab/unit3-track16.mp3", audioTitle:"5. Listen and check. (Track 16)"},
+   listen:true, audio:"audio/lessons/phrasal-verbs-track16.mp3", audioTitle:"5. Listen and check. (Track 16)"},
   {type:"speak", notesKey:"4", title:"6. Tell your partner about an activity, sport or subject you found difficult at first.",
    prompts:["When did you take it up?","Did you ever feel like giving up?","Do you look forward to playing/doing it now?","Do you want to go on doing it?"],
    record:180,   // the most students can record, in seconds (3 minutes)
