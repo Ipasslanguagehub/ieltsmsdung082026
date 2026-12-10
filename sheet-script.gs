@@ -128,6 +128,14 @@ function readAsg(ss) {
     cls: typeof r[2] === 'number' ? String(r[2]).padStart(6, '0') : String(r[2]), items: (() => { try { return JSON.parse(r[3]); } catch (e) { return []; } })(),
     start: iso(r[4]), due: iso(r[5]), note: String(r[6] || ''), created: iso(r[7]) }));
 }
+// Teacher feedback (version 11), tab "Feedback". Kind: student = to one student; class = to the whole class;
+// redo = "RECORD AGAIN" (the teacher asks for a new recording; Level holds the page link); plan = the teacher's own notes (students never see these).
+const FB_HEAD = ['ID', 'Date & time', 'Class', 'Student', 'About', 'Level', 'Feedback', 'To improve', 'Kind', 'Read by student', 'Areas to work on'];
+const unq = v => String(v == null ? '' : v).replace(/^'/, '');
+function readFb(ss) {
+  return rows(tab(ss, 'Feedback', FB_HEAD)).filter(r => r[0]).map(r => ({ id: unq(r[0]), t: iso(r[1]), cls: unq(r[2]), name: unq(r[3]), about: unq(r[4]), level: unq(r[5]),
+    good: unq(r[6]), improve: unq(r[7]), kind: unq(r[8]) || 'student', read: iso(r[9]), areas: unq(r[10]) ? unq(r[10]).split(', ') : [] }));
+}
 function classroom(d) {
   const teacher = ['asg_save', 'asg_delete', 'asg_report', 'asg_all', 'voice_get'].includes(d.type);
   if (teacher && (/^CHANGE-ME/.test(TEACHER_PASSWORD) || String(d.tpass || '') !== TEACHER_PASSWORD))
@@ -135,7 +143,32 @@ function classroom(d) {
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
-    if (d.type === 'asg_all') return out({ ok: true, assignments: readAsg(ss) });
+    if (d.type === 'asg_all') return out({ ok: true, version: 11, assignments: readAsg(ss), feedback: readFb(ss) });
+    if (d.type === 'asg_save' && d.aifb) {   // teacher: keep the AI feedback of one recording (so each recording is analysed only once)
+      const sh = tab(ss, 'Recordings', VOICE_HEAD), list = rows(sh), i = list.findIndex(r => unq(r[7]) === String(d.id));
+      if (i < 0) return out({ ok: false, error: 'recording not found' });
+      sh.getRange(i + 2, 10).setValue(txt(JSON.stringify(d.aifb).slice(0, 45000)));
+      return out({ ok: true, id: String(d.id), version: 11 });
+    }
+    if (d.type === 'asg_save' && d.fb) {   // teacher: add or change one feedback
+      const f = d.fb, sh = tab(ss, 'Feedback', FB_HEAD), id = f.id || ('F' + Date.now().toString(36));
+      const list = rows(sh), i = list.findIndex(r => unq(r[0]) === id);
+      const row = [txt(id), i >= 0 ? list[i][1] : new Date(), txt(f.cls), txt(f.name), txt(f.about), txt(f.level), txt(String(f.good || '').slice(0, 3000)), txt(String(f.improve || '').slice(0, 3000)), txt(f.kind || 'student'), i >= 0 ? list[i][9] : '', txt((Array.isArray(f.areas) ? f.areas : []).join(', '))];
+      if (i >= 0) sh.getRange(i + 2, 1, 1, row.length).setValues([row]); else sh.appendRow(row);
+      return out({ ok: true, id, version: 11 });
+    }
+    if (d.type === 'asg_delete' && d.fb) {
+      const sh = tab(ss, 'Feedback', FB_HEAD), i = rows(sh).findIndex(r => unq(r[0]) === String(d.id));
+      if (i >= 0) sh.deleteRow(i + 2);
+      return out({ ok: true });
+    }
+    if (d.type === 'asg_list' && d.feedback) {   // student: feedback for me + messages to my class (and mark the ones I have opened as read)
+      const me = key(d.name, d.cls), cls = normCls(d.cls), sh = tab(ss, 'Feedback', FB_HEAD);
+      const read = new Set(Array.isArray(d.readIds) ? d.readIds.map(String) : []);
+      if (read.size) rows(sh).forEach((r, k) => { if (read.has(unq(r[0])) && key(unq(r[3]), unq(r[2])) === me && !r[9]) sh.getRange(k + 2, 10).setValue(new Date()); });
+      const feedback = readFb(ss).filter(f => normCls(f.cls) === cls && f.kind !== 'plan' && (f.kind === 'class' || key(f.name, f.cls) === me));
+      return out({ ok: true, version: 11, assignments: [], results: [], feedback });
+    }
     if (d.type === 'asg_save') {
       const a = d.assignment || {}, sh = tab(ss, 'Assignments', ASG_HEAD);
       const id = a.id || ('A' + Date.now().toString(36));
@@ -189,22 +222,24 @@ function classroom(d) {
       const latest = {};   // the newest recording for each student + exercise + question
       rows(tab(ss, 'Recordings', VOICE_HEAD)).filter(r => items.has(String(r[3])) && normCls(r[2]) === cls).forEach(r => {
         const k = key(r[1], r[2]) + '|' + r[3] + '|' + r[4]; if (!latest[k] || r[0] > latest[k][0]) latest[k] = r; });
-      const voices = Object.values(latest).map(r => ({ t: iso(r[0]), name: String(r[1]), item: String(r[3]), q: String(r[4]), text: String(r[5]), heard: String(r[6]), id: String(r[7]) }));
+      const voices = Object.values(latest).map(r => ({ t: iso(r[0]), name: String(r[1]), item: String(r[3]), q: String(r[4]), text: String(r[5]), heard: String(r[6]), id: String(r[7]),
+        ai: (() => { try { return r[9] ? JSON.parse(unq(r[9])) : null; } catch (e) { return null; } })() }));
+      const feedback = readFb(ss).filter(f => normCls(f.cls) === cls);
       // Student accounts (tab "Accounts"): the report shows only the students in that list.
       const acc = rows(accTab()).filter(r => String(r[0]).replace(/^'/, '') && normCls(String(r[2]).replace(/^'/, '')) === cls);
       if (acc.length) {
         const keep = {}; acc.forEach(r => { const n = String(r[1]).replace(/^'/, ''); keep[key(n, cls)] = n; });
         const ok = x => key(x.name, cls) in keep;
-        return out({ ok: true, version: 10, assignment: a, results: res.filter(ok), students: Object.values(keep), voices: voices.filter(ok) });
+        return out({ ok: true, version: 11, assignment: a, results: res.filter(ok), students: Object.values(keep), voices: voices.filter(ok), feedback: feedback.filter(f => f.kind !== 'student' && f.kind !== 'redo' || ok(f)) });
       }
-      return out({ ok: true, version: 8, assignment: a, results: res, students: Object.values(names), voices });
+      return out({ ok: true, version: 11, assignment: a, results: res, students: Object.values(names), voices, feedback });
     }
     return out({ ok: false, error: 'unknown type' });
   } finally { lock.releaseLock(); }
 }
 
 // Recordings are saved in YOUR Google Drive: folder "IELTS 082026 – Student recordings", one folder per student. They are private.
-const VOICE_HEAD = ['Date & time', 'Name', 'Class', 'Exercise ID', 'Question', 'Question / text', 'Computer heard', 'File ID (do not edit)', 'Link'];
+const VOICE_HEAD = ['Date & time', 'Name', 'Class', 'Exercise ID', 'Question', 'Question / text', 'Computer heard', 'File ID (do not edit)', 'Link', 'AI feedback (teacher page)'];
 function studentFolder(name) {
   const it = DriveApp.getFoldersByName('IELTS 082026 – Student recordings');
   const root = it.hasNext() ? it.next() : DriveApp.createFolder('IELTS 082026 – Student recordings');
@@ -218,7 +253,7 @@ function authorizeDrive() { DriveApp.getRootFolder(); }
 function doGet() {
   const ready = !/^CHANGE-ME/.test(SECRET);
   const tReady = !/^CHANGE-ME/.test(TEACHER_PASSWORD);
-  return ContentService.createTextOutput('Roll & Speak sheet script is running (version 10 – word banks + AI relay + assignments + answers + voice recordings + student accounts). Password set: ' + (ready ? 'YES' : 'NO - change the SECRET line') + '. Teacher password set: ' + (tReady ? 'YES' : 'NO - change the TEACHER_PASSWORD line'));
+  return ContentService.createTextOutput('Roll & Speak sheet script is running (version 11 – word banks + AI relay + assignments + answers + voice recordings + student accounts + teacher feedback). Password set: ' + (ready ? 'YES' : 'NO - change the SECRET line') + '. Teacher password set: ' + (tReady ? 'YES' : 'NO - change the TEACHER_PASSWORD line'));
 }
 
 // Stops text that starts with = + - @ from being treated as a formula.
@@ -329,7 +364,11 @@ function purge(keys) {
   const hit = studentData().filter(x => keys.has(x.key));
   hit.forEach(x => { if (x.tab === 'Recordings') { try { DriveApp.getFileById(String(x.r[7]).replace(/^'/, '')).setTrashed(true); } catch (e) {} } });
   hit.sort((a, b) => b.row - a.row).forEach(x => x.sheet.deleteRow(x.row));   // bottom rows first
-  return hit.length;
+  // teacher feedback to these students (tab "Feedback": the student is in column D)
+  const fb = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Feedback'); let n = 0;
+  if (fb) rows(fb).map((r, i) => ({ r, row: i + 2 })).filter(x => unq(x.r[8]) !== 'class' && unq(x.r[8]) !== 'plan' && keys.has(who(x.r[3], x.r[2])))
+    .reverse().forEach(x => { fb.deleteRow(x.row); n++; });
+  return hit.length + n;
 }
 
 function out(obj) {

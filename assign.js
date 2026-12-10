@@ -61,11 +61,13 @@
   }
 
   // ---------- load ----------
+  let fbList = null;   // teacher feedback for the student who is signed in (see loadFb below)
   let state = (() => { try{ return JSON.parse(localStorage.getItem(CACHE)||'null'); }catch(e){ return null; } })() || {assignments: [], results: []};
   let loaded = null, lastError = '', everLoaded = false;
   function load(){
     const st = student(); if(!st) return Promise.resolve(state);
-    if(state.who && state.who !== st.name + '|' + st.cls){ state = {assignments: [], results: []}; render(); }   // another student signed in here
+    if(state.who && state.who !== st.name + '|' + st.cls){ state = {assignments: [], results: []}; fbList = null; render(); }   // another student signed in here
+    loadFb();   // the teacher's feedback (home page only)
     loaded = call({type:'asg_list', name: st.name, cls: st.cls}).then(j => {
       state = {assignments: j.assignments || [], results: j.results || [], who: st.name + '|' + st.cls}; everLoaded = true; lastError = '';
       try{ localStorage.setItem(CACHE, JSON.stringify(state)); }catch(e){}
@@ -150,21 +152,57 @@
       : `<button type="button" class="asg-item asg-task" data-task="${esc(i)}" title="Not on the website. Do it, then tap here.">☐ ${esc(taskText(i))} <span class="asg-tap">tap when done</span></button>`;
     return `<a class="asg-item${b?' ok':''}" href="${esc(x.link)}">${b ? '✓' : '○'} ${esc(x.label)}${b ? ` <span class="asg-score">${b.score}/${b.total}</span>` : ''}</a>`;
   }
+  // ---------- 💬 feedback from the teacher + RECORD AGAIN (sheet tab "Feedback", sheet script version 11) ----------
+  // The teacher writes feedback on the teacher page (to one student or the whole class), or asks for a new recording (kind "redo").
+  const FB_LV = {excellent: '⭐ Excellent', good: '👍 Good', ok: '🙂 OK', work: '⚠️ Needs more work'};
+  const seenKey = () => 'fb_seen_' + (student() || {}).name;
+  const seenSet = () => { try{ return new Set(JSON.parse(localStorage.getItem(seenKey()) || '[]')); }catch(e){ return new Set(); } };
+  async function loadFb(readIds){
+    const st = student(); if(!st || st.user === 'teacher' || !document.getElementById('myAsg')) return;
+    try{ const j = await call({type:'asg_list', feedback: true, name: st.name, cls: st.cls, readIds});
+      if(Array.isArray(j.feedback)){ fbList = j.feedback.sort((a,b) => String(b.t).localeCompare(String(a.t))); render(); markSeen(); } }catch(e){}
+  }
+  // feedback shown for 4 seconds counts as read (the teacher sees "read")
+  let seenT;
+  function markSeen(){ clearTimeout(seenT); seenT = setTimeout(() => { const S = seenSet(), fresh = (fbList || []).filter(f => f.kind !== 'redo' && !S.has(f.id)); if(!fresh.length) return;
+    fresh.forEach(f => S.add(f.id)); try{ localStorage.setItem(seenKey(), JSON.stringify([...S])); }catch(e){}
+    const ids = fresh.filter(f => f.kind === 'student').map(f => f.id); if(ids.length) loadFb(ids); }, 4000); }
+  // pressing RECORD AGAIN tells the teacher page, then opens the exercise to record again
+  document.addEventListener('click', e => { const a = e.target.closest('a[data-redo]'); if(!a) return; const st = student(); if(!st) return;
+    try{ fetch(URL_, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({type:'asg_list', feedback: true, name: st.name, cls: st.cls, readIds: [a.dataset.redo]}), keepalive: true}); }catch(err){}
+    fbList = (fbList || []).map(f => f.id === a.dataset.redo ? {...f, read: new Date().toISOString()} : f); setTimeout(render, 50); });
+  function fbHTML(){
+    const all = fbList || [], L = all.filter(f => f.kind !== 'redo'), R = all.filter(f => f.kind === 'redo' && !f.read);
+    const br = t => esc(t || '').replace(/\n/g, '<br>');
+    const redo = R.length ? `<div class="redobox"><h2 class="colh recagain-t">🎙️ RECORD AGAIN</h2><p class="asg-note">Your teacher asks you to record ${R.length > 1 ? 'these answers' : 'this answer'} again.</p>${R.map(f =>
+      `<div class="fbc"><b>${esc(f.about || 'Speaking')}</b><p>${br(f.good)}</p><a class="btn-redo" data-redo="${esc(f.id)}" href="${esc(f.level || 'speaking.html')}">🎙️ RECORD AGAIN ›</a></div>`).join('')}</div>` : '';
+    if(!L.length) return redo;
+    const S = seenSet(), day = t => new Date(t).toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short'});
+    const card = f => `<div class="fbc ${esc(f.kind)}"><div class="fbh">${S.has(f.id) ? '' : '<span class="fb-new">New</span>'}<b>${f.kind === 'class' ? '📣 To the whole class' : '💬 To you'}</b> <span class="fb-meta">· ${esc(f.about || 'General')} · ${day(f.t)}</span>${f.level ? ` <span class="fb-lv lv-${esc(f.level)}">${esc(FB_LV[f.level] || f.level)}</span>` : ''}</div>
+      <p>${br([f.good, f.improve ? (f.good ? 'To improve: ' : '') + f.improve : ''].filter(Boolean).join('\n'))}</p>${f.areas && f.areas.length ? `<p>${f.areas.map(a => `<span class="fb-area">${esc(a)}</span>`).join('')}</p>` : ''}</div>`;
+    return redo + `<h2 class="colh">💬 Feedback from your teacher</h2><div class="fblist">${L.slice(0, 3).map(card).join('')}${L.length > 3 ? `<details class="fbold"><summary>Older feedback (${L.length - 3})</summary>${L.slice(3).map(card).join('')}</details>` : ''}</div>`;
+  }
+  // "Do your homework now": from 12 hours before the deadline, for assignments the student hasn't finished
+  const NOW_MS = 12 * 3600000;
+  const hwNow = a => a.due && Date.now() >= new Date(a.due) - NOW_MS && a.items.some(i => !best(i));
+
   function render(offline){
     const box = document.getElementById('myAsg'); if(!box) return;
     const st = student(); const list = active();
     if(!st){ box.hidden = true; return; }
     box.hidden = false;
+    const fb = fbHTML();
     if(!list.length){
-      box.innerHTML = `<h2 class="colh">📌 My assignments</h2><div class="asg asg-empty">${
+      box.innerHTML = fb + `<h2 class="colh">📌 My assignments</h2><div class="asg asg-empty">${
         offline && !everLoaded ? `⚠ Couldn't load your assignments right now. Check the internet and reload the page.<span class="asg-err">${esc(lastError)}</span>`
         : everLoaded ? '🎉 No assignments right now. When your teacher gives you homework, it will appear here.' : 'Loading your assignments…'}</div>`;
       return;
     }
     const sorted = list.slice().sort((a,b) => new Date(a.due||8e15) - new Date(b.due||8e15));
-    box.innerHTML = `<h2 class="colh">📌 My assignments</h2><div class="asg-list">${sorted.map(a => {
+    const urgent = sorted.filter(hwNow);
+    box.innerHTML = fb + `<h2 class="colh">📌 My assignments</h2>${urgent.length ? `<div class="hwnow-bar">⏰ <b>Do your homework now!</b> ${urgent.length > 1 ? urgent.length + ' assignments are' : '“' + esc(urgent[0].title) + '” is'} not finished and the deadline is ${urgent.some(a => new Date(a.due) < Date.now()) ? 'over' : 'soon'}.</div>` : ''}<div class="asg-list">${sorted.map(a => {
       const done = a.items.filter(i => best(i)).length, late = a.due && new Date(a.due) < Date.now();
-      return `<div class="asg${done===a.items.length?' asg-done':''}${late?' asg-late':''}"><div class="asg-top"><b>${esc(a.title)}</b>
+      return `<div class="asg${done===a.items.length?' asg-done':''}${late?' asg-late':''}${hwNow(a)?' asg-now':''}">${hwNow(a) ? '<span class="tag-hwnow">⏰ Do your homework now</span>' : ''}<div class="asg-top"><b>${esc(a.title)}</b>
         <span class="asg-due">${a.due ? `Due ${esc(fmt(a.due))} · <span class="asg-left">${esc(left(a.due))}</span>` : 'No deadline'}</span></div>
         ${a.note ? `<p class="asg-note">${esc(a.note)}</p>` : ''}
         <div class="asg-groups">${groups(a.items).map(([g, its]) => { const n = its.filter(i => best(i)).length, k = a.id + '|' + g;
