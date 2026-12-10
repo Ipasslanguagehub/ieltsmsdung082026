@@ -150,7 +150,7 @@ table.fbt{border-collapse:collapse;width:100%;font-size:14.5px}.fbt td,.fbt th{b
 
     <!-- list -->
     <div class="card" id="vList">
-      <div class="row" style="justify-content:space-between"><h2 style="margin:0">📋 Assignments</h2><button class="btn ghost sm" type="button" id="reload">↻ Refresh</button></div>
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">📋 Assignments</h2><div class="row"><button class="btn sm" type="button" id="allPractice" title="Everything students did, assigned or not">🗂 All practice</button><button class="btn ghost sm" type="button" id="reload">↻ Refresh</button></div></div>
       <p class="note" id="listMsg"></p>
       <div class="alist" id="alist"></div>
     </div>
@@ -349,6 +349,7 @@ $('oTable').onclick = e => { const b = e.target.closest('[data-purge]'); if(b) p
 // ---------- list ----------
 async function reloadList(){ $('listMsg').textContent = 'Loading…'; try{ const j = await api({type:'asg_all'}); list = j.assignments || []; setFb(j.feedback, j.version); $('listMsg').textContent = ''; drawList(); }catch(e){ $('listMsg').textContent = '❌ ' + e.message; } }
 $('reload').onclick = reloadList;
+$('allPractice').onclick = () => openReport('ALL:082026');
 function status(a){ const now = Date.now(); return new Date(a.start) > now ? 'future' : a.due && new Date(a.due) < now ? 'past' : 'now'; }
 function drawList(){
   const order = {now:0, future:1, past:2};
@@ -460,7 +461,9 @@ $('aform').onsubmit = async e => {
 // ---------- report ----------
 async function openReport(id){
   view('report'); $('repTitle').textContent = '📊 Report'; $('repMeta').textContent = 'Loading…'; $('repSum').innerHTML = ''; $('repTable').innerHTML = '';
-  try{ report = await api({type:'asg_report', id}); setFb(report.feedback, report.version, report.assignment.cls); drawReport(); }catch(e){ $('repMeta').textContent = '❌ ' + e.message; }
+  try{ report = await api({type:'asg_report', id}).catch(e => { if(/^ALL:/.test(id) && /not found/.test(e.message)) throw new Error('🗂 All practice needs the new sheet script (version 12). Paste the newest sheet-script.gs into Apps Script and deploy a New version.'); throw e; });
+    if(/^ALL:/.test(id)) report.assignment.title = 'All practice';
+    setFb(report.feedback, report.version, report.assignment.cls); drawReport(); }catch(e){ $('repMeta').textContent = '❌ ' + e.message; }
   $('repReload').onclick = () => openReport(id);
 }
 $('repBack').onclick = () => view('list');
@@ -482,7 +485,8 @@ function table(){
 function drawReport(){
   const a = report.assignment, rows = table(), n = a.items.length;
   $('repTitle').textContent = '📊 ' + a.title;
-  $('repMeta').textContent = `Class ${a.cls} · ${fmt(a.start)} → deadline ${fmt(a.due)} · ${n} exercise${n>1?'s':''}`;
+  $('repMeta').textContent = /^ALL:/.test(a.id) ? `Class ${a.cls} · everything students practised, assigned or not (newest recording for each question) · ${n} exercise${n>1?'s':''}`
+    : `Class ${a.cls} · ${fmt(a.start)} → deadline ${fmt(a.due)} · ${n} exercise${n>1?'s':''} · practice done before you assigned it counts too`;
   const all = rows.filter(r => r.done === n).length, some = rows.filter(r => r.done && r.done < n).length, none = rows.filter(r => !r.done).length;
   const pcts = rows.flatMap(r => r.cells.filter((c,ci) => c && !Assign.isTask(a.items[ci])).map(c => c.best.score / c.best.total));
   // 💬 Feedback columns (speaking exercises) come right after the names

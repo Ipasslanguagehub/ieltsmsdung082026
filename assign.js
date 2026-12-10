@@ -84,7 +84,8 @@
   const active = () => state.assignments;   // started assignments; past ones stay visible (marked late) until the teacher deletes them
   const assignedIds = () => new Set(active().flatMap(a => a.items));
   // the assigned item for an exercise (an exercise page reports "speak:p1:hometown"; the homework may say "speak:p1:hometown~0.2")
-  const resolve = item => { const ids = [...assignedIds()]; return ids.includes(item) ? item : ids.find(i => baseOf(i) === item) || null; };
+  // every exercise's result and recording is saved, assigned or not (DD, 2026-12-10); an assigned exercise uses its assigned id
+  const resolve = item => { if(!item) return null; const ids = [...assignedIds()]; return ids.includes(item) ? item : ids.find(i => baseOf(i) === item) || item; };
   // chosen(item): the question numbers (from 0) the teacher chose for this exercise, or null = all questions
   const chosen = item => { const ids = [...assignedIds()].filter(i => baseOf(i) === item); if(!ids.length || ids.some(i => !qsOf(i))) return null;
     return [...new Set(ids.flatMap(qsOf))].sort((a,b) => a - b); };

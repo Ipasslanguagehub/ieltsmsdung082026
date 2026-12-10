@@ -143,6 +143,10 @@ function readFb(ss) {
   return rows(tab(ss, 'Feedback', FB_HEAD)).filter(r => r[0]).map(r => ({ id: unq(r[0]), t: iso(r[1]), cls: unq(r[2]), name: unq(r[3]), about: unq(r[4]), level: unq(r[5]),
     good: unq(r[6]), improve: unq(r[7]), kind: unq(r[8]) || 'student', read: iso(r[9]), areas: unq(r[10]) ? unq(r[10]).split(', ') : [] }));
 }
+// Students' work is saved whether or not it was assigned (DD, 2026-12-10). Practice done before the teacher assigns it
+// counts for that assignment: "speak:p1:hometown" (practice) matches the assigned "speak:p1:hometown~0.2" (chosen questions).
+const baseId = x => String(x).replace(/^'/, '').split('~')[0];
+function itemFor(items, x) { x = String(x).replace(/^'/, ''); if (items.has(x)) return x; const b = baseId(x); for (const i of items) if (baseId(i) === b) return i; return ''; }
 function classroom(d) {
   const teacher = ['asg_save', 'asg_delete', 'asg_report', 'asg_all', 'voice_get'].includes(d.type);
   if (teacher && (/^CHANGE-ME/.test(TEACHER_PASSWORD) || String(d.tpass || '') !== TEACHER_PASSWORD))
@@ -193,8 +197,8 @@ function classroom(d) {
       const now = Date.now(), cls = normCls(d.cls);
       const list = readAsg(ss).filter(a => normCls(a.cls) === cls && new Date(a.start).getTime() <= now);
       const ids = new Set(list.flatMap(a => a.items)), me = key(d.name, d.cls);
-      const res = rows(tab(ss, 'Results', RES_HEAD)).filter(r => key(r[1], r[2]) === me && ids.has(String(r[3])))
-        .map(r => ({ t: iso(r[0]), item: String(r[3]), score: +r[5], total: +r[6] }));
+      const res = rows(tab(ss, 'Results', RES_HEAD)).filter(r => key(r[1], r[2]) === me && itemFor(ids, r[3]))
+        .map(r => ({ t: iso(r[0]), item: itemFor(ids, r[3]), score: +r[5], total: +r[6] }));
       return out({ ok: true, assignments: list, results: res, now: new Date().toISOString() });
     }
     if (d.type === 'res_add') {
@@ -218,18 +222,23 @@ function classroom(d) {
       return out({ ok: true, mime: b.getContentType() || 'audio/webm', data: Utilities.base64Encode(b.getBytes()) });
     }
     if (d.type === 'asg_report') {   // teacher: everything needed for one assignment's report
-      const a = readAsg(ss).find(x => x.id === String(d.id)); if (!a) return out({ ok: false, error: 'not found' });
+      // "ALL:<class>" = everything students of that class did (assigned or not), as one big report
+      const all = /^ALL:/.test(String(d.id)) ? normCls(String(d.id).slice(4)) : '';
+      const a = all ? { id: String(d.id), title: 'All practice', cls: String(d.id).slice(4), items: (() => { const m = {};
+          [tab(ss, 'Results', RES_HEAD), tab(ss, 'Recordings', VOICE_HEAD)].forEach(sh => rows(sh).forEach(r => { if (normCls(r[2]) === all && !/^task:/.test(String(r[3]))) m[baseId(r[3])] = 1; }));
+          return Object.keys(m).sort(); })(), start: '', due: '', note: '' }
+        : readAsg(ss).find(x => x.id === String(d.id)); if (!a) return out({ ok: false, error: 'not found' });
       const items = new Set(a.items), cls = normCls(a.cls);
-      const res = rows(tab(ss, 'Results', RES_HEAD)).filter(r => items.has(String(r[3])) && normCls(r[2]) === cls)
-        .map(r => ({ t: iso(r[0]), name: String(r[1]), item: String(r[3]), score: +r[5], total: +r[6], answers: (() => { try { return r[7] ? JSON.parse(String(r[7]).replace(/^'/, '')) : null; } catch (e) { return null; } })() }));
+      const res = rows(tab(ss, 'Results', RES_HEAD)).filter(r => itemFor(items, r[3]) && normCls(r[2]) === cls)
+        .map(r => ({ t: iso(r[0]), name: String(r[1]), item: itemFor(items, r[3]), score: +r[5], total: +r[6], answers: (() => { try { return r[7] ? JSON.parse(String(r[7]).replace(/^'/, '')) : null; } catch (e) { return null; } })() }));
       // known students of this class (from word banks and all results), so students who did nothing also appear
       const names = {};
       const wb = ss.getSheetByName(WB_TAB); if (wb) rows(wb).forEach(r => { if (normCls(r[2]) === cls) names[key(r[1], r[2])] = String(r[1]); });
       rows(tab(ss, 'Results', RES_HEAD)).forEach(r => { if (normCls(r[2]) === cls) names[key(r[1], r[2])] = String(r[1]); });
       const latest = {};   // the newest recording for each student + exercise + question
-      rows(tab(ss, 'Recordings', VOICE_HEAD)).filter(r => items.has(String(r[3])) && normCls(r[2]) === cls).forEach(r => {
-        const k = key(r[1], r[2]) + '|' + r[3] + '|' + r[4]; if (!latest[k] || r[0] > latest[k][0]) latest[k] = r; });
-      const voices = Object.values(latest).map(r => ({ t: iso(r[0]), name: String(r[1]), item: String(r[3]), q: String(r[4]), text: String(r[5]), heard: String(r[6]), id: String(r[7]),
+      rows(tab(ss, 'Recordings', VOICE_HEAD)).filter(r => itemFor(items, r[3]) && normCls(r[2]) === cls).forEach(r => {
+        const k = key(r[1], r[2]) + '|' + baseId(r[3]) + '|' + r[4]; if (!latest[k] || r[0] > latest[k][0]) latest[k] = r; });
+      const voices = Object.values(latest).map(r => ({ t: iso(r[0]), name: String(r[1]), item: itemFor(items, r[3]), q: String(r[4]), text: String(r[5]), heard: String(r[6]), id: String(r[7]),
         ai: (() => { try { return r[9] ? JSON.parse(unq(r[9])) : null; } catch (e) { return null; } })() }));
       const feedback = readFb(ss).filter(f => normCls(f.cls) === cls);
       // Student accounts (tab "Accounts"): the report shows only the students in that list.
@@ -237,9 +246,9 @@ function classroom(d) {
       if (acc.length) {
         const keep = {}; acc.forEach(r => { const n = String(r[1]).replace(/^'/, ''); keep[key(n, cls)] = n; });
         const ok = x => key(x.name, cls) in keep;
-        return out({ ok: true, version: 11, assignment: a, results: res.filter(ok), students: Object.values(keep), voices: voices.filter(ok), feedback: feedback.filter(f => f.kind !== 'student' && f.kind !== 'redo' || ok(f)) });
+        return out({ ok: true, version: 12, assignment: a, results: res.filter(ok), students: Object.values(keep), voices: voices.filter(ok), feedback: feedback.filter(f => f.kind !== 'student' && f.kind !== 'redo' || ok(f)) });
       }
-      return out({ ok: true, version: 11, assignment: a, results: res, students: Object.values(names), voices, feedback });
+      return out({ ok: true, version: 12, assignment: a, results: res, students: Object.values(names), voices, feedback });
     }
     return out({ ok: false, error: 'unknown type' });
   } finally { lock.releaseLock(); }
@@ -260,7 +269,7 @@ function authorizeDrive() { DriveApp.getRootFolder(); }
 function doGet() {
   const ready = !/^CHANGE-ME/.test(SECRET);
   const tReady = !/^CHANGE-ME/.test(TEACHER_PASSWORD);
-  return ContentService.createTextOutput('Roll & Speak sheet script is running (version 11 – word banks + AI relay + assignments + answers + voice recordings + student accounts + teacher feedback). Password set: ' + (ready ? 'YES' : 'NO - change the SECRET line') + '. Teacher password set: ' + (tReady ? 'YES' : 'NO - change the TEACHER_PASSWORD line'));
+  return ContentService.createTextOutput('Roll & Speak sheet script is running (version 12 – word banks + AI relay + assignments + answers + voice recordings + student accounts + teacher feedback + all practice saved). Password set: ' + (ready ? 'YES' : 'NO - change the SECRET line') + '. Teacher password set: ' + (tReady ? 'YES' : 'NO - change the TEACHER_PASSWORD line'));
 }
 
 // Stops text that starts with = + - @ from being treated as a formula.
