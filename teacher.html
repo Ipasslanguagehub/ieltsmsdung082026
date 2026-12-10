@@ -106,6 +106,9 @@ dialog.det{max-width:860px;width:94vw;max-height:88vh;overflow:auto}
 .rc-ai{background:light-dark(#f3f0ff,#25234a)}
 .rc-ai ul{margin:4px 0 8px;padding-left:20px}.rc-ai p{margin:6px 0 2px}
 .fRec textarea,#fbGood{width:100%;resize:vertical}
+.tpbox{margin-top:8px}.tp{border:2px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--tint)}
+.tp-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.tp-seek{flex:1 1 220px;min-width:160px;padding:0;border:0;background:none}
+.tp-t{font-variant-numeric:tabular-nums;font-size:14px;min-width:6.5em}.tp-rate{padding:4px 6px}.tp-marks{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.tp-marks:empty{display:none}
 .fblv{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .fbc{border:2px solid var(--line);border-left:6px solid var(--blue);border-radius:12px;padding:8px 12px;margin:8px 0}
 .fbc.class{border-left-color:var(--green)}.fbc.plan{border-left-color:#e3a008}.fbc.redo{border-left-color:#e74c3c}
@@ -614,11 +617,15 @@ const R = {ai: {}, drafts: {}, blob: {}};
 const aiOf = v => v.ai || R.ai[v.id] || (() => { try{ return JSON.parse(localStorage.getItem('aifb_' + v.id) || 'null'); }catch(e){ return null; } })();
 function aiHTML(v){
   const a = aiOf(v);
-  if(!a) return `<button class="btn sm" type="button" data-aifb="${esc(v.id)}">✨ AI feedback</button><p class="note">The AI listens to the recording (about 10–20 seconds) and uses 1 of the free AI requests. Each recording is analysed only once – the result is kept in the Google Sheet.</p>`;
-  const crit = [['fc','Fluency'],['lr','Vocabulary'],['gra','Grammar'],['pron','Pronunciation']].filter(([k]) => a[k] && (a[k].band || a[k].note));
-  return `${a.band ? `<p><b>Estimated band: ${esc(a.band)}</b></p>` : ''}${crit.length ? `<ul>${crit.map(([k, n]) => `<li><b>${n}${a[k].band ? ' ' + esc(a[k].band) : ''}:</b> ${esc(a[k].note || '')}</li>`).join('')}</ul>` : ''}
-    ${(a.good || []).length ? `<p><b>✅ Good:</b></p><ul>${a.good.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${(a.improve || []).length ? `<p><b>🎯 To improve:</b></p><ul>${a.improve.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
-    ${(a.errors || []).length ? `<p><b>Corrections:</b></p><ul>${a.errors.map(x => `<li><s>${esc(x.said)}</s> → ${esc(x.better)}</li>`).join('')}</ul>` : ''}
+  if(!a) return `<button class="btn sm" type="button" data-aifb="${esc(v.id)}">✨ AI feedback</button><p class="note">The AI listens to the recording (about 10–20 seconds): feedback on the 4 IELTS criteria (no score), plus structures and vocabulary to upgrade the answer. Uses 1 of the free AI requests. Each recording is analysed only once – the result is kept in the Google Sheet.</p>`;
+  // the 4 IELTS criteria (no band or score – DD, 2026-12-10), then structures and vocabulary to upgrade the answer
+  const C = [['fc','Fluency & Coherence'],['lr','Lexical Resource (vocabulary)'],['gra','Grammatical Range & Accuracy'],['pron','Pronunciation']]
+    .map(([k, n]) => [n, a[k] || {}]).filter(([, x]) => x.good || x.improve || x.note);
+  return `${C.map(([n, x]) => `<p><b>${n}</b></p><ul>${x.good ? `<li>✅ ${esc(x.good)}</li>` : ''}${x.improve ? `<li>🎯 ${esc(x.improve)}</li>` : ''}${x.note && !x.good && !x.improve ? `<li>${esc(x.note)}</li>` : ''}</ul>`).join('')}
+    ${(a.errors || []).length ? `<p><b>✏️ Corrections</b></p><ul>${a.errors.map(x => `<li><s>${esc(x.said)}</s> → ${esc(x.better)}</li>`).join('')}</ul>` : ''}
+    ${(a.structures || []).length ? `<p><b>🧱 Structures to upgrade the answer</b></p><ul>${a.structures.map(x => `<li><b>${esc(x.structure)}</b>${x.example ? `<br><i>${esc(x.example)}</i>` : ''}</li>`).join('')}</ul>` : ''}
+    ${(a.vocab || []).length ? `<p><b>📚 Vocabulary to upgrade the answer</b></p><ul>${a.vocab.map(x => `<li><b>${esc(x.word)}</b>${x.instead ? ` (instead of “${esc(x.instead)}”)` : ''}${x.example ? `<br><i>${esc(x.example)}</i>` : ''}</li>`).join('')}</ul>` : ''}
+    ${!a.structures && (a.improve || []).length ? `<p><b>🎯 To improve</b></p><ul>${a.improve.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
     ${a.transcript ? `<details><summary>What the AI heard</summary><p>${esc(a.transcript)}</p></details>` : ''}${a.old ? `<p class="note">${esc(a.old)}</p>` : ''}`;
 }
 function recCard(v){
@@ -628,8 +635,8 @@ function recCard(v){
   const dr = R.drafts[v.id] || {}, lv = dr.level != null ? dr.level : (mine[0] || {}).level || '';
   const first = v.name.trim().split(/\s+/).pop();
   return `<div class="reccard" data-rc="${esc(v.id)}"><div class="rc-head"><b>${esc(recLabel(v))}</b> <span class="note">· ${esc(fmt(v.t))}</span>${v.text ? `<div class="note">${esc(v.text)}</div>` : ''}</div>
-  <div class="row" style="margin-top:8px"><button type="button" class="btn sm vplay" data-id="${esc(v.id)}">▶ Play</button>
-    ${asked ? `<span class="note"><b class="recagain-t">RECORD AGAIN</b> asked ${fday(asked.t)}${asked.read ? ' · ✅ student pressed Record again ' + fday(asked.read) : ' · not opened yet'}</span> <button class="btn ghost sm" type="button" data-fbdel="${esc(asked.id)}">Cancel</button>`
+  <div class="tpbox">${R.play[v.id] ? tpHTML(v.id) : `<button type="button" class="btn sm" data-tpload="${esc(v.id)}">▶ Load and play the recording</button>`}</div>
+  <div class="row" style="margin-top:8px">${asked ? `<span class="note"><b class="recagain-t">RECORD AGAIN</b> asked ${fday(asked.t)}${asked.read ? ' · ✅ student pressed Record again ' + fday(asked.read) : ' · not opened yet'}</span> <button class="btn ghost sm" type="button" data-fbdel="${esc(asked.id)}">Cancel</button>`
       : `<button class="btn coral sm" type="button" data-redo="${esc(v.id)}">🔁 Ask ${esc(first)} to RECORD AGAIN</button>`}</div>
   <p class="note" style="margin:6px 0 0">Computer heard: ${v.heard ? '“' + esc(v.heard.slice(0, 400)) + '”' : '<i>(nothing)</i>'}</p>
   <div class="rc-grid"><div class="rc-col rc-ai"><h4>✨ AI feedback</h4><div class="rc-aibody">${aiHTML(v)}</div></div>
@@ -669,9 +676,10 @@ document.addEventListener('click', async e => { const b = e.target.closest('butt
     return; }
   if(b.dataset.aifb){ b.disabled = true; aiFeedback(b.dataset.aifb); return; }
   if(b.dataset.useai){ const v = voiceOf(b.dataset.useai), a = v && aiOf(v), f = b.closest('.fRec'); if(!a || a.error){ f.querySelector('.rc-msg').textContent = 'Press ✨ AI feedback first.'; return; }
-    const t = [...(a.good || []), ...(a.improve || []), ...(a.errors || []).map(x => `“${x.said}” → “${x.better}”`)].filter(Boolean).map(x => '• ' + x).join('\n');
+    const crit = [['fc','Fluency'],['lr','Vocabulary'],['gra','Grammar'],['pron','Pronunciation']].flatMap(([k, n]) => { const x = a[k] || {}; return [x.good && `${n}: ✅ ${x.good}`, x.improve && `${n}: 🎯 ${x.improve}`]; });
+    const t = [...crit, ...(a.errors || []).map(x => `“${x.said}” → “${x.better}”`), ...(a.structures || []).map(x => `Try: ${x.structure}${x.example ? ' – e.g. ' + x.example : ''}`),
+      ...(a.vocab || []).map(x => `Use “${x.word}”${x.instead ? ' instead of “' + x.instead + '”' : ''}${x.example ? ' – e.g. ' + x.example : ''}`)].filter(Boolean).map(x => '• ' + x).join('\n');
     if(t) f.good.value = f.good.value.trim() ? f.good.value.trim() + '\n' + t : t; f.good.dispatchEvent(new Event('input', {bubbles: true}));
-    const nb = parseFloat(a.band); if(nb && !f.querySelector('input[type=radio]:checked')){ const rb = f.querySelector(`input[value=${nb >= 7 ? 'excellent' : nb >= 6 ? 'good' : nb >= 5 ? 'ok' : 'work'}]`); if(rb){ rb.checked = true; rb.dispatchEvent(new Event('change', {bubbles: true})); } }
     f.good.focus(); return; }
   if(b.dataset.fbdel){ if(!b.dataset.sure){ b.dataset.sure = 1; b.textContent = 'Tap again to delete'; return; }
     try{ await api({type:'asg_delete', fb: true, id: b.dataset.fbdel}); fbList = (fbList || []).filter(f => f.id !== b.dataset.fbdel); redraw(); if(!$('vFb').hidden) drawFb(); }catch(err){ b.textContent = '❌ Could not delete'; }
@@ -685,6 +693,7 @@ async function aiFeedback(id){
     say('Getting the recording…');
     if(!R.blob[id]){ const j = await api({type:'voice_get', id}); vcache[id] = vcache[id] || 'data:' + j.mime + ';base64,' + j.data;
       R.blob[id] = new Blob([Uint8Array.from(atob(j.data), ch => ch.charCodeAt(0))], {type: j.mime || 'audio/webm'}); }
+    if(!R.play[id]){ await loadPlay(id); const pb = document.querySelector(`[data-rc="${CSS.escape(id)}"] .tpbox`); if(pb) pb.innerHTML = tpHTML(id); }
     say('Preparing the audio…'); let audio = '';
     try{ audio = await toWav16k(R.blob[id]); }catch(err){ audio = ''; }
     say('✨ The AI is listening and writing feedback…');
@@ -698,7 +707,7 @@ async function aiFeedback(id){
       say("✨ The AI couldn't analyse the recording itself – trying again with what the computer heard…");
       const b2 = await ask(''); if(b2 && !b2.error){ a = b2; a.old = "Based on the computer's transcript only (the AI couldn't analyse the recording itself), so there is no pronunciation feedback."; }
     }
-    if(a && !a.error && !a.fc && !a.good && (a.upgraded || a.praise)) a = {error: 'old worker'};
+    if(a && !a.error && !a.fc && (a.upgraded || a.praise)) a = {error: 'old worker'};
     if(!a || a.error){ const er = a || {};
       const m = er.error === 'old worker' ? 'Your Cloudflare Worker is older. Paste the newest worker.js into Cloudflare → Workers → ielts082026 → Edit code → Deploy.'
         : er.kind === 'minute' ? 'The AI is busy – wait one minute and try again.' : er.kind === 'day' ? "Today's free AI requests are used up. Try again tomorrow."
@@ -725,6 +734,43 @@ async function toWav16k(blob){
   const bytes = new Uint8Array(out.buffer); let bin = ''; for(let k = 0; k < bytes.length; k += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(k, k + 0x8000));
   return btoa(bin);
 }
+
+// ---------- a wide player: play / pause, back / forward 5 s, a bar to go to any point, speed, and 📍 marks to replay a spot ----------
+R.play = {}; R.marks = {};
+const tfmt = t => isFinite(t) ? Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0') : '0:00';
+function tpHTML(id){
+  const mk = R.marks[id] || [];
+  return `<div class="tp" data-tp="${esc(id)}"><audio preload="metadata" src="${R.play[id]}"></audio>
+    <div class="tp-row"><button class="btn sm tp-play" type="button" data-tpa="play" title="Play / pause">▶ Play</button><button class="btn ghost sm" type="button" data-tpa="back" title="Back 5 seconds">⟲ 5 s</button><button class="btn ghost sm" type="button" data-tpa="fwd" title="Forward 5 seconds">5 s ⟳</button>
+    <input type="range" class="tp-seek" min="0" max="1000" value="0" aria-label="Go to a point in the recording"><span class="tp-t">0:00 / 0:00</span>
+    <select class="tp-rate" aria-label="Speed">${[0.5, 0.75, 1, 1.25, 1.5].map(x => `<option value="${x}" ${x === 1 ? 'selected' : ''}>${x}×</option>`).join('')}</select><button class="btn ghost sm" type="button" data-tpa="mark" title="Mark this spot to replay it later">📍 Mark</button></div>
+    <div class="tp-marks">${mk.map(t => `<button class="btn ghost sm" type="button" data-tpa="go" data-at="${t}">📍 ${tfmt(t)}</button>`).join('')}</div></div>`;
+}
+async function loadPlay(id){
+  if(!vcache[id]){ const j = await api({type:'voice_get', id}); vcache[id] = 'data:' + j.mime + ';base64,' + j.data;
+    R.blob[id] = R.blob[id] || new Blob([Uint8Array.from(atob(j.data), ch => ch.charCodeAt(0))], {type: j.mime || 'audio/webm'}); }
+  if(!R.play[id]) R.play[id] = R.blob[id] ? URL.createObjectURL(R.blob[id]) : vcache[id];   // a blob link lets the bar go to any point
+}
+const tpOf = el => el.closest('.tp'), tpAu = tp => tp.querySelector('audio');
+function tpSync(tp){ const a = tpAu(tp), d = a.duration; tp.querySelector('.tp-t').textContent = tfmt(a.currentTime) + ' / ' + tfmt(d);
+  if(isFinite(d) && d > 0) tp.querySelector('.tp-seek').value = Math.round(1000 * a.currentTime / d); tp.querySelector('.tp-play').textContent = a.paused ? '▶ Play' : '⏸ Pause'; }
+['timeupdate','play','pause','loadedmetadata','ended','durationchange'].forEach(ev => document.addEventListener(ev, e => { if(e.target.tagName === 'AUDIO' && e.target.closest('.tp')) tpSync(e.target.closest('.tp')); }, true));
+document.addEventListener('click', async e => {
+  const L = e.target.closest('[data-tpload]');
+  if(L){ const id = L.dataset.tpload; L.disabled = true; L.textContent = '⏳ Loading…';
+    try{ await loadPlay(id); const box = L.closest('.tpbox'); box.innerHTML = tpHTML(id); const a = box.querySelector('audio'); a.play().catch(() => {}); }
+    catch(err){ L.disabled = false; L.textContent = '⚠ Could not load – try again'; } return; }
+  const b = e.target.closest('[data-tpa]'); if(!b) return; const tp = tpOf(b), a = tpAu(tp), k = b.dataset.tpa;
+  if(k === 'play'){ if(a.paused){ document.querySelectorAll('.tp audio').forEach(x => { if(x !== a) x.pause(); }); if(window._va) window._va.pause(); a.play().catch(() => {}); } else a.pause(); }
+  if(k === 'back') a.currentTime = Math.max(0, a.currentTime - 5);
+  if(k === 'fwd') a.currentTime = Math.min(a.duration || 1e9, a.currentTime + 5);
+  if(k === 'go'){ a.currentTime = +b.dataset.at; a.play().catch(() => {}); }
+  if(k === 'mark'){ const id = tp.dataset.tp, t = Math.max(0, a.currentTime - 2); (R.marks[id] = R.marks[id] || []).push(t); R.marks[id].sort((x, y) => x - y);
+    tp.querySelector('.tp-marks').innerHTML = R.marks[id].map(t => `<button class="btn ghost sm" type="button" data-tpa="go" data-at="${t}">📍 ${tfmt(t)}</button>`).join(''); }
+  tpSync(tp);
+});
+document.addEventListener('input', e => { if(!e.target.classList.contains('tp-seek')) return; const tp = tpOf(e.target), a = tpAu(tp); if(isFinite(a.duration)) a.currentTime = a.duration * e.target.value / 1000; tpSync(tp); });
+document.addEventListener('change', e => { if(e.target.classList.contains('tp-rate')) tpAu(tpOf(e.target)).playbackRate = +e.target.value; });
 
 // ---------- 💬 Feedback tab: write to one student, the whole class, or notes for yourself ----------
 const F = {to: '', about: 'General', msg: '', busy: false, edit: '', filter: ''};
