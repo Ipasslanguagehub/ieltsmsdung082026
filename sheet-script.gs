@@ -225,6 +225,13 @@ function classroom(d) {
       const voices = Object.values(latest).map(r => ({ t: iso(r[0]), name: String(r[1]), item: String(r[3]), q: String(r[4]), text: String(r[5]), heard: String(r[6]), id: String(r[7]),
         ai: (() => { try { return r[9] ? JSON.parse(unq(r[9])) : null; } catch (e) { return null; } })() }));
       const feedback = readFb(ss).filter(f => normCls(f.cls) === cls);
+      // Student accounts (tab "Accounts"): the report shows only the students in that list.
+      const acc = rows(accTab()).filter(r => String(r[0]).replace(/^'/, '') && normCls(String(r[2]).replace(/^'/, '')) === cls);
+      if (acc.length) {
+        const keep = {}; acc.forEach(r => { const n = String(r[1]).replace(/^'/, ''); keep[key(n, cls)] = n; });
+        const ok = x => key(x.name, cls) in keep;
+        return out({ ok: true, version: 11, assignment: a, results: res.filter(ok), students: Object.values(keep), voices: voices.filter(ok), feedback: feedback.filter(f => f.kind !== 'student' && f.kind !== 'redo' || ok(f)) });
+      }
       return out({ ok: true, version: 11, assignment: a, results: res, students: Object.values(names), voices, feedback });
     }
     return out({ ok: false, error: 'unknown type' });
@@ -267,20 +274,25 @@ const ACC_SEED = [
   ['trangiabao', 'Trần Gia Bảo', '082026', '81a1b1a34bce4869401cd8ca94bff378091177f33b28e609c924b4e05538a326'],
   ['ngonhatminh', 'Ngô Nhật Minh', '082026', 'b2804192fd27413c9f65c8d764806e08e8745e72e11f2184b7035f9de3bf04e1']
 ];
+// The "Accounts" tab (made, with the first students, the first time it is needed).
+function accTab() {
+  const sh = tab(SpreadsheetApp.getActiveSpreadsheet(), 'Accounts', ACC_HEAD);
+  const props = PropertiesService.getScriptProperties();
+  if (!props.getProperty('acc_seeded_v10')) {   // once: add the first students (keeps rows of students who already changed their password)
+    const have = rows(sh).map(r => String(r[0]).replace(/^'/, '').toLowerCase());
+    ACC_SEED.forEach(a => { if (!have.includes(a[0])) sh.appendRow([txt(a[0]), txt(a[1]), txt(a[2]), txt(a[3]), new Date(), 'starting']); });
+    props.setProperty('acc_seeded_v10', '1');
+  }
+  return sh;
+}
 function accounts(d) {
   const teacher = ['acc_list', 'acc_add', 'acc_remove', 'acc_reset', 'acc_others', 'acc_purge'].includes(d.type);
   if (teacher && (/^CHANGE-ME/.test(TEACHER_PASSWORD) || String(d.tpass || '') !== TEACHER_PASSWORD))
     return out({ ok: false, error: /^CHANGE-ME/.test(TEACHER_PASSWORD) ? 'Set TEACHER_PASSWORD in Apps Script first' : 'wrong teacher password' });
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
-    const sh = tab(SpreadsheetApp.getActiveSpreadsheet(), 'Accounts', ACC_HEAD);
+    const sh = accTab();
     const clean = v => String(v == null ? '' : v).replace(/^'/, '');
-    const props = PropertiesService.getScriptProperties();
-    if (!props.getProperty('acc_seeded_v10')) {   // once: add the first students (keeps rows of students who already changed their password)
-      const have = rows(sh).map(r => clean(r[0]).toLowerCase());
-      ACC_SEED.forEach(a => { if (!have.includes(a[0])) sh.appendRow([txt(a[0]), txt(a[1]), txt(a[2]), txt(a[3]), new Date(), 'starting']); });
-      props.setProperty('acc_seeded_v10', '1');
-    }
     const list = rows(sh);
     const find = u => list.findIndex(r => clean(r[0]).toLowerCase() === u);
     // Data of students who are not in the list (old names, removed students): find it, or delete it.
