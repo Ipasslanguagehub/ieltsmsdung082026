@@ -99,12 +99,19 @@ function words(ss, d) {
 function gemini(d) {
   const url = String(d.url || '');
   if (!/^https:\/\/generativelanguage\.googleapis\.com\//.test(url)) return out({ ok: false, error: 'bad url' });
-  const r = UrlFetchApp.fetch(url, {
-    method: 'post', contentType: 'application/json', muteHttpExceptions: true,
-    headers: { 'x-goog-api-key': String(d.key || '') }, payload: String(d.body || ''),
-  });
-  return out({ ok: true, status: r.getResponseCode(), text: r.getContentText() });
+  try {
+    const r = UrlFetchApp.fetch(url, {
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      headers: { 'x-goog-api-key': String(d.key || '') }, payload: String(d.body || ''),
+    });
+    return out({ ok: true, status: r.getResponseCode(), text: r.getContentText() });
+  } catch (err) {   // usually: the script is not yet allowed to connect to other websites
+    return out({ ok: false, error: 'the sheet script could not reach Gemini: ' + err.message,
+      fix: 'Open the sheet > Extensions > Apps Script. At the top choose the function authorizeAI, press Run and Allow. Then Deploy > Manage deployments > Edit > Version: New version > Deploy.' });
+  }
 }
+// Run this once in Apps Script (choose "authorizeAI" at the top, then ▶ Run, then Allow) so the script may pass AI requests to Gemini.
+function authorizeAI() { UrlFetchApp.fetch('https://generativelanguage.googleapis.com/', { muteHttpExceptions: true }); }
 
 // ================= Assignments & results (teacher page + students) =================
 // Tabs: "Assignments" (one row per assignment) and "Results" (one row per student result).
