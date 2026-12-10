@@ -44,6 +44,8 @@ label.f{display:grid;gap:4px;font-weight:700;font-size:14.5px}
 .opt:has(input:checked){border-color:var(--blue);background:var(--tint)}
 .opt input{margin:0}
 .topicname{width:100%;font-weight:700;font-size:14px;color:var(--soft);margin:6px 0 2px}
+.allbox{display:inline-flex;gap:8px;align-items:center;cursor:pointer}
+.allbox input{width:18px;height:18px;margin:0;cursor:pointer}
 /* list */
 .alist{display:grid;gap:12px}
 .acard{border:2px solid var(--line);border-left:8px solid var(--blue);border-radius:16px;padding:12px 14px}
@@ -379,7 +381,7 @@ function drawPicker(sel){
     let body;
     if(g === 'Grammar'){
       const topics = []; items.forEach(c => { const t = c.label.split(' – Exercise')[0]; if(!topics.includes(t)) topics.push(t); });
-      body = topics.map(t => `<p class="topicname">${esc(t)}</p><div class="opts">${items.filter(c => c.label.startsWith(t + ' – ')).map(c => opt(c, 'Exercise ' + c.label.split(' – Exercise ')[1])).join('')}</div>`).join('');
+      body = topics.map(t => `<div class="sub"><p class="topicname"><label class="allbox" title="Tick every exercise in this topic"><input type="checkbox" data-all>${esc(t)}</label></p><div class="opts">${items.filter(c => c.label.startsWith(t + ' – ')).map(c => opt(c, 'Exercise ' + c.label.split(' – Exercise ')[1])).join('')}</div></div>`).join('');
     } else if(g === 'Pronunciation'){
       body = `<div class="opts">${items.map(c => opt(c, '/' + c.id.slice(5) + '/ ' + c.label.split('“')[1].replace('”',''))).join('')}</div>`;
     } else if(/^Speaking Part/.test(g)){
@@ -390,12 +392,12 @@ function drawPicker(sel){
         return `<div class="qpick" data-for="${esc(c.id)}"${on(c.id) ? '' : ' hidden'}><p class="topicname">${esc(c.label.split(' · ')[1])} – choose the ${p === 2 ? 'cue cards' : 'questions'} <button class="btn ghost sm" type="button" data-qall>All</button> <button class="btn ghost sm" type="button" data-qnone>None</button></p>
           ${qs.map((q,i) => `<label class="qopt"><input type="checkbox" data-q="${i}" ${!ch || ch.includes(i) ? 'checked' : ''}><span><b>${p === 2 ? 'Card' : 'Q'}${i+1}</b> ${esc(q)}</span></label>`).join('')}</div>`; }).join('');
     } else body = `<div class="opts">${items.map(c => opt(c, c.label)).join('')}</div>`;
-    return `<div class="pick"><h3><span>${esc(g)}</span><button class="btn ghost sm" type="button" data-none="${esc(g)}">Clear</button></h3>${body}</div>`;
+    return `<div class="pick"><h3><label class="allbox" title="Tick every exercise in this lesson"><input type="checkbox" data-all>${esc(g)}</label><button class="btn ghost sm" type="button" data-none="${esc(g)}">Clear</button></h3>${body}</div>`;
   }).join('');
   function on(id){ return [...sel].some(i => Assign.baseOf(i) === id); }
   function chosenFor(id){ const i = [...sel].find(i => Assign.baseOf(i) === id); return i ? Assign.qsOf(i) : null; }
   function opt(c, text){ return `<label class="opt"><input type="checkbox" value="${esc(c.id)}" ${on(c.id)?'checked':''}>${esc(text)}</label>`; }
-  count();
+  syncAll(); count();
 }
 let dirty = false;
 // offline exercises: each line of the box = one item "task:<code>:<text>" (the code keeps the ticks when you edit the text of other lines)
@@ -415,13 +417,26 @@ function picked(){
   });
 }
 function count(){ const n = $('picker').querySelectorAll('.opts input:checked').length + tasks().length; $('pickCount').textContent = n + ' selected'; $('saveHint').textContent = n ? n + ' exercise' + (n>1?'s':'') + ' selected' : 'Tick at least one exercise above'; }
-$('picker').addEventListener('change', e => { dirty = true; const p = e.target.value && qpanel(e.target.value); if(p) p.hidden = !e.target.checked; count(); });
+// "whole lesson" boxes: the box beside a lesson (or grammar topic) ticks/unticks all its exercises; it shows a dash when only some are ticked
+const scopeOf = box => box.closest('.sub') || box.closest('.pick');
+function syncAll(){
+  $('picker').querySelectorAll('[data-all]').forEach(b => {
+    const ins = [...scopeOf(b).querySelectorAll('.opts input')], n = ins.filter(i => i.checked).length;
+    b.checked = n > 0 && n === ins.length; b.indeterminate = n > 0 && n < ins.length;
+  });
+}
+function showQs(i){ const p = qpanel(i.value); if(!p) return; p.hidden = !i.checked;
+  if(i.checked && !p.querySelector('[data-q]:checked')) p.querySelectorAll('[data-q]').forEach(q => q.checked = true); }
+$('picker').addEventListener('change', e => { dirty = true;
+  if(e.target.hasAttribute('data-all')) scopeOf(e.target).querySelectorAll('.opts input').forEach(i => { i.checked = e.target.checked; showQs(i); });
+  else if(e.target.value) showQs(e.target);
+  syncAll(); count(); });
 $('aform').addEventListener('input', () => { dirty = true; count(); });
 function msg(t, kind){ if(kind !== 'bad') $('saveHelp').innerHTML = ''; $('saveMsg').textContent = t; $('saveMsg').className = kind || ''; }
 function toast(t){ const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(el._t); el._t = setTimeout(() => el.hidden = true, 3500); }
 function leaveEdit(){ return !dirty || $('vEdit').hidden || confirm("You haven't saved this assignment. Leave without saving?"); }
 window.addEventListener('beforeunload', e => { if(dirty && !$('vEdit').hidden){ e.preventDefault(); e.returnValue = ''; } });
-$('picker').addEventListener('click', e => { const b = e.target.closest('[data-none]'); if(b){ b.closest('.pick').querySelectorAll('.opts input').forEach(i => i.checked = false); b.closest('.pick').querySelectorAll('.qpick').forEach(d => d.hidden = true); count(); }
+$('picker').addEventListener('click', e => { const b = e.target.closest('[data-none]'); if(b){ b.closest('.pick').querySelectorAll('.opts input').forEach(i => i.checked = false); b.closest('.pick').querySelectorAll('.qpick').forEach(d => d.hidden = true); dirty = true; syncAll(); count(); }
   const qa = e.target.closest('[data-qall],[data-qnone]'); if(qa){ qa.closest('.qpick').querySelectorAll('[data-q]').forEach(i => i.checked = qa.hasAttribute('data-qall')); dirty = true; } });
 function openEdit(a){
   editing = a && a.id ? a.id : null;
