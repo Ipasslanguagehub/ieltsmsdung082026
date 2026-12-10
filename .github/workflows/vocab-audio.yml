@@ -1,0 +1,31 @@
+# Records the vocabulary lessons with a natural voice (edge-tts) and commits the MP3s.
+# Runs when vocab-lessons.js or the recording tools change, or by hand (Actions → Vocabulary audio → Run workflow).
+name: Vocabulary audio
+on:
+  push:
+    paths: ['vocab-lessons.js', 'tools/vocab-texts.mjs', 'tools/make-vocab-audio.py', '.github/workflows/vocab-audio.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: vocab-audio-${{ github.ref }}
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install edge-tts
+      - run: node tools/vocab-texts.mjs > /tmp/vocab-texts.jsonl && wc -l /tmp/vocab-texts.jsonl
+      - run: python tools/make-vocab-audio.py /tmp/vocab-texts.jsonl
+      - name: Commit the recordings
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git add audio/vocab vocab-audio.js
+          git diff --cached --quiet && echo "No new recordings" && exit 0
+          git commit -m "Vocabulary lessons: natural-voice recordings"
+          git push

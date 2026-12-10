@@ -18,6 +18,11 @@
       id: `listening:${p.id}`, group: 'Listening', label: `Listening · ${p.title}`, link: `index.html#listening/${p.id}` }));
     [['reading','Reading'],['listening','Listening'],['speaking','Speaking']].forEach(([k,n]) => list.push({
       id: `lesson2:${k}`, group: 'Lesson 2 – Technology', label: `Lesson 2 · ${n}`, link: `lesson2-technology.html#${k}` }));
+    // Vocabulary lessons (vocab-lessons.js): one item per activity, "lesson:<lesson>-<part>:<n>"; the link opens that activity as homework
+    (window.VOCAB_LESSONS || []).forEach(l => (l.parts || [l]).forEach(p => (p.exercises || []).forEach((ex, i) => {
+      const id = l.parts ? l.id + '-' + p.id : l.id, name = l.title + (l.parts ? ' – ' + p.name : ''), what = (i + 1) + '. ' + ({gap: 'Complete the sentences', match: 'Word Rush', cloze: 'Listen and complete', speak: 'Speaking Part 2 (record)', mcq: 'Listening', pick: 'Choose', dialogue: 'Dialogue'}[ex.type] || 'Activity');
+      list.push({id: `lesson:${id}:${i}`, group: `${l.unit ? l.unit + ' – ' : ''}${l.title}`, label: `${l.unit || 'Lesson'} · ${name} · ${what}`,
+        link: `vocabulary.html#${l.parts ? l.id + '/' + p.id : l.id}/hw=${i}`, speak: ex.type === 'speak'}); })));
     [[1, window.SPEAK_P1], [2, window.SPEAK_P2]].forEach(([p, topics]) => (topics || []).forEach(t => list.push({
       id: `speak:p${p}:${t.id}`, group: `Speaking Part ${p}`, label: `Speaking Part ${p} · ${t.name}`, link: `speaking.html#p${p}/${t.id}` })));
     return list;
@@ -28,6 +33,7 @@
     const g = id.match(/^grammar:([\w-]+):(\d+)/); if(g) return {label: 'Grammar – Exercise ' + (+g[2]+1), link: `index.html#grammar/${g[1]}/${g[2]}`};
     const sp = id.match(/^speak:p([12]):([\w-]+)/); if(sp) return {label: 'Speaking Part ' + sp[1] + ' · ' + sp[2].replace(/-p\d$/, '').replace(/-/g, ' ').replace(/^./, c => c.toUpperCase()), link: `speaking.html#p${sp[1]}/${sp[2]}`};
     const li = id.match(/^listening:(.+)/); if(li) return {label: 'Listening · ' + li[1].replace(/practice(\d+)/, 'Practice $1'), link: 'index.html#listening/' + li[1]};
+    const vl = id.match(/^lesson:([\w-]+):(\w+)/); if(vl) return {label: 'Vocabulary lesson · ' + vl[1].replace(/-/g, ' ') + ' · activity ' + (isNaN(vl[2]) ? vl[2] : +vl[2] + 1), link: 'vocabulary.html'};
     const p = id.match(/^pron:(.+)/); if(p) return {label: 'Pronunciation /' + p[1] + '/', link: 'index.html#pron/' + encodeURIComponent(p[1])};
     return {label: id, link: 'index.html'};
   };
@@ -139,10 +145,10 @@
     return dd >= 1 ? `${dd} day${dd>1?'s':''} ${h%24} h left` : h >= 1 ? `${h} h ${Math.floor(ms/60000)%60} min left` : `${Math.max(1,Math.floor(ms/60000))} min left`;
   }
   // tasks are shown in groups (Grammar, Listening, Speaking…); a group opens when the student taps it
-  const GICON = {'Grammar':'✏️','Pronunciation':'👄','Listening':'🎧','Speaking':'🗣','Lesson 2':'💻','Word games':'🎮','Offline exercises':'📝'};
+  const GICON = {'Vocabulary lessons':'📚','Grammar':'✏️','Pronunciation':'👄','Listening':'🎧','Speaking':'🗣','Lesson 2':'💻','Word games':'🎮','Offline exercises':'📝'};
   function groupOf(id){
     const t = String(id).split(':')[0];
-    return {grammar:'Grammar', pron:'Pronunciation', listening:'Listening', speak:'Speaking', lesson2:'Lesson 2', game:'Word games', task:'Offline exercises'}[t] || 'Other';
+    return {grammar:'Grammar', pron:'Pronunciation', listening:'Listening', speak:'Speaking', lesson2:'Lesson 2', lesson:'Vocabulary lessons', game:'Word games', task:'Offline exercises'}[t] || 'Other';
   }
   function groups(items){ const m = new Map(); items.forEach(i => { const g = groupOf(i); if(!m.has(g)) m.set(g, []); m.get(g).push(i); }); return [...m]; }
   const openGrp = new Set();
