@@ -203,18 +203,18 @@ Write in simple English (B1 level).`;
       const fbPrompt = `You are an experienced, fair IELTS Speaking teacher helping a teacher give feedback to a Vietnamese adult student (B1 level, target band 5.5-6).
 The student answered ${pt}${q ? ` – QUESTION/TASK: ${q}` : ""}.
 ${au ? "Listen to the attached recording carefully." : "Only a speech-to-text transcript is available (pronunciation cannot be judged)."}${heard ? `\nThe browser's speech-to-text heard (may contain recognition mistakes): ${heard}` : ""}
-Use the public IELTS Speaking band descriptors. Be specific and quote the student's own words. Do not be generous: short answers cannot show higher bands.
+Use the four IELTS Speaking criteria (Fluency and Coherence, Lexical Resource, Grammatical Range and Accuracy, Pronunciation) to give feedback. Be specific and quote the student's own words.
+Do NOT give any band, score or estimated level anywhere – only feedback (the teacher asked for this).
 Return ONLY JSON:
 {"transcript":"what the student actually said${au ? "" : " (copy the transcript)"}",
-"band":"estimated overall band, e.g. 5.5",
-"fc":{"band":whole number,"note":"one short sentence with evidence"},
-"lr":{"band":whole number,"note":"..."},
-"gra":{"band":whole number,"note":"..."},
-"pron":{"band":${au ? "whole number" : "null"},"note":"${au ? "specific sounds, word stress or intonation problems with example words" : "cannot be judged from text"}"},
-"good":["2-3 specific things the student did well"],
-"improve":["2-3 specific, practical things to work on, each with an example from the answer and a better version"],
-"errors":[{"said":"exact phrase","better":"corrected phrase"}]}
-Give at most 5 errors. Write in simple, clear English (B1 level) because the teacher may copy it to the student.`;
+"fc":{"good":"one short sentence on what was good for fluency and coherence, with evidence","improve":"one short, practical sentence on what to improve"},
+"lr":{"good":"... vocabulary ...","improve":"..."},
+"gra":{"good":"... grammar ...","improve":"..."},
+"pron":{"good":"${au ? "clear sounds, stress or intonation, with example words" : "cannot be judged from text"}","improve":"${au ? "specific sounds, word stress or intonation problems with example words and how to fix them" : ""}"},
+"errors":[{"said":"exact phrase","better":"corrected phrase"}],
+"structures":[{"structure":"a useful sentence structure for this answer at Band 6 level, e.g. 'What I like most about … is that …'","example":"the student's idea rewritten with this structure"}],
+"vocab":[{"word":"a better word, collocation or phrase for this topic","instead":"the simpler word the student used (or empty)","example":"short example sentence using it in their answer"}]}
+Give at most 5 errors, 2-3 structures and 4-6 vocabulary items, all at a level just above B1 (natural for IELTS Band 6). Write in simple, clear English (B1 level) because the teacher may copy it to the student.`;
       return askGemini(env, fbPrompt, cors, au ? [{ inline_data: { mime_type: mime, data: au } }] : []);
     }
 
