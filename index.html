@@ -377,6 +377,11 @@ button.asg-item{font:inherit;font-size:14.5px;text-align:left;font-weight:600;ba
           <span><span class="n">Lesson 2</span><h2>Technology</h2><p class="what">Reading: the first cell phone · Listening: how often a student uses his phone · Speaking: Roll &amp; Speak</p></span>
           <span class="go">›</span>
         </a>
+        <a class="lesson" href="vocabulary.html#favourite-subjects/literature">
+          <span class="ico">📚</span>
+          <span><span class="n">Lesson 3</span><h2>Favourite subjects</h2><p class="what">Vocabulary: Literature · Maths · Biology – words, Word Rush, listening and Speaking Part 2</p></span>
+          <span class="go">›</span>
+        </a>
       </div>
     </main>
 
@@ -647,7 +652,7 @@ $('signin').addEventListener('cancel', e => { if(!student) e.preventDefault(); }
 $('whoBtn').onclick = askName;
 
 // ---- Where each word came from ----
-const LESSONS = {1:'Festivals', 2:'Technology'};   // add new lessons here
+const LESSONS = {1:'Festivals', 2:'Technology', 3:'Favourite subjects'};   // add new lessons here
 function source(x){
   const t = x.topic || '';
   const m = t.match(/Lesson\s*(\d+)/i);
@@ -1011,6 +1016,7 @@ async function lookUp(word){
 </script>
 <script src="grammar.js"></script>
 <script src="listening.js"></script>
+<script src="vocab-lessons.js"></script>
 <script src="assign.js"></script>
 </body>
 </html>
