@@ -310,7 +310,7 @@ function upHTML(ex, i){
 }
 // ---- Upgrade from the recording (30 s or more): the audio goes to the AI as a small WAV file, the AI writes what the student said and upgrades it ----
 const VOICE_MIN = 30, recBlobs = {};
-const VOICE_UP = false;   // upgrade from the recording needs the newer Worker (L19 · L20 version); until then students type their answer
+const VOICE_UP = true;   // upgrade from the recording (30 s or more): needs worker.js with the spoken-answer upgrade (2026-12-10)
 function upVoiceHTML(i){ return `<p class="note" style="margin:0 0 6px">You spoke for <b>${Math.round(recBlobs[i].secs)} seconds</b>. Press the button and the AI will write what you said and upgrade it – no typing.</p><div class="ap-row"><button type="button" class="btn coral" data-upvoice="${i}">✨ Upgrade my spoken answer</button></div><p class="note" style="margin:6px 0">Or write your answer below:</p>`; }
 async function toWav16k(blob){
   const AC = window.AudioContext || window.webkitAudioContext; const ac = new AC();
