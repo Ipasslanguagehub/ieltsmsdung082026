@@ -185,6 +185,19 @@
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-task]'); if(b && b.closest('#myAsg')) tick(b.dataset.task); });
 
+  // ---------- removed by the teacher? (checked once per visit) → log out and go to the log-in ----------
+  (async function(){
+    const st = student(); if(!st || !st.user || /teacher\.html$/.test(location.pathname)) return;
+    const k = 'acc_ok_' + st.user; try{ if(sessionStorage.getItem(k)) return; }catch(e){}
+    try{
+      const r = await fetch(URL_.replace(/\/class$/, '/account'), {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action:'exists', user: st.user})});
+      const j = await r.json();
+      if(!j || !j.acc || !(j.v >= 10) || !j.ok) return;   // older Worker or a problem: do nothing
+      if(j.exists === false){ localStorage.setItem('rs_student', ''); location.replace('index.html?removed=1'); }
+      else { try{ sessionStorage.setItem(k, '1'); }catch(e){} }
+    }catch(e){}
+  })();
+
   window.Assign = {load, ready, chosen, baseOf, qsOf, isTask, taskText, report, catalogue, info, call, wants, recStart, voice, get state(){ return state; }};
   document.addEventListener('DOMContentLoaded', () => { render(); load(); });
   // back to this tab (maybe after working on another device): get the latest scores

@@ -515,8 +515,9 @@ const norm = s => String(s).toLowerCase().replace(/\s+/g,' ').trim();
 const BOX_DAYS = [0, 1, 2, 4, 7, 14];   // same spaced-repetition steps as Roll & Speak (box 5 = learned)
 
 // ---- Student (shared by all lessons and Roll & Speak) ----
-// Only the students in accounts.js can log in (username = full name, lowercase, no accents, no spaces).
-// Passwords are checked by the Worker (/account): students can change theirs, and the new one is kept in the Google Sheet.
+// Only students in the Google Sheet tab "Accounts" can log in (the teacher adds / removes them on the teacher page).
+// Username = full name, lowercase, no accents, no spaces. Passwords are checked by the Worker (/account); students can change theirs.
+// accounts.js is only used when the Worker or the sheet script is older, or cannot be reached.
 const CLASS_CODE = '082026';
 const ACCOUNTS = (window.LESSON_ACCOUNTS || []).filter(a => a.cls === CLASS_CODE);
 const AUTH = 'p1';   // marks a log-in with a password; the lesson pages ask for it too
@@ -524,7 +525,7 @@ const AI_URL = (window.ROLL_SPEAK_CONFIG && window.ROLL_SPEAK_CONFIG.aiUrl) || '
 const uname = n => String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase().replace(/[^a-z0-9]/g,'');
 const findAcc = u => ACCOUNTS.find(a => a.user === uname(u));
 let student = null;
-try{ const s = JSON.parse(store.get('rs_student')||'null'); if(s && s.name && String(s.cls)===CLASS_CODE && s.auth===AUTH && ACCOUNTS.some(a => a.name === s.name)) student = s; }catch(e){}
+try{ const s = JSON.parse(store.get('rs_student')||'null'); if(s && s.name && String(s.cls)===CLASS_CODE && s.auth===AUTH) student = s; }catch(e){}
 if(student && !student.user) student.user = (ACCOUNTS.find(a => a.name === student.name) || {}).user;
 async function sha256(t){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join(''); }
 // Ask the Worker to check a log-in or change a password. Returns null if the service cannot be reached.
@@ -561,21 +562,30 @@ function afterLogin(){
 $('signForm').onsubmit = async e => {
   e.preventDefault();
   if(student) return;
-  const acc = findAcc($('sName').value), pass = $('sPass').value;
+  const user = uname($('sName').value), pass = $('sPass').value;
   const bad = m => { $('sErr').textContent = m; };
-  if(!acc){ bad('Username not found. It is your full name with no accents or spaces, e.g. nguyentoanthang.'); $('sName').select(); return; }
-  let h; try{ h = await sha256(acc.user + ':' + pass); }catch(err){ return bad('This browser cannot check passwords. Please use Google Chrome.'); }
+  const notFound = () => { bad('Username not found. It is your full name with no accents or spaces, e.g. nguyentoanthang. Ask your teacher if it still does not work.'); $('sName').select(); };
+  if(!user) return notFound();
+  let h; try{ h = await sha256(user + ':' + pass); }catch(err){ return bad('This browser cannot check passwords. Please use Google Chrome.'); }
   $('sGo').disabled = true; $('sGo').textContent = 'Checking…'; bad('');
-  const r = await accountCall({action:'login', user: acc.user, hash: h});
+  const r = await accountCall({action:'login', user, hash: h});
   $('sGo').disabled = false; $('sGo').textContent = 'Log in';
-  let ok, isDefault;
-  if(r && r.acc && (r.ok || r.error === 'wrong password')){ ok = r.ok; isDefault = !!r.isDefault; }
-  else { ok = h === acc.hash; isDefault = false; }   // password service not reachable: only the starting password works
+  let ok, isDefault, name;
+  if(r && r.acc && r.v >= 10 && (r.ok || r.error === 'wrong password' || r.error === 'no such user')){   // the teacher's list in the sheet
+    if(r.error === 'no such user') return notFound();
+    ok = r.ok; isDefault = !!r.isDefault; name = r.name;
+  } else {   // older Worker / sheet script, or no connection: the list in accounts.js
+    const acc = findAcc(user);
+    if(!acc) return notFound();
+    name = acc.name;
+    if(r && r.acc && (r.ok || r.error === 'wrong password')){ ok = r.ok; isDefault = !!r.isDefault; }
+    else { ok = h === acc.hash; isDefault = false; }   // password service not reachable: only the starting password works
+  }
   if(!ok){ bad('Wrong password. Please try again, or ask your teacher.'); $('sPass').select(); return; }
-  student = {user: acc.user, name: acc.name, cls: CLASS_CODE, auth: AUTH}; store.set('rs_student', JSON.stringify(student)); refresh();
+  student = {user, name, cls: CLASS_CODE, auth: AUTH}; store.set('rs_student', JSON.stringify(student)); refresh();
   if(window.ProgSync) ProgSync.sync();   // load this student's progress from the other devices
   if(window.Assign) Assign.load();
-  if(isDefault && !store.get('rs_pwskip_' + acc.user)){ openPw(true, pass); return; }   // first log-in: choose your own password
+  if(isDefault){ openPw(true, pass); return; }   // starting password (first log-in, or reset by the teacher): choose your own password
   afterLogin();
 };
 // ---- Change password ----
@@ -595,7 +605,7 @@ function openPw(first, oldPass){
 }
 $('sPwOpen').onclick = () => openPw(false);
 $('pwBack').onclick = () => {
-  if(pwFirst){ store.set('rs_pwskip_' + student.user, '1'); afterLogin(); }
+  if(pwFirst) afterLogin();
   else askName();
 };
 $('pwForm').onsubmit = async e => {
@@ -610,7 +620,6 @@ $('pwForm').onsubmit = async e => {
   $('pwSave').disabled = false; $('pwSave').textContent = 'Save new password';
   if(!r || !r.acc) return msg('Changing passwords is not switched on yet. Please ask your teacher.');
   if(!r.ok) return msg(r.error === 'wrong password' ? 'Your current password is not right.' : 'Sorry, the password could not be saved. Please try again later.');
-  store.set('rs_pwskip_' + student.user, '1');
   msg('✅ Saved! Use your new password next time you log in.', true);
   setTimeout(afterLogin, 1400);
 };
@@ -741,7 +750,7 @@ function showQ(pool){
 }
 
 refresh();
-if(!student) askName(); else if(NEXT) location.replace(NEXT);
+if(!student){ askName(); if(/[?&]removed=1/.test(location.search)) $('sErr').textContent = 'Your account is not active any more. Please ask your teacher.'; } else if(NEXT) location.replace(NEXT);
 const SYNC_TXT = {syncing:'☁ Syncing…', synced:'☁ Saved to your account', offline:'⚠ Offline – saved on this device only'};
 if(window.WordSync) WordSync.watch(() => { if(mode==='list') refresh(); else $('wcount').textContent = JSON.parse(store.get(key())||'[]').length; },
   st => { $('syncState').textContent = SYNC_TXT[st] || ''; });

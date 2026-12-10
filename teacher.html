@@ -113,6 +113,7 @@ dialog.det{max-width:860px;width:94vw;max-height:88vh;overflow:auto}
     <div class="tabs" role="tablist">
       <button class="tab" type="button" data-v="list" aria-selected="true">📋 Assignments</button>
       <button class="tab" type="button" data-v="edit" aria-selected="false">➕ New assignment</button>
+      <button class="tab" type="button" data-v="students" aria-selected="false">👥 Students</button>
     </div>
 
     <!-- list -->
@@ -140,6 +141,24 @@ dialog.det{max-width:860px;width:94vw;max-height:88vh;overflow:auto}
           <p class="note" style="margin:6px 0 0">Type one exercise per line. Students see each line in <b>My assignments</b> with a box to tick when they have done it, and the ticks show in your report.</p></div>
         <div class="savebar"><button class="btn green" type="submit" id="saveBtn">💾 Save assignment</button><button class="btn ghost" type="button" id="cancelEdit">Cancel</button><span id="saveMsg"></span><span class="note" id="saveHint"></span></div>
         <div id="saveHelp"></div>
+      </form>
+    </div>
+
+    <!-- students & accounts -->
+    <div class="card" id="vStudents" hidden>
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">👥 Students &amp; accounts</h2><button class="btn ghost sm" type="button" id="stReload">↻ Refresh</button></div>
+      <p class="note">Only the students in this list can log in on the lesson site. Removing a student stops their log-in at once; their results and saved work stay in the Google Sheet.</p>
+      <p class="note" id="stMsg"></p>
+      <div class="tbl-wrap"><table class="rep" id="stTable"></table></div>
+      <h3 style="margin:22px 0 6px">➕ Add a student</h3>
+      <form id="stForm">
+        <div class="grid2">
+          <label class="f">Full name<input id="stName" required maxlength="80" placeholder="e.g. Nguyễn Văn An"></label>
+          <label class="f">Username (made from the name – you can change it)<input id="stUser" required maxlength="40" pattern="[a-z0-9]{2,40}" autocapitalize="off" spellcheck="false" placeholder="e.g. nguyenvanan"></label>
+          <label class="f">Starting password (give it to the student)<input id="stPass" required minlength="6" maxlength="60" autocomplete="off" placeholder="at least 6 letters or numbers"></label>
+        </div>
+        <div class="row" style="margin-top:12px"><button class="btn green" type="submit" id="stAdd">➕ Add student</button><span id="stAddMsg"></span></div>
+        <p class="note" style="margin:6px 0 0">At their first log-in the student is asked to choose their own password. Only a fingerprint of each password is saved – nobody (not even you) can read it. If a student forgets their password, press <b>Reset password</b>.</p>
       </form>
     </div>
 
@@ -197,10 +216,63 @@ if(tpass) tryLogin(tpass);
 // ---------- views ----------
 function view(v){
   document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.v === v));
-  $('vList').hidden = v !== 'list'; $('vEdit').hidden = v !== 'edit'; $('vReport').hidden = v !== 'report';
+  $('vList').hidden = v !== 'list'; $('vEdit').hidden = v !== 'edit'; $('vReport').hidden = v !== 'report'; $('vStudents').hidden = v !== 'students';
   window.scrollTo(0, 0);
 }
-document.querySelectorAll('.tab').forEach(t => t.onclick = () => { if(!leaveEdit()) return; dirty = false; if(t.dataset.v === 'edit') openEdit(null); else view('list'); });
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => { if(!leaveEdit()) return; dirty = false; if(t.dataset.v === 'edit') openEdit(null); else if(t.dataset.v === 'students'){ view('students'); loadStudents(); } else view('list'); });
+
+// ---------- students & accounts (sheet tab "Accounts") ----------
+const OLD_ACC = 'Your Google Sheet script is older than version 10. Put the newest sheet-script.gs into Apps Script and deploy a New version, and paste the newest worker.js into the Cloudflare Worker ielts082026.';
+const uname = n => String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase().replace(/[^a-z0-9]/g,'');
+async function sha256(t){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join(''); }
+const accErr = e => /bad type/.test(e.message) ? OLD_ACC : e.message;
+let students = [];
+async function loadStudents(){
+  $('stMsg').textContent = 'Loading…';
+  try{
+    const j = await api({type:'acc_list'});
+    if(!Array.isArray(j.students)) throw new Error('bad type');
+    students = j.students; $('stMsg').textContent = students.length + (students.length === 1 ? ' student' : ' students') + ' can log in.'; drawStudents();
+  }catch(e){ $('stMsg').textContent = '❌ ' + accErr(e); $('stTable').innerHTML = ''; }
+}
+function drawStudents(){
+  const d = v => v ? new Date(v).toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric'}) : '';
+  $('stTable').innerHTML = '<tr><th>Full name</th><th>Username</th><th>Password</th><th></th></tr>' + (students.length ? students.map(x => `<tr>
+    <td>${esc(x.name)}</td><td><code>${esc(x.user)}</code></td>
+    <td>${x.own ? '🔒 own password' + (x.changed ? ' <span class="note">(' + esc(d(x.changed)) + ')</span>' : '') : '🔑 starting password'}</td>
+    <td><div class="row"><button class="btn ghost sm" type="button" data-reset="${esc(x.user)}">Reset password</button><button class="btn ghost sm" type="button" data-remove="${esc(x.user)}">🗑 Remove</button></div></td></tr>`).join('')
+    : '<tr><td colspan="4" class="note">No students yet. Add one below.</td></tr>');
+}
+$('stReload').onclick = loadStudents;
+let userTouched = false;
+$('stName').oninput = () => { if(!userTouched) $('stUser').value = uname($('stName').value); };
+$('stUser').oninput = () => { userTouched = true; $('stUser').value = $('stUser').value.toLowerCase().replace(/[^a-z0-9]/g,''); };
+$('stForm').onsubmit = async e => {
+  e.preventDefault();
+  const name = $('stName').value.trim().replace(/\s+/g,' '), user = $('stUser').value.trim(), pass = $('stPass').value.trim();
+  $('stAdd').disabled = true; $('stAddMsg').textContent = 'Saving…';
+  try{
+    await api({type:'acc_add', user, name, cls:'082026', hash: await sha256(user + ':' + pass)});
+    $('stAddMsg').textContent = `✅ Added. Give ${name}: username ${user}, password ${pass}`;
+    $('stName').value = $('stUser').value = $('stPass').value = ''; userTouched = false; loadStudents();
+  }catch(err){ $('stAddMsg').textContent = '❌ ' + accErr(err); }
+  $('stAdd').disabled = false;
+};
+$('stTable').onclick = async e => {
+  const rm = e.target.closest('[data-remove]'), rs = e.target.closest('[data-reset]');
+  if(rm){
+    const x = students.find(s => s.user === rm.dataset.remove);
+    if(!confirm(`Remove ${x ? x.name : rm.dataset.remove}? They will not be able to log in any more. (Their results stay in the Google Sheet.)`)) return;
+    try{ await api({type:'acc_remove', user: rm.dataset.remove}); toast('🗑 Removed'); loadStudents(); }catch(err){ alert('❌ ' + accErr(err)); }
+  }
+  if(rs){
+    const x = students.find(s => s.user === rs.dataset.reset);
+    const p = prompt(`New starting password for ${x ? x.name : rs.dataset.reset} (at least 6 letters or numbers). Give it to the student; at log-in they will be asked to choose their own.`);
+    if(p == null) return;
+    if(p.trim().length < 6) return alert('The password needs at least 6 letters or numbers.');
+    try{ await api({type:'acc_reset', user: rs.dataset.reset, hash: await sha256(rs.dataset.reset + ':' + p.trim())}); toast('🔑 Password reset'); loadStudents(); }catch(err){ alert('❌ ' + accErr(err)); }
+  }
+};
 
 // ---------- list ----------
 async function reloadList(){ $('listMsg').textContent = 'Loading…'; try{ list = (await api({type:'asg_all'})).assignments || []; $('listMsg').textContent = ''; drawList(); }catch(e){ $('listMsg').textContent = '❌ ' + e.message; } }

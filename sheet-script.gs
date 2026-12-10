@@ -16,7 +16,7 @@ function doPost(e) {
   if (/^CHANGE-ME/.test(SECRET)) return out({ ok: false, error: 'wrong secret', why: 'line 4 (SECRET) in Apps Script still says CHANGE-ME', sheet: sheetName, version: 7 });
   if (!d || String(d.secret || '').trim() !== SECRET.trim()) return out({ ok: false, error: 'wrong secret', why: 'SECRET (line 4) is not the same as SHEET_SECRET in Cloudflare', sheet: sheetName, version: 7 });
   if (d.type === 'gemini') return gemini(d);
-  if (d.type === 'acc_get' || d.type === 'acc_set') return accounts(d);
+  if (/^acc_/.test(d.type || '')) return accounts(d);
   if (/^(asg_|res_|voice_)/.test(d.type || '')) return classroom(d);
 
   const lock = LockService.getScriptLock();
@@ -211,7 +211,7 @@ function authorizeDrive() { DriveApp.getRootFolder(); }
 function doGet() {
   const ready = !/^CHANGE-ME/.test(SECRET);
   const tReady = !/^CHANGE-ME/.test(TEACHER_PASSWORD);
-  return ContentService.createTextOutput('Roll & Speak sheet script is running (version 9 – word banks + AI relay + assignments + answers + voice recordings + student passwords). Password set: ' + (ready ? 'YES' : 'NO - change the SECRET line') + '. Teacher password set: ' + (tReady ? 'YES' : 'NO - change the TEACHER_PASSWORD line'));
+  return ContentService.createTextOutput('Roll & Speak sheet script is running (version 10 – word banks + AI relay + assignments + answers + voice recordings + student accounts). Password set: ' + (ready ? 'YES' : 'NO - change the SECRET line') + '. Teacher password set: ' + (tReady ? 'YES' : 'NO - change the TEACHER_PASSWORD line'));
 }
 
 // Stops text that starts with = + - @ from being treated as a formula.
@@ -219,21 +219,60 @@ function safe(v) {
   const s = String(v == null ? '' : v);
   return /^[=+\-@]/.test(s) ? "'" + s : s;
 }
-// Student passwords (version 9): one row per student who changed the starting password (tab "Accounts").
-// Only a fingerprint of the password is kept. To reset a student to the starting password, delete their row.
-const ACC_HEAD = ['Username', 'Full name', 'Class', 'Password fingerprint (do not edit)', 'Changed on'];
+// ================= Student accounts (version 10) =================
+// Tab "Accounts": one row per student. The teacher adds / removes students and resets passwords on the teacher page.
+// Only a fingerprint of each password is kept (never the password). Column "Password": starting = the password the
+// teacher gave (the student is asked to choose their own), own = the student chose their own.
+const ACC_HEAD = ['Username', 'Full name', 'Class', 'Password fingerprint (do not edit)', 'Changed on', 'Password'];
+// The first students, added once to the tab (starting password from the teacher).
+const ACC_SEED = [
+  ['nguyentoanthang', 'Nguyễn Toàn Thắng', '082026', 'c312f3154598c54bee64938cfeae962b743cbdac41682bbdc7d2a483065b3353'],
+  ['nguyenmaiphuong', 'Nguyễn Mai Phương', '082026', '2327398a63e80ca4533d2ffe15f72c49c5f94874cc915b96c51ddc753f0695c3'],
+  ['laitheminh', 'Lại Thế Minh', '082026', 'cc1045ac373779704324aacb4acf1df8898eb647d53662f44c803b03698f9f91'],
+  ['trangiabao', 'Trần Gia Bảo', '082026', '81a1b1a34bce4869401cd8ca94bff378091177f33b28e609c924b4e05538a326'],
+  ['ngonhatminh', 'Ngô Nhật Minh', '082026', 'b2804192fd27413c9f65c8d764806e08e8745e72e11f2184b7035f9de3bf04e1']
+];
 function accounts(d) {
+  const teacher = ['acc_list', 'acc_add', 'acc_remove', 'acc_reset'].includes(d.type);
+  if (teacher && (/^CHANGE-ME/.test(TEACHER_PASSWORD) || String(d.tpass || '') !== TEACHER_PASSWORD))
+    return out({ ok: false, error: /^CHANGE-ME/.test(TEACHER_PASSWORD) ? 'Set TEACHER_PASSWORD in Apps Script first' : 'wrong teacher password' });
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const sh = tab(SpreadsheetApp.getActiveSpreadsheet(), 'Accounts', ACC_HEAD);
+    const clean = v => String(v == null ? '' : v).replace(/^'/, '');
+    const props = PropertiesService.getScriptProperties();
+    if (!props.getProperty('acc_seeded_v10')) {   // once: add the first students (keeps rows of students who already changed their password)
+      const have = rows(sh).map(r => clean(r[0]).toLowerCase());
+      ACC_SEED.forEach(a => { if (!have.includes(a[0])) sh.appendRow([txt(a[0]), txt(a[1]), txt(a[2]), txt(a[3]), new Date(), 'starting']); });
+      props.setProperty('acc_seeded_v10', '1');
+    }
+    const list = rows(sh);
+    const find = u => list.findIndex(r => clean(r[0]).toLowerCase() === u);
     const user = String(d.user || '').trim().toLowerCase();
+    const hex = /^[0-9a-f]{64}$/.test(String(d.hash || '')) ? String(d.hash) : '';
+    if (d.type === 'acc_list') return out({ ok: true, v: 10, students: list.filter(r => clean(r[0])).map(r => ({
+      user: clean(r[0]), name: clean(r[1]), cls: clean(r[2]), changed: iso(r[4]), own: clean(r[5]) !== 'starting' })) });
     if (!user) return out({ ok: false, error: 'no user' });
-    const list = rows(sh), i = list.findIndex(r => String(r[0]).replace(/^'/, '').toLowerCase() === user);
-    if (d.type === 'acc_get') return out({ ok: true, hash: i >= 0 ? String(list[i][3]).replace(/^'/, '') : '' });
-    if (!/^[0-9a-f]{64}$/.test(String(d.hash || ''))) return out({ ok: false, error: 'bad password' });
-    const row = [txt(user), txt(d.name), txt(d.cls), txt(d.hash), new Date()];
-    if (i >= 0) sh.getRange(i + 2, 1, 1, row.length).setValues([row]); else sh.appendRow(row);
-    return out({ ok: true });
+    const i = find(user);
+    if (d.type === 'acc_get') return out(i < 0 ? { ok: true, v: 10, found: false }
+      : { ok: true, v: 10, found: true, name: clean(list[i][1]), cls: clean(list[i][2]), hash: clean(list[i][3]), isDefault: clean(list[i][5]) === 'starting' });
+    if (d.type === 'acc_add') {
+      if (!/^[a-z0-9]{2,40}$/.test(user)) return out({ ok: false, error: 'Username: only letters a-z and numbers, no spaces' });
+      if (i >= 0) return out({ ok: false, error: 'This username is already used' });
+      const name = String(d.name || '').trim().slice(0, 80);
+      if (!name) return out({ ok: false, error: 'Please type the full name' });
+      if (!hex) return out({ ok: false, error: 'bad password' });
+      sh.appendRow([txt(user), txt(name), txt(String(d.cls || '082026').trim()), txt(hex), new Date(), 'starting']);
+      return out({ ok: true });
+    }
+    if (i < 0) return out({ ok: false, error: 'no such user' });
+    if (d.type === 'acc_remove') { sh.deleteRow(i + 2); return out({ ok: true }); }
+    if (!hex) return out({ ok: false, error: 'bad password' });
+    if (d.type === 'acc_reset' || d.type === 'acc_set') {
+      sh.getRange(i + 2, 4, 1, 3).setValues([[txt(hex), new Date(), d.type === 'acc_reset' ? 'starting' : 'own']]);
+      return out({ ok: true });
+    }
+    return out({ ok: false, error: 'bad type' });
   } finally { lock.releaseLock(); }
 }
 
