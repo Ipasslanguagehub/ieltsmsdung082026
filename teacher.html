@@ -31,6 +31,9 @@ label.f{display:grid;gap:4px;font-weight:700;font-size:14.5px}
 .tabs{display:flex;gap:8px;margin-top:18px}
 .tab{border:0;border-radius:14px;padding:9px 16px;background:light-dark(#ffe08a,#24223f);color:var(--ink);font:600 16px Fredoka,sans-serif;cursor:pointer}
 .tab[aria-selected=true]{background:var(--card)}
+.pv-box{margin-top:12px;display:flex;justify-content:center;background:light-dark(#f3efe2,#1f1d38);border-radius:16px;padding:10px}
+.pv-box iframe{width:100%;height:80vh;min-height:520px;border:0;border-radius:12px;background:#fff;transition:width .2s}
+.pv-box.phone iframe{width:390px;max-width:100%;height:780px;max-height:85vh;box-shadow:0 0 0 8px #1d1b2e;border-radius:24px}
 /* picker */
 .pick{border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:10px}
 .pick h3{margin:0 0 6px;font-size:17px;display:flex;justify-content:space-between;gap:8px}
@@ -156,6 +159,7 @@ table.fbt{border-collapse:collapse;width:100%;font-size:14.5px}.fbt td,.fbt th{b
       <button class="tab" type="button" data-v="students" aria-selected="false">👥 Students</button>
       <button class="tab" type="button" data-v="fb" aria-selected="false">💬 Feedback</button>
       <button class="tab" type="button" data-v="syl" aria-selected="false">📚 Syllabus</button>
+      <button class="tab" type="button" data-v="prev" aria-selected="false">👀 Student view</button>
     </div>
 
     <!-- list -->
@@ -221,6 +225,24 @@ table.fbt{border-collapse:collapse;width:100%;font-size:14.5px}.fbt td,.fbt th{b
       <div id="sylBody"><p class="note">Loading…</p></div>
     </div>
 
+    <!-- student view (preview of the student pages; nothing is saved) -->
+    <div class="card" id="vPrev" hidden>
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">👀 Student view</h2>
+        <div class="row">
+          <label class="note">See it as <select id="pvWho"><option value="">Any student (no homework results)</option></select></label>
+          <select id="pvPage" aria-label="Page">
+            <option value="index.html">🏠 Home</option>
+            <option value="speaking.html">🎤 Speaking</option>
+            <option value="vocabulary.html">📖 Vocabulary lessons</option>
+            <option value="lesson2-technology.html">📱 Lesson 2 – Technology</option>
+          </select>
+          <button class="btn ghost sm" type="button" id="pvPhone" aria-pressed="false">📱 Phone size</button>
+          <button class="btn ghost sm" type="button" id="pvReload">↻ Reload</button>
+        </div></div>
+      <p class="note">This is the student site, exactly as students see it. You can click and try everything, but <b>nothing is saved</b>: no results, recordings or progress go to your reports, and feedback is not marked as read. Pick a student to see their homework list and your feedback the way they see it.</p>
+      <div class="pv-box" id="pvBox"><iframe id="pvFrame" title="Student view" allow="microphone; autoplay; clipboard-write"></iframe></div>
+    </div>
+
     <!-- report -->
     <div class="card" id="vReport" hidden>
       <div class="row" style="justify-content:space-between"><h2 style="margin:0" id="repTitle">📊 Report</h2>
@@ -277,10 +299,10 @@ if(tpass) tryLogin(tpass);
 // ---------- views ----------
 function view(v){
   document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.v === v));
-  $('vList').hidden = v !== 'list'; $('vEdit').hidden = v !== 'edit'; $('vReport').hidden = v !== 'report'; $('vStudents').hidden = v !== 'students'; $('vFb').hidden = v !== 'fb'; $('vSyl').hidden = v !== 'syl';
+  $('vList').hidden = v !== 'list'; $('vEdit').hidden = v !== 'edit'; $('vReport').hidden = v !== 'report'; $('vStudents').hidden = v !== 'students'; $('vFb').hidden = v !== 'fb'; $('vSyl').hidden = v !== 'syl'; $('vPrev').hidden = v !== 'prev';
   window.scrollTo(0, 0);
 }
-document.querySelectorAll('.tab').forEach(t => t.onclick = () => { if(!leaveEdit() || !leaveSyl()) return; dirty = false; if(t.dataset.v === 'syl'){ view('syl'); openSyl(); return; } if(t.dataset.v === 'edit') openEdit(null); else if(t.dataset.v === 'students'){ view('students'); loadStudents(); } else if(t.dataset.v === 'fb'){ view('fb'); openFb(); } else view('list'); });
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => { if(!leaveEdit() || !leaveSyl()) return; dirty = false; if(t.dataset.v === 'syl'){ view('syl'); openSyl(); return; } if(t.dataset.v === 'prev'){ view('prev'); openPrev(); return; } if(t.dataset.v === 'edit') openEdit(null); else if(t.dataset.v === 'students'){ view('students'); loadStudents(); } else if(t.dataset.v === 'fb'){ view('fb'); openFb(); } else view('list'); });
 
 // ---------- students & accounts (sheet tab "Accounts") ----------
 const OLD_ACC = 'Your Google Sheet script is older than version 10. Put the newest sheet-script.gs into Apps Script and deploy a New version, and paste the newest worker.js into the Cloudflare Worker ielts082026.';
@@ -920,6 +942,25 @@ document.addEventListener('click', async e => { const b = e.target.closest('butt
   if(b.dataset.syldel){ const r = S.rows.find(x => x.id === b.dataset.syldel); if(!r || !confirm(`Delete Lesson ${r.lesson || ''} (${sylDay(r.date).replace(/<[^>]*>/g, '')}) from the syllabus?`)) return;
     try{ await api({type:'asg_delete', syl: true, id: r.id}); S.rows = S.rows.filter(x => x.id !== r.id); S.msg = '✓ Deleted'; }catch(err){ S.msg = '❌ ' + err.message; } drawSyl(); }
 });
+
+// ---------- student view (student pages inside an iframe, in preview mode: see preview.js) ----------
+const PV_KEY = 'tpv_student';
+async function openPrev(){
+  if(!students.length){ try{ const s = await api({type:'acc_list'}); if(Array.isArray(s.students)) students = s.students; }catch(e){} }
+  const sel = $('pvWho'), cur = sel.value;
+  sel.innerHTML = '<option value="">Any student (no homework results)</option>' + students.map(x => `<option value="${esc(x.user)}">${esc(x.name)}</option>`).join('');
+  sel.value = students.some(x => x.user === cur) ? cur : '';
+  if(!$('pvFrame').getAttribute('src')) pvLoad();
+}
+function pvLoad(){
+  const x = students.find(x => x.user === $('pvWho').value);
+  if(x) sessionStorage.setItem(PV_KEY, JSON.stringify({user: x.user, name: x.name, cls: x.cls || '082026'})); else sessionStorage.removeItem(PV_KEY);
+  $('pvFrame').src = $('pvPage').value + '?preview=' + Date.now().toString(36);
+}
+$('pvWho').onchange = pvLoad;
+$('pvPage').onchange = pvLoad;
+$('pvReload').onclick = () => { try{ $('pvFrame').contentWindow.location.reload(); }catch(e){ pvLoad(); } };
+$('pvPhone').onclick = () => { const on = $('pvBox').classList.toggle('phone'); $('pvPhone').setAttribute('aria-pressed', on); $('pvPhone').textContent = on ? '💻 Computer size' : '📱 Phone size'; };
 }
 </script>
 </body>
