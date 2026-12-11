@@ -57,7 +57,8 @@ h3{font-size:20px;margin:24px 0 8px}
 .note{font-size:14px;color:var(--soft)}
 .words{display:grid;gap:8px;padding:0;margin:0;list-style:none}
 .words li{display:flex;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px dashed var(--line);padding:6px 0}
-.words b{font-family:Fredoka,sans-serif;font-size:18px}
+.words b{font-family:Fredoka,sans-serif;font-size:22px}
+.words .note{font-size:16px;font-style:italic;display:block;margin-top:2px}
 .words .vi{color:var(--soft);font-size:15px}
 .transcript{background:var(--warm);border-radius:16px;padding:16px 20px}
 .transcript p{margin:0 0 10px}
@@ -399,7 +400,7 @@ function showReadWords(){
   const text = $('reading').innerText;
   $('readWordList').innerHTML = VOC_Q.map(x => {
     const ex = sentenceWith(text, x.a);
-    return `<li><span><b>${esc(x.a)}</b> <span class="vi">– ${esc(x.vi)}</span><br><span class="note">“${esc(ex)}”</span></span><button class="btn sm" type="button" data-w="${esc(x.a)}" data-vi="${esc(x.vi)}" data-ex="${esc(ex)}">+ Save</button></li>`;
+    return `<li><span><b>${esc(x.a)}</b> <span class="vi">– ${esc(x.vi)}</span><span class="note">“${esc(ex)}”</span></span><button class="btn sm" type="button" data-w="${esc(x.a)}" data-vi="${esc(x.vi)}" data-ex="${esc(ex)}">+ Save</button></li>`;
   }).join('');
   $('readWords').hidden = false;
 }
