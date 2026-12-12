@@ -20,7 +20,7 @@
       id: `lesson2:${k}`, group: 'Lesson 2 – Technology', label: `Lesson 2 · ${n}`, link: `lesson2-technology.html#${k}` }));
     // Vocabulary lessons (vocab-lessons.js): one item per activity, "lesson:<lesson>-<part>:<n>"; the link opens that activity as homework
     (window.VOCAB_LESSONS || []).forEach(l => (l.parts || [l]).forEach(p => (p.exercises || []).forEach((ex, i) => {
-      const id = l.parts ? l.id + '-' + p.id : l.id, name = l.title + (l.parts ? ' – ' + p.name : ''), what = (i + 1) + '. ' + ({gap: 'Complete the sentences', match: 'Word Rush', cloze: 'Listen and complete', speak: 'Speaking Part 2 (record)', mcq: 'Listening', pick: 'Choose', dialogue: 'Dialogue'}[ex.type] || 'Activity');
+      const id = l.parts ? l.id + '-' + p.id : l.id, name = l.title + (l.parts ? ' – ' + p.name : ''), what = (i + 1) + '. ' + ({gap: 'Complete the sentences', deftest: 'Vocabulary test (20 words)', match: 'Word Rush', cloze: 'Listen and complete', speak: 'Speaking Part 2 (record)', mcq: 'Listening', pick: 'Choose', dialogue: 'Dialogue'}[ex.type] || 'Activity');
       list.push({id: `lesson:${id}:${i}`, group: `${l.unit ? l.unit + ' – ' : ''}${l.title}`, label: `${l.unit || 'Lesson'} · ${name} · ${what}`,
         link: `vocabulary.html#${l.parts ? l.id + '/' + p.id : l.id}/hw=${i}`, speak: ex.type === 'speak'}); })));
     [[1, window.SPEAK_P1], [2, window.SPEAK_P2]].forEach(([p, topics]) => (topics || []).forEach(t => list.push({
