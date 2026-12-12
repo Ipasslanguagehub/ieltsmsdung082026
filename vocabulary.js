@@ -94,7 +94,14 @@ const sayB = t => `<button type="button" class="say" data-say="${esc(t)}" aria-l
 function exHTML(ex, i){
   const id = 'ex' + i;
   let h = `<section class="vbox" data-ex="${i}"><h3>${esc(ex.title)}</h3>`;
-  if(ex.type === 'gap'){
+  if(ex.type === 'deftest'){
+    // vocabulary test: the meaning on the left, the word to write on the right; hint:true shows the first letter
+    // items: [meaning, text before the gap, answer(s) "a|b", text after the gap, hint] – groups: [{name, items}]
+    let n = 0;
+    h += ex.groups.map(g => `<h4 class="dt-h">${esc(g.name)}</h4><div class="dt">${g.items.map(([m, before, ans, after, hint]) => { n++;
+      const first = ans.split('|')[0], acc = hint ? ans + '|' + ans.split('|').map(a => a.slice(1)).join('|') : ans;   // with a hint, typing the word without its first letter is fine too
+      return `<div class="gapl dt-row"><span class="dt-m"><b>${n}.</b> ${esc(m)}</span><span class="dt-a">${esc(before || '')} ${hint ? `<span class="dt-hint" title="First letter">${esc(first[0])}</span>` : ''}<input class="gin" data-ans="${esc(acc)}" aria-label="Word ${n}" autocomplete="off" autocapitalize="off" spellcheck="false"> ${esc(after || '')}</span></div>`; }).join('')}</div>`).join('');
+  } else if(ex.type === 'gap'){
     // word list beside the sentences (on top and sticky on phones); tap a word to put it in the gap you are on
     // word list beside the sentences (A–Z, in two columns when it is long); students type the words
     const bank = (ex.bank || (cur.examples ? cur.words.slice(0, cur.examples) : cur.words).map(w => w[0])).slice().sort((x, y) => x.localeCompare(y, 'en', {sensitivity: 'base'}));
@@ -241,7 +248,7 @@ function applyState(sec, st){
 const dayOf = t => { try{ return new Date(t).toLocaleDateString('en-GB', {day: 'numeric', month: 'short'}); }catch(e){ return ''; } };
 function doneBar(i){
   const w = WORK[itemOf(i)]; if(!w || !w.done) return '';
-  const ex = cur.exercises[i], scored = ['gap','pick','dialogue','mcq','cloze'].includes(ex.type) && hasAns(w.s);
+  const ex = cur.exercises[i], scored = ['gap','deftest','pick','dialogue','mcq','cloze'].includes(ex.type) && hasAns(w.s);
   return `<div class="donebar" data-db="${i}"><span>✅ <b>Done</b> on ${esc(dayOf(w.t))}${w.total ? ` – ${ex.type === 'match' ? `${w.score} of ${w.total} right` : `${w.score} / ${w.total}`}` : ''}.${scored ? ' Your answers are below.' : ''}</span>
     ${scored ? `<span class="acts" style="margin:0"><button type="button" class="btn ghost sm" data-keep="${i}">✏️ Keep my answers and change them</button><button type="button" class="btn ghost sm" data-redo="${i}">🔁 Start again</button></span>` : ''}</div>`;
 }
@@ -503,7 +510,7 @@ function draw(){
   const tabs = cur.parts ? `<div class="ptabs" role="tablist">${cur.parts.map(p => `<button type="button" role="tab" data-part="${esc(p.id)}" aria-selected="${p.id === cur.partId}">${esc(p.name)}</button>`).join('')}</div>` : '';
   $('lesson').innerHTML = tabs + hwBanner() + `<p class="lesson-tip">💡 Want to keep a word or phrase? <b>Select it</b> anywhere in the lesson (drag across it, or long-press on a phone), then press <b>⭐ Save</b>. The Vietnamese meaning is added for you.</p>${l.ref ? `<p class="note" style="margin:0 0 4px"><i>${esc(l.ref)}</i></p>` : ''}
   ${l.intro ? `<section class="vbox intro"><p style="margin:0">${l.intro}</p></section>` : ''}
-  <section class="vbox"><h3>⭐ ${l.examples ? 'Examples' : 'Words to learn'}</h3>${wordsTable(l.examples ? l.words.slice(0, l.examples) : l.words, 0)}${l.examples ? '' : saveBox()}</section>${l.examples ? '' : fcHTML()}
+  ${!(l.words || []).length ? '' : `<section class="vbox"><h3>⭐ ${l.examples ? 'Examples' : 'Words to learn'}</h3>${wordsTable(l.examples ? l.words.slice(0, l.examples) : l.words, 0)}${l.examples ? '' : saveBox()}</section>${l.examples ? '' : fcHTML()}`}
   ${l.exercises.map((ex, i) => (l.examples && ex.type === 'speak' ? fullList(l) : '') + exHTML(ex, i)).join('')}${l.examples && !l.exercises.some(ex => ex.type === 'speak') ? fullList(l) : ''}`;
   hwMark(); rushInitAll(); restoreAll();
 }

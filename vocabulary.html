@@ -362,6 +362,11 @@ button.asg-item{font:inherit;font-size:14.5px;text-align:left;font-weight:600;ba
 .wtable .wm{font-size:15px;color:var(--ink)}
 .say{border:2px solid var(--line);background:var(--card);border-radius:10px;padding:2px 7px;font-size:15px;cursor:pointer;margin-left:4px}
 .gapl{line-height:2.4;margin:6px 0}
+.dt-h{margin:14px 0 4px;font:600 18px Fredoka,sans-serif}
+.dt-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:6px 16px;align-items:center;border-bottom:1px solid var(--line,#e6dcc4);padding:4px 0;line-height:1.5}
+.dt-a{white-space:nowrap}
+.dt-hint{display:inline-block;min-width:22px;text-align:center;font-weight:700;background:light-dark(#fff1c2,#4a3d12);border-radius:6px;padding:0 5px;margin-right:2px}
+@media(max-width:640px){.dt-row{grid-template-columns:1fr}.dt-a{white-space:normal}}
 .gin{font:600 17px Nunito,sans-serif;border:2px solid var(--line);border-radius:10px;padding:3px 8px;width:11em;max-width:100%;background:var(--bg);color:var(--ink)}
 .gin.ok,.msel.ok{border-color:var(--green);background:light-dark(#e3f6ea,#1f3a2b)}
 .gin.no,.msel.no{border-color:var(--coral);background:light-dark(#ffe7e7,#4a2326)}

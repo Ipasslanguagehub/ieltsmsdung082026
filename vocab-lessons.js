@@ -883,6 +883,175 @@ window.VOCAB_LESSONS = [
      "record": 180
     }
    ]
+  },
+  {
+   "id": "test",
+   "name": "📝 Vocabulary test",
+   "intro": "<b>Vocabulary test</b> – 20 words from Literature, Maths and Biology. Read the meaning on the left and write the word on the right. For the harder words, the <b>first letter</b> is given. Press <b>Check answers</b> when you finish.",
+   "words": [],
+   "exercises": [
+    {
+     "type": "deftest",
+     "title": "Vocabulary test – write the word for each meaning (20 words)",
+     "groups": [
+      {
+       "name": "Literature",
+       "items": [
+        [
+         "a long written story",
+         "",
+         "novel",
+         "",
+         false
+        ],
+        [
+         "a person in a story, book or film",
+         "",
+         "character",
+         "",
+         false
+        ],
+        [
+         "a piece of writing that expresses ideas or feelings in a special style",
+         "",
+         "poem",
+         "",
+         false
+        ],
+        [
+         "at the beginning",
+         "at",
+         "first",
+         "",
+         false
+        ],
+        [
+         "write short texts about a particular topic",
+         "write",
+         "essays",
+         "",
+         false
+        ],
+        [
+         "showing understanding of other people's feelings or problems",
+         "",
+         "sympathetic",
+         "",
+         true
+        ],
+        [
+         "learn more words and expressions",
+         "",
+         "expand",
+         "your vocabulary",
+         true
+        ]
+       ]
+      },
+      {
+       "name": "Maths",
+       "items": [
+        [
+         "a rule written with numbers and symbols",
+         "",
+         "formula",
+         "",
+         false
+        ],
+        [
+         "a statement that two amounts are equal, e.g. 2x + 3 = 7",
+         "",
+         "equation",
+         "",
+         true
+        ],
+        [
+         "the part of maths about shapes, lines and angles",
+         "",
+         "geometry",
+         "",
+         true
+        ],
+        [
+         "the part of maths that uses letters to stand for numbers",
+         "",
+         "algebra",
+         "",
+         true
+        ],
+        [
+         "difficult in an interesting way",
+         "",
+         "challenging",
+         "",
+         true
+        ],
+        [
+         "find the answer by thinking carefully",
+         "",
+         "figure",
+         "out",
+         true
+        ],
+        [
+         "a good feeling when you succeed at something difficult",
+         "a sense of",
+         "achievement",
+         "",
+         true
+        ]
+       ]
+      },
+      {
+       "name": "Biology",
+       "items": [
+        [
+         "the smallest unit of a living thing",
+         "",
+         "cell",
+         "",
+         false
+        ],
+        [
+         "a test that you do to learn or prove something",
+         "",
+         "experiment",
+         "",
+         false
+        ],
+        [
+         "a tool that makes very small things look bigger",
+         "",
+         "microscope",
+         "",
+         true
+        ],
+        [
+         "all the living things in an area and how they affect each other",
+         "",
+         "ecosystem",
+         "",
+         true
+        ],
+        [
+         "the food you eat and how it affects your health",
+         "",
+         "nutrition",
+         "",
+         true
+        ],
+        [
+         "extremely interesting",
+         "",
+         "fascinating",
+         "",
+         true
+        ]
+       ]
+      }
+     ]
+    }
+   ]
   }
  ]
 },
