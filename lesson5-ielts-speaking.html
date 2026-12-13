@@ -265,6 +265,9 @@ dialog input{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border
     <h2>Part 3 · Discussion</h2>
     <p class="how">Discuss these questions with your partner. Give reasons and examples. Try to speak for at least 30 seconds for each answer.</p>
     <ol class="qlist" id="p3list"></ol>
+    <h3>Sample answers</h3>
+    <p class="how">Read the question, then press <b>Show sample answer</b>. Save the useful words to <b>My words</b>.</p>
+    <div id="p3samples"></div>
   </section>
 
   <!-- ===== Part 4: Test practice ===== -->
@@ -431,6 +434,23 @@ const KEY_PHRASES = ["preparation course","fully aware of","hectic schedule","ke
 
 // Part 3 discussion questions (for the Part 4 test, one is picked at random)
 const P3 = ["Why do some people get bored easily?","What kinds of places do young people enjoy visiting?","Do people have different ideas of what is interesting?","How can tourist attractions become more appealing?","Is it important to try new experiences?","Do people today have less patience than in the past?"];
+
+// Part 3 sample answers (written for this lesson): "phrase=meaning; ..."
+const P3S_RAW = [
+ ["Why do some people get bored easily?", "lack of stimulation=thiếu sự kích thích; short attention span=khả năng tập trung ngắn; seek new experiences=tìm kiếm trải nghiệm mới; lose interest=mất hứng thú",
+  "I think it's mainly because some people have a short attention span, so they lose interest quickly when something feels repetitive. They often seek new experiences because they need constant stimulation. In my opinion, people who are always connected to their phones are more likely to get bored, since they're used to fast-changing content."],
+ ["What kinds of places do young people enjoy visiting?", "trendy cafés=quán cà phê thời thượng; shopping malls=trung tâm thương mại; hang out with friends=đi chơi với bạn bè; Instagram-worthy=đẹp để chụp ảnh đăng mạng",
+  "Young people usually enjoy visiting trendy cafés and shopping malls, where they can hang out with friends. Many of them also like places that are Instagram-worthy, because they want to share photos online. In Vietnam, places like night markets and outdoor parks are popular too, especially at weekends."],
+ ["Do people have different ideas of what is interesting?", "personal taste=sở thích cá nhân; cultural background=nền tảng văn hóa; come from different backgrounds=xuất thân từ hoàn cảnh khác nhau; a matter of opinion=vấn đề quan điểm",
+  "Yes, definitely. What is interesting depends on personal taste and cultural background. For example, some people find history fascinating, while others would rather watch sports or play games. I think it's largely a matter of opinion, and people from different backgrounds often see the same thing in different ways."],
+ ["How can tourist attractions become more appealing?", "interactive exhibits=triển lãm tương tác; improve the infrastructure=cải thiện cơ sở hạ tầng; promote=quảng bá; local experiences=trải nghiệm địa phương",
+  "I think tourist attractions could become more appealing by adding interactive exhibits, so visitors can take part rather than just look. Improving the infrastructure, such as toilets and signs, would also help a lot. In addition, governments could promote local experiences, like cooking classes, which make visitors feel more connected to the place."],
+ ["Is it important to try new experiences?", "step out of your comfort zone=bước ra khỏi vùng an toàn; personal growth=phát triển bản thân; broaden your horizons=mở rộng tầm nhìn; memorable=đáng nhớ",
+  "Yes, I believe it's very important. Trying new experiences helps you step out of your comfort zone and discover things about yourself. For instance, a short trip to a new city can broaden your horizons and create memories that last for years. Of course, you don't need to take big risks, but small new experiences matter too."],
+ ["Do people today have less patience than in the past?", "instant gratification=sự thỏa mãn tức thì; fast-paced lifestyle=lối sống nhanh; wait in a queue=xếp hàng chờ; get frustrated=cảm thấy bực bội",
+  "I think people today do seem less patient, mainly because of the fast-paced lifestyle and the culture of instant gratification. Many people get frustrated if a video takes too long to load or they have to wait in a queue. However, I don't think people have changed their character. Technology has simply trained us to expect quick results."]
+];
+const P3S = P3S_RAW.map(([q, v, a]) => ({q, a, v: v.split(/;\s*/).map(p => { const i = p.indexOf('='); return [p.slice(0,i).trim(), p.slice(i+1).trim()]; })}));
 const CUE = {title:"Describe a place you often go to but don't like", points:["Where it is","How often you go there","Why you go there","And explain why you don't like it."]};
 
 // =================== Part 1 ===================
@@ -519,7 +539,12 @@ function showFull(){
 }
 
 // =================== Part 3 ===================
-$('p3list').innerHTML = P3.map(q => `<li style="margin:0 0 12px;font:600 19px/1.4 Fredoka,sans-serif">${esc(q)}</li>`).join('');
+$('p3list').innerHTML = P3S.map(x => `<li style="margin:0 0 12px;font:600 19px/1.4 Fredoka,sans-serif">${esc(x.q)}</li>`).join('');
+$('p3samples').innerHTML = P3S.map(x => `<div class="qcard"><p class="qq">${esc(x.q)}</p>`
+  + `<ul class="words">${x.v.map(([w,vi]) => `<li><span><b>${esc(w)}</b> <span class="vi">– ${esc(vi)}</span></span></li>`).join('')}</ul>`
+  + `<button class="btn ghost sm samp" type="button">📄 Show sample answer</button>`
+  + `<div class="sample" hidden><p><span class="sel">${hlText(x.a, x.v.map(p=>p[0]))}</span></p>${saveBtns(x.v, x.a)}</div></div>`).join('');
+$('p3samples').onclick = e => { const b = e.target.closest('.samp'); if(!b) return; const box = b.nextElementSibling; box.hidden = !box.hidden; b.textContent = box.hidden ? '📄 Show sample answer' : '🙈 Hide sample answer'; };
 
 // =================== Part 4: timed test (15 minutes) ===================
 const AI_URL = window.ROLL_SPEAK_CONFIG.aiUrl;
