@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="preview.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 5 – IELTS Speaking &amp; Listening</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffc93c,#1b1a30);--card:light-dark(#fffdf6,#2a2848);--ink:light-dark(#1d1b2e,#f6f3ff);--soft:light-dark(#5a5670,#bdb8d8);
+ --coral:#ff5a5f;--blue:light-dark(#2b59c3,#8fb0ff);--green:light-dark(#1f8a4c,#6fdc9a);--line:light-dark(#eadfc4,#3d3a63);
+ --tint:light-dark(#e6edff,#26305a);--warm:light-dark(#fff1e6,#3a2a20)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif}
+h1,h2,h3,.btn,.tab{font-family:Fredoka,Nunito,system-ui,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:clamp(18px,4vw,40px) max(4vw,14px) 60px}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.back{color:var(--ink);font-weight:700;text-decoration:none;opacity:.8}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.1;margin:10px 0 4px}
+.sub{margin:0 0 18px;opacity:.85}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:7px 14px;background:var(--card);color:var(--ink);font:700 15px Nunito,sans-serif;cursor:pointer;text-decoration:none;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.badge{background:var(--blue);color:#fff;border-radius:999px;padding:0 8px;font-size:13px}
+.tabs{display:flex;gap:8px;margin:18px 0 0;flex-wrap:wrap}
+.tab{border:0;border-radius:16px 16px 0 0;padding:12px 18px;background:light-dark(#ffe08a,#24223f);color:var(--ink);font-size:18px;font-weight:600;cursor:pointer}
+.tab[aria-selected=true]{background:var(--card)}
+.panel{background:var(--card);border-radius:0 22px 22px 22px;padding:clamp(16px,3vw,30px);box-shadow:0 6px 0 rgba(0,0,0,.08)}
+.panel[hidden]{display:none}
+h2{font-size:26px;margin:0 0 6px}
+h3{font-size:20px;margin:24px 0 8px}
+.how{color:var(--soft);margin:0 0 14px}
+.passage{background:var(--warm);border-radius:16px;padding:16px 20px}
+.passage h3{margin-top:0}
+.passage p{margin:0 0 12px}
+.passage .pn{display:inline-block;min-width:26px;font:700 13px Fredoka,sans-serif;color:var(--soft)}
+.passage .pn::before{content:attr(data-n)}
+.qs{display:grid;gap:14px;margin:0;padding:0;list-style:none;counter-reset:q}
+.qs li{counter-increment:q;border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+.qs li>label{display:block;font-weight:700;margin-bottom:6px}
+.qs li>label::before{content:counter(q) ". ";color:var(--blue)}
+.qs input{width:100%;font:inherit;padding:9px 12px;border-radius:10px;border:2px solid var(--line);background:light-dark(#fff,#1f1d38);color:var(--ink)}
+.qs li.ok{border-color:var(--green)}.qs li.no{border-color:var(--coral)}
+.fb{margin:6px 0 0;font-size:15px}
+.fb .y{color:var(--green);font-weight:700}.fb .n{color:var(--coral);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.btn{border:0;border-radius:14px;padding:11px 18px;font-size:17px;font-weight:600;cursor:pointer;background:var(--blue);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.btn.coral{background:var(--coral)}
+.btn.sm{padding:4px 10px;font-size:14px;border-radius:10px}
+.btn:disabled{opacity:.5;cursor:default}
+.score{font:600 20px Fredoka,sans-serif}
+.player{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--tint);border-radius:16px;padding:14px 16px}
+.player label{display:inline-flex;gap:6px;align-items:center}
+#voice{max-width:min(320px,60vw)}
+.player select{font:inherit;padding:6px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.note{font-size:14px;color:var(--soft)}
+.words{display:grid;gap:8px;padding:0;margin:0;list-style:none}
+.words li{display:flex;gap:12px;align-items:center;justify-content:flex-start;border-bottom:1px dashed var(--line);padding:6px 0}
+.words b{font-family:Fredoka,sans-serif;font-size:22px}
+.words .note{font-size:16px;font-style:italic;display:block;margin-top:2px}
+.words .vi{color:var(--soft);font-size:15px}
+.transcript{background:var(--warm);border-radius:16px;padding:16px 20px}
+.transcript p{margin:0 0 10px}
+.hl{background:light-dark(#ffe08a,#5a4a10);border-radius:4px;padding:0 2px}
+.sel{-webkit-user-select:text;user-select:text}
+#pickPop{position:absolute;z-index:20;display:none;background:var(--ink);color:var(--card);border-radius:12px;padding:6px;gap:6px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#pickPop button{border:0;border-radius:9px;padding:7px 12px;font:700 15px Nunito,sans-serif;cursor:pointer;background:var(--card);color:var(--ink)}
+.speak{display:grid;gap:14px}
+.speak ol{margin:0;padding-left:22px}
+.bigbtn{display:inline-block;text-decoration:none;font-size:20px;padding:14px 24px}
+.rs{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:640px){.rs{grid-template-columns:minmax(0,1fr)}}
+.rs-dice{display:grid;gap:12px;justify-items:center;text-align:center}
+#voice3{max-width:170px;font:inherit;font-size:14px;padding:4px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.die{width:120px;height:120px;border-radius:24px;background:light-dark(#fff,#f4f1ff);box-shadow:inset 0 -6px 0 rgba(0,0,0,.12),0 8px 18px rgba(0,0,0,.15);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:16px;gap:4px}
+.die i{width:20px;height:20px;border-radius:50%;background:#1d1b2e;place-self:center;visibility:hidden}
+.die i.on{visibility:visible}
+.die.spin{animation:spin .7s ease-out}
+@keyframes spin{0%{transform:rotate(0) scale(.9)}50%{transform:rotate(200deg) scale(1.08)}100%{transform:rotate(360deg) scale(1)}}
+.dots{display:flex;gap:6px;justify-content:center}
+.dots span{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);font:700 12px/18px Fredoka,sans-serif;color:var(--soft)}
+.dots span.done{background:var(--green);border-color:var(--green);color:#fff}
+.rs-card{border:2px solid var(--line);border-radius:18px;padding:16px 18px;min-height:200px}
+.rs-status{font:600 19px/1.4 Fredoka,sans-serif;margin:0 0 10px}
+.qtext{font:600 20px/1.4 Fredoka,sans-serif;background:var(--tint);border-radius:12px;padding:10px 14px;margin:12px 0 0}
+.timebar{height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:10px}
+.timebar span{display:block;height:100%;width:100%;background:var(--coral);transition:width 1s linear}
+#ans{width:100%;font:inherit;padding:10px 12px;border-radius:12px;border:2px dashed var(--line);background:light-dark(#fff,#1f1d38);color:var(--ink);resize:vertical}
+.yours{background:var(--warm);border-radius:12px;padding:10px 14px;margin-top:12px}
+.tag2{display:block;font:700 12px Nunito,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--soft);margin-bottom:3px}
+.panel2{margin-top:14px;border-top:2px dashed var(--line);padding-top:12px}
+.panel2 h3{margin:0 0 8px}
+.better{background:light-dark(#e3f6ea,#1d3a2a);border-radius:12px;padding:10px 14px;margin:8px 0}
+.changes{margin:6px 0;padding-left:20px}
+.changes .from{text-decoration:line-through;opacity:.7}.changes .to{font-weight:700;color:var(--green)}
+.changes .why{display:block;font-size:14px;color:var(--soft)}
+.live{color:var(--coral)}
+.live::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--coral);margin-right:6px;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+#review{max-width:820px;width:94vw;max-height:90vh;padding:0;overflow:auto}
+.rv-head{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 20px;background:var(--card);border-bottom:2px solid var(--line)}
+.rv-head h2{margin:0;font-size:clamp(20px,5vw,26px)}
+.rv{padding:6px 20px 24px}
+.rv h3{margin:22px 0 10px}
+.rv .lead{margin:10px 0 0}
+.rv .idea{border:2px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;gap:8px;margin-bottom:10px}
+.rv .idea b{font:600 18px/1.3 Fredoka,sans-serif}
+.rv .ipts{margin:0;padding-left:20px;display:grid;gap:4px;line-height:1.5}
+.rv .say{margin:0;padding:8px 12px;border-radius:12px;background:var(--tint);font-style:italic;line-height:1.5}
+.rv .say .tag{display:block;font:700 12px Nunito,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--soft);margin-bottom:3px;font-style:normal}
+.rv .facts{margin:0;padding-left:20px;display:grid;gap:6px}
+.rv .facts a{color:var(--blue)}
+.rv .vw{list-style:none;border-bottom:1px dashed var(--line);padding:10px 0;display:grid;gap:3px}
+.rv .vw-top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.rv .vw-top b{font:600 19px Fredoka,sans-serif;cursor:pointer}
+.rv .vw-top b:hover{color:var(--blue)}
+.rv .ipa{font-family:"Lucida Sans Unicode","Segoe UI",sans-serif;color:var(--soft);font-size:15px;margin-left:6px}
+.rv .lowf{color:var(--coral);font-weight:700}
+.rv .vw-vi{color:var(--soft);font-size:15px}
+.rv .vw-syn{font-size:15px}
+.rv .vw-ex{font-style:italic;font-size:15px}
+.rv .lbl2{font-weight:700;color:var(--soft)}
+.rv .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.rv .st{background:var(--warm);border-radius:14px;padding:10px 14px}
+.rv .st h4{margin:0 0 6px;font:600 16px Fredoka,sans-serif}
+.rv .st p{margin:0 0 8px}
+.rv .st i{display:block;color:var(--soft)}
+.rv .links{margin:0;padding-left:20px}
+.rv .links a{color:var(--blue);font-weight:700}
+/* Reading: text on one side, exercise on the other */
+.wrap:has(#p1:not([hidden])),.wrap:has(#p2:not([hidden])){max-width:1280px}
+.split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.split-text{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;border-radius:16px}
+@media(max-width:860px){.split{grid-template-columns:minmax(0,1fr)}.split-text{position:static;max-height:none;overflow:visible}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;z-index:30}
+.toast.on{opacity:1}
+dialog{border:0;border-radius:22px;padding:24px;background:var(--card);color:var(--ink);max-width:420px;width:92vw}
+dialog::backdrop{background:rgba(20,18,40,.55)}
+dialog input{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:2px solid var(--line);margin:4px 0 12px;background:light-dark(#fff,#1f1d38);color:var(--ink)}
+.err{color:var(--coral);font-weight:700;min-height:1.4em;margin:0}
+/* Estimated band score (Activity 3) */
+.bandbar{display:grid;gap:6px;justify-items:center;text-align:center;font-size:14px;max-width:240px}
+.bandbar .note{margin:0}
+#bandDlg{max-width:640px;width:94vw;max-height:90vh;overflow:auto}
+.bd-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.bd-head h2{margin:0}
+.band-big{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:14px}
+.band-big .n{font:700 56px/1 Fredoka,sans-serif;background:var(--blue);color:#fff;border-radius:22px;padding:12px 20px}
+.crit{display:grid;gap:10px;margin:0 0 14px;padding:0;list-style:none}
+.crit li{border:2px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:start}
+.crit .b{font:700 28px/1 Fredoka,sans-serif;color:var(--blue);grid-row:span 2}
+.crit h4{margin:0;font-size:17px}.crit p{margin:0;font-size:15px}
+#bandBody h3{margin:12px 0 6px}#bandBody ul{margin:0}
+.blank{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.blank .bn{font:700 13px Fredoka,sans-serif;color:var(--blue)}
+.blank input{width:8.5em;font:inherit;padding:3px 8px;border-radius:9px;border:2px solid var(--line);background:light-dark(#fff,#1f1d38);color:var(--ink)}
+.blank.ok input{border-color:var(--green)} .blank.no input{border-color:var(--coral)}
+.model p{margin:0 0 14px;line-height:1.9}
+.bank{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px;padding:0;list-style:none}
+.bank li{background:var(--tint);border-radius:999px;padding:5px 12px;font-weight:700}
+.cue{background:var(--tint);border-radius:18px;padding:16px 20px}
+.cue h3{margin:0 0 6px}.cue ul{margin:6px 0 0;padding-left:22px}
+.topicbox{margin:0 0 6px}
+.pairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.pairs .card{border:2px solid var(--line);border-radius:18px;padding:12px 16px}
+.pairs h4{margin:10px 0 4px;font:600 16px Fredoka,sans-serif;color:var(--blue)}
+.pq{margin:0;padding-left:22px;display:grid;gap:4px}
+.qcard{border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin:0 0 12px}
+.qcard .qq{font:600 18px/1.4 Fredoka,sans-serif;margin:0 0 8px}
+.sample{margin-top:10px;background:var(--warm);border-radius:14px;padding:12px 14px}
+.sample p{margin:0 0 8px}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 16px}
+.vgrid .vrow{display:grid;gap:4px}
+.vgrid .vrow label{font-weight:700}
+.vgrid .vrow input{width:100%;font:inherit;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:light-dark(#fff,#1f1d38);color:var(--ink)}
+.vgrid .vrow.ok input{border-color:var(--green)} .vgrid .vrow.no input{border-color:var(--coral)}
+.vgrid .vrow .vt{color:var(--soft);font-size:15px}
+.grp{font:600 18px Fredoka,sans-serif;margin:18px 0 8px;color:var(--blue)}
+.clock{font:700 22px Fredoka,sans-serif;background:var(--tint);border-radius:14px;padding:6px 14px}
+.clock.low{background:var(--coral);color:#fff}
+.stagebar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 14px}
+.prep{font:700 54px/1 Fredoka,sans-serif;color:var(--coral);text-align:center;margin:10px 0}
+.qlist{margin:0;padding-left:22px}
+.hl{background:light-dark(#ffe08a,#5a4a10);border-radius:4px;padding:0 2px}
+[hidden]{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="back" href="./">🏠 Home</a>
+    <div class="pills">
+      <button class="pill" id="whoBtn" type="button" title="Go to the lessons homepage">👤 <span id="who">Log in</span></button>
+      <a class="pill" id="wordsLink" href="./#words">★ My words <span class="badge" id="wcount">0</span></a>
+    </div>
+  </div>
+  <h1>🎯 Lesson 5 – IELTS Speaking &amp; Listening</h1>
+  <p class="sub">Learn the topic words, listen and fill in the blanks, talk about a place, then take the 15-minute speaking test with Ms. Dung.</p>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t1" aria-selected="true" data-p="p1">1 · Part 1</button>
+    <button class="tab" role="tab" id="t2" aria-selected="false" data-p="p2">2 · Part 2</button>
+    <button class="tab" role="tab" id="t3" aria-selected="false" data-p="p3">3 · Part 3</button>
+    <button class="tab" role="tab" id="t4" aria-selected="false" data-p="p4">4 · Test practice</button>
+  </div>
+
+  <!-- ===== Part 1 ===== -->
+  <section class="panel" id="p1" role="tabpanel">
+    <h2>Part 1 · Vocabulary and questions</h2>
+    <p class="how">Start with the vocabulary test. Then work with a partner and ask each other the questions. Read the sample answers after you practise.</p>
+
+    <h3>A. Vocabulary test</h3>
+    <p class="how">Write the English words or phrases that match the Vietnamese meanings.</p>
+    <div id="vgrid" class="vgrid"></div>
+    <div class="row"><button class="btn" id="vCheck" type="button">✔ Check my answers</button><span class="score" id="vScore"></span></div>
+    <div id="vWords" hidden><h3>⭐ Save the new words</h3><ul class="words" id="vWordList"></ul></div>
+
+    <h3>B. Ask your partner</h3>
+    <p class="how">Student A asks about Topics 3 and 4. Student B asks about Topics 7 and 8. Take turns.</p>
+    <div class="pairs" id="pairs"></div>
+
+    <h3>C. Sample answers</h3>
+    <p class="how">Read the question, then press <b>Show sample answer</b>. Save the useful words to <b>My words</b>.</p>
+    <div id="samples"></div>
+  </section>
+
+  <!-- ===== Part 2 ===== -->
+  <section class="panel" id="p2" role="tabpanel" hidden>
+    <h2>Part 2 · Listen and fill in the blanks</h2>
+    <div class="cue topicbox">
+      <h3>Cue card</h3>
+      <p style="margin:0"><b>Describe a place you often go to but don't like.</b></p>
+      <p style="margin:6px 0 0">You should say:</p>
+      <ul><li>where it is</li><li>how often you go there</li><li>why you go there</li><li>and explain why you don't like it.</li></ul>
+    </div>
+    <p class="how">Press <b>▶ Listen</b> and write the missing words in the blanks. Use the word bank. Each word is used once.</p>
+    <div class="player">
+      <button class="btn" id="play" type="button">▶ Listen</button>
+      <label>Voice <select class="voiceSel" aria-label="Choose a voice"></select></label>
+      <button class="btn ghost sm" id="tryVoice" type="button">🔈 Try</button>
+      <label>Speed <select id="rate"><option value="0.85">Slower</option><option value="1" selected>Normal</option></select></label>
+      <span class="note" id="listenInfo">Not played yet</span>
+    </div>
+    <p class="note" id="voiceNote"></p>
+    <h3>Word bank</h3>
+    <ul class="bank" id="bank"></ul>
+    <div class="split">
+    <div class="split-ex">
+      <div class="model" id="model"></div>
+      <div class="row"><button class="btn" id="mCheck" type="button">✔ Check my answers</button><span class="score" id="mScore"></span></div>
+    </div>
+    <div class="split-ex" id="fullBox" hidden>
+      <h3 style="margin-top:0">📄 Model answer (complete)</h3>
+      <p class="how">Select any phrase to save it, or press + Save.</p>
+      <div class="transcript sel" id="fullText"></div>
+      <h3>⭐ Useful words and phrases</h3>
+      <ul class="words" id="fullWords"></ul>
+    </div>
+    </div>
+  </section>
+
+  <!-- ===== Part 3 ===== -->
+  <section class="panel" id="p3" role="tabpanel" hidden>
+    <h2>Part 3 · Discussion</h2>
+    <p class="how">Discuss these questions with your partner. Give reasons and examples. Try to speak for at least 30 seconds for each answer.</p>
+    <ol class="qlist" id="p3list"></ol>
+  </section>
+
+  <!-- ===== Part 4: Test practice ===== -->
+  <section class="panel" id="p4" role="tabpanel" hidden>
+    <h2>Part 4 · Test practice</h2>
+    <p class="how">The test lasts <b>15 minutes</b>. It has 3 parts. <b>Part 1:</b> 6 questions from 3 topics – roll the dice, listen, then answer (1 minute each). <b>Part 2:</b> a cue card – 1 minute to prepare, then speak for up to 2 minutes. <b>Part 3:</b> 1 discussion question (1 minute). Your band score appears when you finish the whole test.</p>
+    <div class="stagebar">
+      <span class="clock" id="gClock">15:00</span>
+      <span class="note" id="gStage">Not started</span>
+    </div>
+    <div id="testStage">
+      <div class="rs-card" style="text-align:center">
+        <p class="rs-status">Ready when you are. Use a quiet place and allow the microphone.</p>
+        <div class="row" style="justify-content:center"><button class="btn coral bigbtn" id="startTest" type="button">▶ Start the test</button></div>
+        <label class="note" style="display:flex;gap:6px;align-items:center;justify-content:center;margin-top:12px">Voice <select class="voiceSel" aria-label="Question voice"></select></label>
+      </div>
+    </div>
+    <div class="row" id="testEnd" hidden><button class="btn coral" id="bandBtn" type="button">📊 See my band score</button><span class="note" id="bandNote"></span></div>
+  </section>
+</div>
+
+<dialog id="bandDlg" aria-labelledby="bandTitle">
+  <div class="bd-head"><h2 id="bandTitle">📊 My estimated band score</h2><button class="btn ghost" type="button" id="bandClose">Close</button></div>
+  <div id="bandBody"></div>
+</dialog>
+<div class="toast" id="toast"></div>
+
+<script>window.ROLL_SPEAK_CONFIG = {aiUrl: "https://ielts082026.dothithanhdung.workers.dev"};  // this lesson site's own Worker (AI + Google Sheet)</script>
+<script src="https://ipasslanguagehub.github.io/Ieltsspeakingmsdung/wordsync.js"></script>
+<script src="progsync.js"></script>
+<script src="assign.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const norm = s => String(s).toLowerCase().replace(/[’']/g,"'").replace(/[^a-z0-9:.,'$ ]+/g,' ').replace(/\s+/g,' ').trim();
+const shuffle = a => a.slice().sort(() => Math.random() - .5);
+const PAGE = 'lesson5-ielts-speaking.html';
+
+// ---------- Student login (same as the rest of the lessons site) ----------
+const CLASS_CODE = '082026';
+let student = null;
+try{ const s = JSON.parse(store.get('rs_student')||'null'); if(s && s.name && String(s.cls)===CLASS_CODE && s.auth==='p1') student = s; }catch(e){}
+if(!student){ location.replace('index.html?next='+PAGE); throw new Error('login first'); }
+const bankKey = () => 'rs_vocab_' + (student.name+'|'+student.cls).toLowerCase();
+function bank(){ try{ return JSON.parse(store.get(bankKey())||'[]'); }catch(e){ return []; } }
+function showWho(){ $('who').textContent = student ? student.name : 'Log in'; $('wcount').textContent = student ? bank().length : 0; }
+$('whoBtn').onclick = () => { location.href = 'index.html'; };
+showWho();
+function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),1800); }
+function saveWord(word, vi, example){
+  word = String(word).trim().replace(/^[^\w$]+|[^\w$]+$/g,'');
+  if(!word) return false;
+  const b = bank();
+  if(b.some(x => norm(x.word)===norm(word))){ toast('Already in My words'); return false; }
+  b.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6), word, vi:vi||'', note:'',
+    example:example||'', topic:'Lesson 5 – IELTS Speaking', added:Date.now(), box:1, due:Date.now(), right:0, wrong:0});
+  if(window.WordSync) WordSync.commit(student, b); else store.set(bankKey(), JSON.stringify(b)); showWho(); toast('★ Saved: '+word); return true;
+}
+function sentenceWith(text, w){
+  const sents = String(text).replace(/\s+/g,' ').match(/[^.!?]+[.!?]+["”]?/g) || [];
+  return (sents.find(s => norm(s).includes(norm(w))) || '').trim();
+}
+function saveBtns(list, ctx){
+  return '<ul class="words">' + list.map(([w,vi]) => `<li><span><b>${esc(w)}</b>${vi?` <span class="vi">– ${esc(vi)}</span>`:''}</span><button class="btn sm" type="button" data-w="${esc(w)}" data-vi="${esc(vi||'')}" data-ex="${esc(sentenceWith(ctx, w))}">+ Save</button></li>`).join('') + '</ul>';
+}
+document.addEventListener('click', e => { const b = e.target.closest('button[data-w]'); if(b && saveWord(b.dataset.w, b.dataset.vi, b.dataset.ex)) b.textContent = '✓ Saved'; });
+if(window.WordSync) WordSync.watch(showWho);
+window.addEventListener('focus', showWho);
+
+// ---------- Tabs ----------
+const TAB_OF = {part1:'t1', part2:'t2', part3:'t3', test:'t4'};
+const openHash = () => { const t = TAB_OF[location.hash.slice(1)]; if(t) $(t).click(); };
+window.addEventListener('load', openHash); window.addEventListener('hashchange', openHash);
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x => { x.setAttribute('aria-selected', x===t); $(x.dataset.p).hidden = x!==t; });
+  stopTalk(); if(t.dataset.p !== 'p4' && testRunning()) { /* keep the test running in the background */ }
+});
+
+// =================== Data ===================
+// Part 1 topics. Each question: useful vocabulary ("en=vi; ...") and sample answer(s).
+const TOPICS = ["Topic 3 · Computers / Tablets","Topic 4 · Collecting things","Topic 7 · Being polite","Topic 8 · Shoes"];
+const P1 = [
+ {t:0, q:"How often do you use a computer?", v:"on a daily basis=hằng ngày; complete assignments=hoàn thành bài tập; scroll through social media=lướt mạng xã hội; limit screen time=hạn chế thời gian sử dụng thiết bị; eye strain=tình trạng mỏi mắt",
+  a:["I use a computer on a daily basis, mainly to complete assignments and scroll through social media platforms such as YouTube and Threads. However, I try to limit my screen time because spending too much time in front of a screen can cause eye strain."]},
+ {t:0, q:"In what situations would you use a computer?", v:"look up information=tra cứu thông tin; do research=tìm kiếm, nghiên cứu thông tin; prepare presentations=chuẩn bị bài thuyết trình; access online resources=truy cập tài liệu trực tuyến; for entertainment purposes=nhằm mục đích giải trí; unwind=thư giãn",
+  a:["I normally use a computer when I need to do research, look up information or prepare presentations for school. It's also useful for accessing online resources. Apart from studying, I use it for entertainment purposes, such as playing games or listening to music to unwind after a long day at school."]},
+ {t:0, q:"When was the first time you used a computer?", v:"at an early age=khi còn nhỏ; primary school=trường tiểu học; be fascinated by=bị cuốn hút bởi; basic computer skills=kỹ năng máy tính cơ bản",
+  a:["I first used a computer at quite an early age, when I was in primary school. I was probably seven at the time. I was fascinated by computer games, and my father taught me some basic computer skills."]},
+ {t:0, q:"In what situations would it be difficult for you to use a computer?", v:"unstable Internet connection=kết nối mạng không ổn định; technical problems=sự cố kỹ thuật; power cut=mất điện; break down=bị hỏng",
+  a:["I'd find it difficult to use a computer if there was an unstable Internet connection or a power cut. Also, when my computer breaks down, I usually have to ask someone for help because I'm not very good at dealing with technical problems."]},
+ {t:0, q:"Do you prefer using a computer or a tablet?", v:"portable=dễ mang theo; user-friendly=dễ sử dụng; larger screen=màn hình lớn hơn; physical keyboard=bàn phím vật lý; multitasking=làm nhiều việc cùng lúc",
+  a:["Although tablets are more portable and user-friendly, I prefer using a computer. It has a larger screen and a physical keyboard, which makes it more suitable for studying and multitasking."]},
+ {t:1, q:"Do you collect things?", v:"have a collection of=có một bộ sưu tập; souvenirs=đồ lưu niệm; be fond of=yêu thích; a rewarding hobby=một sở thích bổ ích; take up space=chiếm không gian; spend money on=tiêu tiền vào; unnecessary items=những đồ vật không cần thiết",
+  a:["Yes: Yes, I do. I have a collection of souvenirs from different places I've visited. I'm particularly fond of collecting fridge magnets because each one reminds me of a memorable trip. I find it quite a rewarding hobby.","No: Not really. I think collecting things can be quite expensive, and the items can take up a lot of space in my room. I'd rather spend money on travelling or other meaningful experiences than on unnecessary items."]},
+ {t:1, q:"Are there any things you have kept from your childhood?", v:"childhood memories=kỷ niệm tuổi thơ; sentimental value=giá trị tinh thần; remind somebody of=gợi ai nhớ về; hold on to=giữ lại, không muốn bỏ đi",
+  a:["Yes, I still have a teddy bear that my mother gave me on my fifth birthday. It has great sentimental value because it reminds me of my childhood. It brings back a lot of happy childhood memories, so I'll probably hold on to it for many years."]},
+ {t:1, q:"Where do you usually keep the things you need?", v:"essential items=đồ dùng thiết yếu; keep things organised=sắp xếp đồ đạc gọn gàng; within easy reach=trong tầm tay; drawer=ngăn kéo",
+  a:["I usually keep my essential items in a drawer next to my study desk so that they're within easy reach. I prefer to keep things organised because it saves me a lot of time when I'm looking for something."]},
+ {t:1, q:"What did you like to collect when you were a child?", v:"trading cards=thẻ sưu tầm; exchange something with somebody=trao đổi thứ gì với ai; a sense of achievement=cảm giác đạt được thành tựu; have little interest in=ít hứng thú với; outdoor activities=các hoạt động ngoài trời; appealing=hấp dẫn",
+  a:["Positive: When I was younger, I was really into collecting stickers and trading cards. I often exchanged them with my classmates, and completing a whole set gave me a sense of achievement.","Negative: To be honest, I didn't collect anything in particular when I was a child. I had little interest in collecting things and preferred spending my time on outdoor activities. Playing football with my friends was much more appealing to me."]},
+ {t:1, q:"Do you know anyone who likes collecting things?", v:"a passionate collector=người đam mê sưu tầm; be keen on=yêu thích; rare items=đồ vật quý hiếm; build up a collection=dần xây dựng bộ sưu tập",
+  a:["Yes, one of my classmates is a passionate collector of comic books. He's particularly keen on finding rare items. Over the past few years, he's managed to build up quite an impressive collection."]},
+ {t:2, q:"Do you consider yourself a polite person?", v:"well-mannered=lễ phép; respectful=biết tôn trọng; considerate=biết quan tâm đến người khác; interrupt somebody=ngắt lời ai đó",
+  a:["Yes, I'd say I'm fairly well-mannered. I always try to be respectful and considerate towards others. For example, I avoid interrupting people when they're speaking, even if I disagree with them."]},
+ {t:2, q:"How did you learn to be polite as a child?", v:"learn by example=học qua tấm gương; good manners=cách cư xử tốt; behave properly=cư xử đúng mực; form good habits=hình thành thói quen tốt",
+  a:["I mainly learned by example. My parents always demonstrated good manners and encouraged me to behave properly in public. They also taught me to say please and thank you, which helped me form good habits from an early age."]},
+ {t:2, q:"Who taught you to be polite when you were young?", v:"upbringing=sự giáo dục từ nhỏ; role model=tấm gương; look up to=kính trọng, ngưỡng mộ; set a good example=làm gương tốt",
+  a:["I'd say my mother played the biggest role in my upbringing. She's always been a wonderful role model and someone I really look up to. Rather than simply telling me what to do, she always set a good example."]},
+ {t:2, q:"Do you think being polite is very important?", v:"show respect=thể hiện sự tôn trọng; make a good impression=tạo ấn tượng tốt; maintain good relationships=duy trì các mối quan hệ tốt; get along with=hòa thuận với",
+  a:["Absolutely. Being polite is a simple way to show respect and make a good impression on others. It also helps us get along with different kinds of people and maintain good relationships in our daily lives."]},
+ {t:2, q:"Are people in your country generally polite?", v:"social norms=chuẩn mực xã hội; cultural values=giá trị văn hóa; respect the elderly=kính trọng người lớn tuổi; friendly and welcoming=thân thiện và hiếu khách",
+  a:["Generally speaking, yes. Vietnamese people tend to be friendly and welcoming, especially towards visitors. We're also taught to respect the elderly from a young age. This is an important social norm that reflects our traditional cultural values."]},
+ {t:3, q:"Do you like buying shoes? How often?", v:"shop for shoes=mua giày; once in a while=thỉnh thoảng; wear out=bị mòn, hỏng do sử dụng; reasonably priced=có giá cả hợp lý",
+  a:["Not particularly. I only shop for shoes once in a while, perhaps two or three times a year. I usually buy a new pair when my old ones wear out, and I tend to choose something that's reasonably priced."]},
+ {t:3, q:"What is your favourite type of shoes?", v:"trainers=giày thể thao; lightweight=nhẹ; durable=bền; versatile=đa năng, dễ kết hợp; suitable for=phù hợp với",
+  a:["I'd definitely go for trainers because they're comfortable, lightweight and fairly durable. They're also incredibly versatile, so they're suitable for both school and outdoor activities."]},
+ {t:3, q:"Have you ever bought shoes online?", v:"place an order=đặt hàng; try on=thử giày, quần áo; customer reviews=đánh giá của khách hàng; get the wrong size=mua nhầm kích cỡ",
+  a:["Yes, a couple of times. I usually read the customer reviews carefully before placing an order. However, the main disadvantage is that you can't try on the shoes beforehand, so there's always a risk of getting the wrong size."]},
+ {t:3, q:"Do you know anyone who likes to buy a lot of shoes?", v:"fashion-conscious=quan tâm đến thời trang; follow fashion trends=theo xu hướng thời trang; have a weakness for=đặc biệt yêu thích; branded shoes=giày có thương hiệu; excessive=quá mức",
+  a:["Yes, my older sister is quite fashion-conscious and loves to follow the latest fashion trends. She has a weakness for branded shoes and probably owns more than twenty pairs, which I think is a bit excessive."]},
+ {t:3, q:"Do you prefer comfortable shoes or fashionable shoes?", v:"prioritise comfort over style=ưu tiên sự thoải mái hơn kiểu dáng; practical=thiết thực; stylish=hợp thời trang; go well with=kết hợp hài hòa với; everyday wear=việc sử dụng hằng ngày",
+  a:["I definitely prioritise comfort over style, especially because I spend a lot of time walking. Although stylish shoes may go well with my outfits, I think comfortable shoes are much more practical for everyday wear."]}
+].map(x => ({...x, v: x.v.split(/;\s*/).map(p => { const i = p.indexOf('='); return [p.slice(0,i).trim(), p.slice(i+1).trim()]; })}));
+
+// Vocabulary test (Vietnamese → English). "ok" = every accepted answer.
+const VOC = [
+ ["lướt mạng xã hội",["scroll through social media","browse social media","scroll through social networking sites"]],
+ ["tra cứu thông tin",["look up information","search for information","find information","look for information"]],
+ ["nhằm mục đích giải trí",["for entertainment purposes","for entertainment","for recreational purposes","for fun"]],
+ ["kết nối mạng không ổn định",["unstable Internet connection","unreliable Internet connection","inconsistent Internet connection"]],
+ ["dễ sử dụng",["user-friendly","easy to use","simple to use","easy to operate"]],
+ ["giá trị tinh thần",["sentimental value","emotional value"]],
+ ["chiếm không gian",["take up space","occupy space","use up space"]],
+ ["cảm giác đạt được thành tựu",["a sense of achievement","a sense of accomplishment"]],
+ ["trong tầm tay",["within easy reach","within reach","close at hand","within arm's reach"]],
+ ["dần xây dựng bộ sưu tập",["build up a collection","build a collection","develop a collection","gradually expand a collection"]],
+ ["tạo ấn tượng tốt",["make a good impression","create a good impression","leave a good impression","make a positive impression"]],
+ ["kính trọng, ngưỡng mộ",["look up to","admire","respect","have great respect for"]],
+ ["biết quan tâm đến người khác",["considerate","thoughtful","caring","mindful of others"]],
+ ["duy trì các mối quan hệ tốt",["maintain good relationships","maintain positive relationships","keep good relationships"]],
+ ["chuẩn mực xã hội",["social norms","societal norms","social conventions","social standards"]],
+ ["có giá cả hợp lý",["reasonably priced","affordable","inexpensive","fairly priced","not too expensive"]],
+ ["bị mòn, hỏng do sử dụng",["wear out","become worn out","get worn out","become worn through use"]],
+ ["quan tâm đến thời trang",["fashion-conscious","fashion-minded","interested in fashion","keen on fashion"]],
+ ["thử giày, quần áo",["try on","try something on","try on clothes/shoes"]],
+ ["ưu tiên sự thoải mái hơn kiểu dáng",["prioritise comfort over style","prioritize comfort over style","put comfort before style","value comfort more than style","prefer comfort to style"]]
+];
+
+// Part 2: model answer with blanks {1}…{15}. Word bank = the 15 answers.
+const MODEL = [
+ "Well, the place I'd like to talk about is an English language centre where I've been taking an IELTS {1}. It's located in the town centre, about a fifteen-minute drive from my house.",
+ "I normally go there twice a week, and each lesson lasts around two hours. I've been attending this class for nearly a year to prepare for the IELTS exam that I'm taking today.",
+ "Although I'm {2} the benefits of learning English, I don't particularly enjoy going there for several reasons.",
+ "First of all, I have a pretty {3} at school. By the time I finish my regular lessons, I'm already {4}. However, instead of going home to relax, I have to attend another two-hour class. Sometimes, I find it difficult to {5} the {6} of the lessons, especially when we practise Reading and Listening.",
+ "Another reason is the {7}. Our teacher usually gives us several practice tests and vocabulary exercises, so I often have to {8} late to complete my homework. As a result, I {9} have any time for my hobbies or friends.",
+ "{10}, I know that all this hard work has been {11}. My teacher has been incredibly {12}, and my English has improved {13} since I joined the class.",
+ "There have been several occasions when I felt like {14}, but I kept reminding myself of my goal. Now that I'm actually taking the IELTS exam, I really hope that all the time and effort I've {15} will be worth it."
+];
+const BLANK = ["preparation course","fully aware of","hectic schedule","exhausted","keep up with","pace","heavy workload","stay up","hardly","Having said that","worthwhile","supportive","considerably","giving up","invested"];
+const MODEL_FULL = MODEL.map(p => p.replace(/\{(\d+)\}/g, (m,n) => BLANK[n-1]));
+const KEY_PHRASES = ["preparation course","fully aware of","hectic schedule","keep up with the pace","heavy workload","stay up","having said that","worthwhile","supportive","considerably","giving up","invested"];
+
+// Part 3 discussion questions (for the Part 4 test, one is picked at random)
+const P3 = ["Why do some people get bored easily?","What kinds of places do young people enjoy visiting?","Do people have different ideas of what is interesting?","How can tourist attractions become more appealing?","Is it important to try new experiences?","Do people today have less patience than in the past?"];
+const CUE = {title:"Describe a place you often go to but don't like", points:["Where it is","How often you go there","Why you go there","And explain why you don't like it."]};
+
+// =================== Part 1 ===================
+$('vgrid').innerHTML = VOC.map(([vi],i) => `<div class="vrow" id="vr${i}"><label for="vi${i}">${i+1}. <span class="vt">${esc(vi)}</span></label><input id="vi${i}" autocomplete="off"></div>`).join('');
+let vTries = 0;
+$('vCheck').onclick = () => {
+  vTries++; let n = 0; const lastAns = [];
+  VOC.forEach(([vi, ok], i) => {
+    const v = norm($('vi'+i).value), good = !!v && ok.some(k => norm(k) === v), row = $('vr'+i);
+    if(good) n++;
+    row.className = 'vrow ' + (good ? 'ok' : 'no');
+    if(!good && vTries >= 2){ $('vi'+i).value = ok[0]; }
+    lastAns.push({q: 'V'+(i+1), s: vi, a: $('vi'+i).value.trim(), ok: good, c: ok[0]});
+  });
+  window.Assign && Assign.report('lesson5:vocab', n, VOC.length, lastAns);
+  $('vScore').textContent = n + ' / ' + VOC.length + (n===VOC.length ? ' 🎉' : vTries >= 2 ? ' – answers shown' : ' – fix the red ones and check again');
+  $('vCheck').textContent = vTries >= 1 ? '✔ Check again' : '✔ Check my answers';
+  if(n >= 1){ $('vWords').hidden = false; $('vWordList').innerHTML = saveBtns(VOC.map(([vi,ok]) => [ok[0], vi]), VOC.map(x=>x[1][0]).join('. ')); }
+};
+$('pairs').innerHTML = [[0,1],[2,3]].map(ts => `<div class="card"><h3 style="margin-top:0">${ts[0]===0 ? 'Student A' : 'Student B'}</h3>` + ts.map(t => `<h4>${TOPICS[t]}</h4><ol class="pq">` + P1.filter(x => x.t===t).map(x => `<li>${esc(x.q)}</li>`).join('') + '</ol>').join('') + '</div>').join('');
+$('samples').innerHTML = TOPICS.map((tn,t) => `<h3 class="grp">${esc(tn)}</h3>` + P1.filter(x => x.t===t).map(x => `<div class="qcard"><p class="qq">${esc(x.q)}</p>`
+  + `<ul class="words">${x.v.map(([w,vi]) => `<li><span><b>${esc(w)}</b> <span class="vi">– ${esc(vi)}</span></span></li>`).join('')}</ul>`
+  + `<button class="btn ghost sm samp" type="button">📄 Show sample answer</button>`
+  + `<div class="sample" hidden>${x.a.map(a => { const lab = /^(Yes|No|Positive|Negative): /.exec(a); const txt = lab ? a.slice(lab[0].length) : a; return `<p>${lab ? '<b>'+lab[1]+':</b> ' : ''}<span class="sel">${hlText(txt, x.v.map(p=>p[0]))}</span></p>`; }).join('')}`
+  + `${saveBtns(x.v, x.a.join(' '))}</div></div>`).join('')).join('');
+$('samples').onclick = e => { const b = e.target.closest('.samp'); if(!b) return; const box = b.nextElementSibling; box.hidden = !box.hidden; b.textContent = box.hidden ? '📄 Show sample answer' : '🙈 Hide sample answer'; };
+function hlText(text, phrases){
+  const ps = phrases.slice().sort((a,b)=>b.length-a.length).map(p => p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+  return ps.length ? esc(text).replace(new RegExp('(' + ps.map(p=>esc(p)).join('|') + ')','gi'), '<span class="hl">$1</span>') : esc(text);
+}
+
+// =================== Voices (shared) ===================
+let voices = [];
+const MALE = /andrew|brian|guy|christopher|eric|roger|steffan|ryan|thomas|daniel|\bmale\b|david|mark|george|liam|william|connor|mitchell|wayne|james|oliver|arthur|alex|aaron/i;
+const quality = v => (/natural|neural/i.test(v.name) ? 10 : /online|enhanced|premium/i.test(v.name) ? 7 : /google/i.test(v.name) ? 5 : 0) + (/en[-_](gb|us)/i.test(v.lang) ? 1 : 0);
+function loadVoices(){
+  voices = (window.speechSynthesis ? speechSynthesis.getVoices() : []).filter(v => /^en[-_]/i.test(v.lang));
+  voices.sort((a,b) => quality(b)-quality(a) || a.name.localeCompare(b.name));
+  const saved = store.get('l5_voice'), chosen = voices.find(v => v.name===saved) || voices[0];
+  const html = !voices.length ? '<option value="">(no English voice found)</option>' : voices.map(v => `<option value="${esc(v.name)}"${v===chosen?' selected':''}>${esc(v.name.replace(/^(Microsoft|Google|Apple)\s+/i,'').replace(/\s*Online\s*\(Natural\)\s*/i,' '))}</option>`).join('');
+  document.querySelectorAll('.voiceSel').forEach(s => s.innerHTML = html);
+}
+document.querySelectorAll('.voiceSel').forEach(s => s.onchange = e => { store.set('l5_voice', e.target.value); document.querySelectorAll('.voiceSel').forEach(x => x.value = e.target.value); stopTalk(); });
+if(window.speechSynthesis){ speechSynthesis.onvoiceschanged = loadVoices; } loadVoices();
+function pickVoice(){ const n = document.querySelector('.voiceSel') && document.querySelector('.voiceSel').value; return voices.find(v => v.name===n) || voices[0] || null; }
+function speak(text, rate){
+  if(!window.speechSynthesis) return false;
+  const u = new SpeechSynthesisUtterance(text), v = pickVoice(); if(v){ u.voice = v; u.lang = v.lang; } else u.lang = 'en-GB';
+  u.rate = rate || 1; speechSynthesis.speak(u); return true;
+}
+let talking = false, keepAlive = null;
+function stopTalk(){ talking = false; clearInterval(keepAlive); if(window.speechSynthesis) speechSynthesis.cancel(); $('play').textContent = '▶ Listen'; }
+$('tryVoice').onclick = () => { stopTalk(); speak("Hi, my name's Ms. Dung. Let's practise together.", 1); };
+
+// =================== Part 2: listen and fill ===================
+$('bank').innerHTML = BLANK.slice().sort((a,b)=>a.localeCompare(b)).map(w => `<li>${esc(w)}</li>`).join('');
+$('model').innerHTML = MODEL.map(p => '<p>' + esc(p).replace(/\{(\d+)\}/g, (m,n) => `<span class="blank"><span class="bn">${n}</span><input data-i="${n-1}" autocomplete="off" aria-label="Blank ${n}"></span>`) + '</p>').join('');
+$('play').onclick = () => {
+  if(!window.speechSynthesis) return toast('Please open this page in Chrome or Edge to listen.');
+  if(talking){ stopTalk(); return; }
+  speechSynthesis.cancel(); talking = true; $('play').textContent = '⏹ Stop';
+  MODEL_FULL.forEach((t,i) => { const u = new SpeechSynthesisUtterance(t), v = pickVoice(); if(v){ u.voice = v; u.lang = v.lang; } else u.lang = 'en-GB';
+    u.rate = +document.getElementById('rate').value; if(i === MODEL_FULL.length-1) u.onend = () => { if(talking) stopTalk(); }; speechSynthesis.speak(u); });
+  clearInterval(keepAlive);
+  keepAlive = setInterval(() => { if(!talking) return clearInterval(keepAlive); if(speechSynthesis.speaking && !speechSynthesis.paused){ speechSynthesis.pause(); speechSynthesis.resume(); } }, 10000);
+};
+let mTries = 0;
+$('mCheck').onclick = () => {
+  mTries++; let n = 0; const lastAns = [];
+  document.querySelectorAll('#model input').forEach(inp => {
+    const i = +inp.dataset.i, good = norm(inp.value) === norm(BLANK[i]), box = inp.parentElement;
+    if(good) n++;
+    box.className = 'blank ' + (good ? 'ok' : 'no');
+    if(!good && mTries >= 2) inp.value = BLANK[i];
+    lastAns.push({q: i+1, s: 'blank '+(i+1), a: inp.value.trim(), ok: good, c: BLANK[i]});
+  });
+  window.Assign && Assign.report('lesson5:listening', n, BLANK.length, lastAns);
+  $('mScore').textContent = n + ' / ' + BLANK.length + (n===BLANK.length ? ' 🎉' : mTries >= 2 ? ' – answers shown in red blanks' : ' – listen again and fix the red ones');
+  $('mCheck').textContent = mTries >= 1 ? '✔ Check again' : '✔ Check my answers';
+  if(n === BLANK.length) showFull();
+};
+function showFull(){
+  $('fullBox').hidden = false;
+  $('fullText').innerHTML = MODEL_FULL.map(p => `<p>${hlText(p, KEY_PHRASES)}</p>`).join('');
+  $('fullWords').innerHTML = saveBtns(KEY_PHRASES.map(w => [w, '']), MODEL_FULL.join(' '));
+}
+
+// =================== Part 3 ===================
+$('p3list').innerHTML = P3.map(q => `<li style="margin:0 0 12px;font:600 19px/1.4 Fredoka,sans-serif">${esc(q)}</li>`).join('');
+
+// =================== Part 4: timed test (15 minutes) ===================
+const AI_URL = window.ROLL_SPEAK_CONFIG.aiUrl;
+const TEST_SECS = 15 * 60, P1_SECS = 60, PREP_SECS = 60, P2_SECS = 120, P3_SECS = 60;
+const PIPS = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+function drawDie(n){ const d = $('die'); if(!d) return; d.innerHTML = Array.from({length:9},(_,i)=>`<i class="${(PIPS[n]||[]).includes(i)?'on':''}"></i>`).join(''); d.setAttribute('aria-label', n ? 'Dice: '+n : 'Dice'); }
+const fmt = s => Math.floor(s/60) + ':' + String(s%60).padStart(2,'0');
+let T = null, gTimer = null, runId = 0, recOn = false, rec = null, ansTimer = null, prepTimer = null;
+const testRunning = () => !!(T && T.running);
+
+function buildStages(){
+  const topics = shuffle([0,1,2,3]).slice(0,3);
+  const p1 = shuffle(topics.flatMap(t => shuffle(P1.filter(x => x.t===t)).slice(0,2)));
+  return [...p1.map(x => ({kind:'p1', q:x.q})), {kind:'p2', cue:CUE}, {kind:'p3', q:shuffle(P3)[0]}];
+}
+function renderClock(){
+  if(!T) return;
+  const left = Math.max(0, TEST_SECS - Math.round((Date.now() - T.t0)/1000));
+  $('gClock').textContent = fmt(left); $('gClock').classList.toggle('low', left <= 60);
+  if(left <= 0 && T.running) finishTest(true);
+}
+function startTest(){
+  stopTalk(); clearAll();
+  T = {stages: buildStages(), i: 0, answers: [], t0: Date.now(), running: true};
+  clearInterval(gTimer); gTimer = setInterval(renderClock, 1000); renderClock();
+  stage();
+}
+function clearAll(){ runId++; clearInterval(ansTimer); ansTimer = null; clearInterval(prepTimer); prepTimer = null; stopRec(); if(window.speechSynthesis) speechSynthesis.cancel(); }
+function stage(){
+  if(!T || !T.running) return;
+  const st = T.stages[T.i];
+  if(!st) return finishTest(false);
+  const n = T.i + 1, total = T.stages.length;
+  $('gStage').textContent = st.kind==='p1' ? `Part 1 · question ${n} of ${total-2}` : st.kind==='p2' ? 'Part 2 · cue card' : 'Part 3 · discussion';
+  if(st.kind === 'p1') stageP1(st, n);
+  else if(st.kind === 'p2') stageP2(st);
+  else stageP3(st);
+}
+const recUI = `<div id="rsRec" hidden>
+  <div class="timebar"><span id="timeFill"></span></div>
+  <p class="rs-status" id="micStatus"></p>
+  <textarea id="ans" readonly rows="4" placeholder="Your words will appear here while you speak…"></textarea>
+  <div class="row"><button class="btn" id="stopAns" type="button">⏹ I've finished</button><span class="score" id="timeLeft"></span></div>
+</div>`;
+function stageP1(st, n){
+  const total = T.stages.filter(s => s.kind==='p1').length;
+  $('testStage').innerHTML = `<div class="rs-card">
+    <p class="rs-status" id="rsStatus">Part 1 · question ${n} of ${total}. Roll the dice to hear the question.</p>
+    <div class="rs-dice"><div class="die" id="die" aria-live="polite"></div>
+      <button class="btn bigbtn" id="rollBtn" type="button">🎲 Roll the dice</button></div>
+    <div id="rsQ" hidden>
+      <div class="row"><button class="btn ghost" id="again" type="button">🔁 Listen again</button>
+        <button class="btn ghost" id="showQ" type="button" disabled title="Listen two times first">💡 Show the question</button>
+        <span class="note" id="listenCount"></span></div>
+      <p class="qtext" id="qText" hidden></p>
+      <div class="row"><button class="btn coral bigbtn" id="startAns" type="button">🎤 Start answering</button></div>
+    </div>
+    ${recUI}
+  </div>`;
+  drawDie(5);
+  let listens = 0, rolled = false;
+  const say = () => { stopTalk(); if(!speak(st.q, 0.95)){ $('rsStatus').textContent = 'This browser cannot read the question aloud. Please use Chrome or Edge.'; return; } listens++; $('listenCount').textContent = 'Listened ' + listens + (listens===1?' time':' times'); $('showQ').disabled = listens < 2; };
+  $('rollBtn').onclick = () => {
+    if(rolled) return; rolled = true; $('rollBtn').disabled = true;
+    const die = $('die'); die.classList.remove('spin'); void die.offsetWidth; die.classList.add('spin');
+    let k = 0; const shuffleT = setInterval(() => drawDie(1 + (k++ % 6)), 90);
+    const my = runId;
+    setTimeout(() => {
+      clearInterval(shuffleT); if(my !== runId) return;
+      drawDie(1 + Math.floor(Math.random()*6));
+      $('rollBtn').hidden = true; $('rsQ').hidden = false; $('qText').hidden = true; $('qText').textContent = st.q;
+      $('rsStatus').textContent = '🎧 Listen to the question…'; say();
+    }, 700);
+  };
+  $('again').onclick = say;
+  $('showQ').onclick = () => { $('qText').hidden = false; };
+  $('startAns').onclick = () => { $('rsQ').hidden = true; $('rsRec').hidden = false; $('qText').hidden = true; startRecording(P1_SECS, st, () => {}); };
+}
+function stageP2(st){
+  $('testStage').innerHTML = `<div class="rs-card">
+    <p class="rs-status" id="rsStatus">Part 2 · cue card</p>
+    <div class="cue"><h3>${esc(st.cue.title)}</h3><p style="margin:0">You should say:</p><ul>${st.cue.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul></div>
+    <div id="prepBox">
+      <p class="note">You have 1 minute to prepare. You can make notes on paper.</p>
+      <div class="prep" id="prepLeft">1:00</div>
+      <div class="row"><button class="btn" id="skipPrep" type="button">Skip preparation → speak now</button></div>
+    </div>
+    ${recUI}
+  </div>`;
+  const my = runId; let left = PREP_SECS; $('prepLeft').textContent = fmt(left);
+  const goSpeak = () => { clearInterval(prepTimer); prepTimer = null; if(my !== runId) return; $('prepBox').hidden = true; $('rsStatus').textContent = '🎤 Speak now for up to 2 minutes.'; $('rsRec').hidden = false; startRecording(P2_SECS, st, () => {}); };
+  prepTimer = setInterval(() => { left--; $('prepLeft').textContent = fmt(Math.max(0,left)); if(left <= 0) goSpeak(); }, 1000);
+  $('skipPrep').onclick = goSpeak;
+}
+function stageP3(st){
+  $('testStage').innerHTML = `<div class="rs-card">
+    <p class="rs-status" id="rsStatus">Part 3 · discussion. Listen to the question.</p>
+    <p class="qtext" id="qText">${esc(st.q)}</p>
+    <div class="row"><button class="btn ghost" id="again3" type="button">🔁 Listen again</button>
+      <button class="btn coral bigbtn" id="startAns" type="button">🎤 Start answering</button></div>
+    ${recUI}
+  </div>`;
+  const say = () => speak(st.q, 0.95);
+  $('again3').onclick = say; say();
+  $('startAns').onclick = () => { $('again3').hidden = true; $('startAns').hidden = true; $('rsRec').hidden = false; $('rsStatus').textContent = '🎤 Answer the question out loud.'; startRecording(P3_SECS, st, () => {}); };
+}
+// ----- recording one answer, then move to the next stage -----
+function micMsg(t){ const m = $('micStatus'); if(m) m.textContent = t; }
+function startRec(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ micMsg('Speech-to-text does not work in this browser. Please open the page in Google Chrome or Microsoft Edge.'); return false; }
+  let base = '', fails = 0;
+  try{
+    rec = new SR(); rec.lang = 'en-US'; rec.continuous = true; rec.interimResults = true;
+    rec.onresult = ev => { let fin = '', part = ''; for(let i=ev.resultIndex;i<ev.results.length;i++){ const r = ev.results[i]; r.isFinal ? fin += r[0].transcript+' ' : part += r[0].transcript; }
+      if(fin) base = (base+' '+fin).replace(/\s+/g,' ').trim(); if($('ans')) $('ans').value = (base+' '+part).trim(); };
+    rec.onerror = ev => { const c = ev && ev.error || '';
+      if(c==='not-allowed') micMsg('The microphone is blocked. Click the 🔒 or 🎤 icon in the address bar, allow the microphone, then press 🎤 Start answering again.');
+      else if(c==='audio-capture') micMsg('No microphone found. Check it is plugged in.');
+      else if(c==='service-not-allowed' || ((c==='network' || c==='language-not-supported') && ++fails >= 2)) micMsg('Speech-to-text does not work in this browser. Please use Google Chrome or Microsoft Edge.'); };
+    rec.onend = () => { if(recOn && rec){ setTimeout(() => { if(recOn && rec){ try{ rec.start(); }catch(e){} } }, 250); } };
+    rec.start(); recOn = true; micMsg('Listening… speak now');
+    return true;
+  }catch(e){ micMsg('Could not start the microphone. Please use Chrome or Edge.'); return false; }
+}
+function stopRec(){ recOn = false; if(rec){ const r = rec; rec = null; try{ r.stop(); }catch(e){} } }
+function startRecording(secs, st, done){
+  const my = runId; startRec();
+  const fill = $('timeFill'); let left = secs, t0 = Date.now();
+  if(fill){ fill.style.transition = 'none'; fill.style.width = '100%'; void fill.offsetWidth; fill.style.transition = ''; }
+  $('timeLeft').textContent = left + 's';
+  clearInterval(ansTimer);
+  ansTimer = setInterval(() => {
+    if(my !== runId) return clearInterval(ansTimer);
+    left--; $('timeLeft').textContent = Math.max(0,left) + 's'; if(fill) fill.style.width = Math.max(0, left/secs*100) + '%';
+    if(left <= 0) endAnswer(st, t0, secs);
+  }, 1000);
+  $('stopAns').onclick = () => endAnswer(st, t0, secs);
+}
+function endAnswer(st, t0, secs){
+  if(!ansTimer) return; clearInterval(ansTimer); ansTimer = null;
+  const my = runId;
+  setTimeout(() => {
+    if(my !== runId) return;
+    stopRec();
+    const said = ($('ans') ? $('ans').value : '').trim();
+    const speakSecs = Math.min(secs, Math.max(1, Math.round((Date.now()-t0)/1000)));
+    T.answers.push({q: st.q || (st.cue && st.cue.title), a: said, secs: speakSecs, part: st.kind});
+    const n = T.answers.length;
+    try{ sendLog({type:'attempt', id:'l5-'+Date.now().toString(36), name:student.name, cls:student.cls, topic:'Lesson 5 Test', group:'Lesson 5 – IELTS Speaking test',
+      question: st.q || st.cue.title, listens:0, hint:false, thinkSecs:0, speakSecs, limitSecs:secs, words:said.split(/\s+/).filter(Boolean).length, answer: said || '(no answer)'}); }catch(e){}
+    T.i++;
+    stage();
+  }, 600);
+}
+function finishTest(timeUp){
+  if(!T) return;
+  T.running = false; clearInterval(gTimer); clearAll();
+  $('gStage').textContent = timeUp ? 'Time is up' : 'Test finished';
+  $('gClock').textContent = timeUp ? '0:00' : $('gClock').textContent;
+  const got = T.answers.filter(x => x.a).length;
+  $('testStage').innerHTML = `<div class="rs-card" style="text-align:center">
+    <p class="rs-status">${timeUp ? '⏰ Time is up. ' : '🎉 Well done! '}You answered ${T.answers.length} of ${T.stages.length} questions.</p>
+    <p class="note">Press <b>See my band score</b> to get your estimate.</p>
+    <div class="row" style="justify-content:center"><button class="btn ghost" id="newTest" type="button">🔁 Take a new test</button></div></div>`;
+  $('newTest').onclick = () => { $('testEnd').hidden = true; $('testStage').innerHTML = $('testStage').dataset.start || ''; startTest(); };
+  $('testEnd').hidden = false; $('bandNote').textContent = got >= 3 ? '' : 'Answer at least 3 questions to get a band score.';
+  $('bandBtn').disabled = got < 3;
+}
+$('startTest').onclick = startTest;
+$('bandBtn').onclick = getBand;
+$('bandClose').onclick = () => $('bandDlg').close();
+
+function sendLog(data){ return fetch(AI_URL+'/log', {method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify(data), keepalive:true}).catch(()=>{}); }
+const LIMIT_MSG_BAND = 'The free AI limit is used up. Please use this function (See my band score) tomorrow.';
+async function getBand(){
+  const answers = T ? T.answers.filter(x => x.a) : [];
+  const body = $('bandBody'); $('bandDlg').showModal();
+  if(answers.length < 3){ body.innerHTML = '<p>Please answer at least 3 questions in the test first.</p>'; return; }
+  body.innerHTML = '<p class="rs-status">🧑‍⚖️ The examiner is reading your ' + answers.length + ' answers…</p>';
+  const list = answers.slice(0, 8).map(x => ({question: x.q, answer: x.a, secs: x.secs}));
+  let d = null, status = 0;
+  for(const wait of [0, 5000]){
+    if(wait){ body.innerHTML = '<p class="rs-status">The AI is busy. Trying again…</p>'; await new Promise(r => setTimeout(r, wait)); }
+    try{
+      const r = await fetch(AI_URL.replace(/\/+$/,'') + '/score', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({part: 0, topic: 'IELTS Speaking test – Lesson 5', answers: list})});
+      status = r.status; if(r.ok){ d = await r.json(); break; } if(![503,504].includes(r.status)) break;
+    }catch(e){ status = 0; }
+  }
+  if(!(d && d.fc && d.lr && d.gra)){
+    body.innerHTML = '<p>' + (status===429 ? esc(LIMIT_MSG_BAND) : status===400 ? 'Teacher: please paste the newest <b>worker.js</b> into the Cloudflare Worker <b>ielts082026</b> to turn on band scores.' : 'Something went wrong. Please try again in a minute.') + '</p>';
+    return;
+  }
+  const b = c => Math.min(9, Math.max(1, Math.round(+c.band || 0)));
+  const fc = b(d.fc), lr = b(d.lr), gra = b(d.gra), overall = (Math.round((fc+lr+gra)/3*2)/2).toFixed(1);
+  const li = (name, band, why) => `<li><span class="b">${band}</span><h4>${name}</h4><p>${esc(why||'')}</p></li>`;
+  body.innerHTML = `<div class="band-big"><span class="n">${overall}</span>
+      <div><p style="margin:0;font-weight:700;font-size:19px">Lesson 5 · IELTS Speaking test</p>
+      <p class="note" style="margin:4px 0 0">Estimated from your ${list.length} answers.</p>
+      ${d.comment ? `<p style="margin:8px 0 0">${esc(d.comment)}</p>` : ''}</div></div>
+    <ul class="crit">${li('Fluency and Coherence', fc, d.fc.why)}${li('Lexical Resource (vocabulary)', lr, d.lr.why)}${li('Grammatical Range and Accuracy', gra, d.gra.why)}</ul>
+    ${(d.strengths||[]).length ? `<h3>👍 What you do well</h3><ul>${d.strengths.map(s=>'<li>'+esc(s)+'</li>').join('')}</ul>` : ''}
+    ${(d.next||[]).length ? `<h3>🎯 How to reach the next band</h3><ul>${d.next.map(s=>'<li>'+esc(s)+'</li>').join('')}</ul>` : ''}
+    <p class="note" style="margin-top:14px">This is an AI estimate from the written text of your answers, using the IELTS Speaking band descriptors. Pronunciation is not included.</p>`;
+  sendLog({type:'attempt', id:'band-'+Date.now().toString(36), name:student.name, cls:student.cls, topic:'Lesson 5 Test', group:'BAND SCORE ESTIMATE',
+    question:'Estimated band from ' + list.length + ' answers', listens:0, hint:false, thinkSecs:0, speakSecs:0, limitSecs:0, words:0,
+    answer:'Overall ' + overall + ' · Fluency ' + fc + ' · Vocabulary ' + lr + ' · Grammar ' + gra});
+}
+// Start page: remember the untouched test panel so "Take a new test" can restore it.
+$('testStage').dataset.start = $('testStage').innerHTML;
+}
+</script>
+</body>
+</html>
