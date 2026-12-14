@@ -221,7 +221,7 @@ dialog input{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border
     <div class="pairs" id="pairs"></div>
 
     <h3>C. Sample answers</h3>
-    <p class="how">Read the question, then press <b>Show sample answer</b>. Save the useful words to <b>My words</b>.</p>
+    <p class="how">Read the question, then press <b>Show sample answer</b>. Save the useful words to <b>My words</b> – or tap any word in a sample answer (two words for a phrase) to save it with its Vietnamese meaning.</p>
     <div id="samples"></div>
   </section>
 
@@ -266,7 +266,7 @@ dialog input{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border
     <p class="how">Discuss these questions with your partner. Give reasons and examples. Try to speak for at least 30 seconds for each answer.</p>
     <ol class="qlist" id="p3list"></ol>
     <h3>Sample answers</h3>
-    <p class="how">Read the question, then press <b>Show sample answer</b>. Save the useful words to <b>My words</b>.</p>
+    <p class="how">Read the question, then press <b>Show sample answer</b>. Save the useful words to <b>My words</b> – or tap any word in a sample answer (two words for a phrase) to save it with its Vietnamese meaning.</p>
     <div id="p3samples"></div>
   </section>
 
@@ -297,6 +297,7 @@ dialog input{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border
 
 <script>window.ROLL_SPEAK_CONFIG = {aiUrl: "https://ielts082026.dothithanhdung.workers.dev"};  // this lesson site's own Worker (AI + Google Sheet)</script>
 <script src="https://ipasslanguagehub.github.io/Ieltsspeakingmsdung/wordsync.js"></script>
+<script src="https://ipasslanguagehub.github.io/Ieltsspeakingmsdung/wordpick.js"></script>
 <script src="progsync.js"></script>
 <script src="assign.js"></script>
 <script>
@@ -476,6 +477,9 @@ $('samples').innerHTML = TOPICS.map((tn,t) => `<h3 class="grp">${esc(tn)}</h3>` 
   + `<button class="btn ghost sm samp" type="button">📄 Show sample answer</button>`
   + `<div class="sample" hidden>${x.a.map(a => { const lab = /^(Yes|No|Positive|Negative): /.exec(a); const txt = lab ? a.slice(lab[0].length) : a; return `<p>${lab ? '<b>'+lab[1]+':</b> ' : ''}<span class="sel">${hlText(txt, x.v.map(p=>p[0]))}</span></p>`; }).join('')}`
   + `${saveBtns(x.v, x.a.join(' '))}</div></div>`).join('')).join('');
+const pickSave = o => { if(!student){ toast('Please log in on the home page first.'); return 'handled'; } saveWord(o.word, o.vi, o.example); return 'handled'; };
+const attachPick = (sel, topic) => { if(window.WordPick) document.querySelectorAll(sel).forEach(el => WordPick.attach(el, {topic, onSave: pickSave})); };
+attachPick('#samples .sample > p', 'Lesson 5 · Sample answer');
 $('samples').onclick = e => { const b = e.target.closest('.samp'); if(!b) return; const box = b.nextElementSibling; box.hidden = !box.hidden; b.textContent = box.hidden ? '📄 Show sample answer' : '🙈 Hide sample answer'; };
 function hlText(text, phrases){
   const ps = phrases.slice().sort((a,b)=>b.length-a.length).map(p => p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
@@ -535,6 +539,7 @@ $('mCheck').onclick = () => {
 function showFull(){
   $('fullBox').hidden = false;
   $('fullText').innerHTML = MODEL_FULL.map(p => `<p>${hlText(p, KEY_PHRASES)}</p>`).join('');
+  attachPick('#fullText', 'Lesson 5 · Model answer');
   $('fullWords').innerHTML = saveBtns(KEY_PHRASES.map(w => [w, '']), MODEL_FULL.join(' '));
 }
 
@@ -544,6 +549,7 @@ $('p3samples').innerHTML = P3S.map(x => `<div class="qcard"><p class="qq">${esc(
   + `<ul class="words">${x.v.map(([w,vi]) => `<li><span><b>${esc(w)}</b> <span class="vi">– ${esc(vi)}</span></span></li>`).join('')}</ul>`
   + `<button class="btn ghost sm samp" type="button">📄 Show sample answer</button>`
   + `<div class="sample" hidden><p><span class="sel">${hlText(x.a, x.v.map(p=>p[0]))}</span></p>${saveBtns(x.v, x.a)}</div></div>`).join('');
+attachPick('#p3samples .sample > p', 'Lesson 5 · Sample answer');
 $('p3samples').onclick = e => { const b = e.target.closest('.samp'); if(!b) return; const box = b.nextElementSibling; box.hidden = !box.hidden; b.textContent = box.hidden ? '📄 Show sample answer' : '🙈 Hide sample answer'; };
 
 // =================== Part 4: timed test (15 minutes) ===================
