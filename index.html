@@ -326,9 +326,8 @@ button.asg-item{font:inherit;font-size:14.5px;text-align:left;font-weight:600;ba
 .lopts{display:grid;gap:6px}
 .lsec{margin:18px 0 8px;font:600 18px Fredoka,sans-serif;color:var(--blue)}
 .lex{margin:0 0 8px;font-style:italic}
-.lmatch .lopts{grid-template-columns:repeat(4,1fr)}
-@media(max-width:600px){.lmatch .lopts{grid-template-columns:repeat(2,1fr)}}
-.lmatch .lopt{padding:5px 8px;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lmatch .lopts{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.lmatch .lopt{padding:5px 8px;font-size:14.5px;line-height:1.25}
 .lmatch .lopt b{width:18px}
 .lopt{text-align:left;border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:6px 12px;font:inherit;font-size:15.5px;cursor:pointer}
 .lopt b{display:inline-block;width:22px;color:var(--blue)}
