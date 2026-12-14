@@ -114,6 +114,29 @@ window.LISTENING = [
    {n: 14, q: "Philip thinks it's easy to take photographs of", opts: ["trees.", "animals.", "children."], a: 0},
    {n: 15, q: "After the course, Philip will", opts: ["buy a new camera.", "get a job in photography.", "make photography his hobby."], a: 2},
   ]},
+ {id: "a2-ket5-t3-part2", title: "KET 5 Test 3 – Part 2: Janet's party", level: "A2", section: "A2 (KET - Part 2 & Part 3)",
+  instructions: "Listen to Janet talking to her friend about a party. What did each person wear? For questions 6–10, choose a letter A–H for each person. You will hear the conversation twice.",
+  example: "Example: 0 Janet – E skirt",
+  audio: "audio/a2-ket5-t3-part2.mp3",
+  bank: ["blouse", "dress", "jacket", "jeans", "skirt", "suit", "sweater", "T-shirt"],
+  questions: [
+   {n: 6, q: "Emma", a: 6},
+   {n: 7, q: "Mike", a: 3},
+   {n: 8, q: "Michelle", a: 1},
+   {n: 9, q: "Rachel", a: 0},
+   {n: 10, q: "Jason", a: 7},
+  ]},
+ {id: "a2-ket5-t3-part3", title: "KET 5 Test 3 – Part 3: Zak's sports bag", level: "A2", section: "A2 (KET - Part 2 & Part 3)",
+  instructions: "Listen to Zak talking to Maria about his sports bag. For questions 11–15, choose A, B or C. You will hear the conversation twice.",
+  example: "Example: 0 What colour is Zak's bag? … A blue",
+  audio: "audio/a2-ket5-t3-part3.mp3",
+  questions: [
+   {n: 11, q: "The bag is", opts: ["small.", "old.", "dirty."], a: 2},
+   {n: 12, q: "Where is the bag?", opts: ["in the classroom", "on the sports field", "at the hospital"], a: 0},
+   {n: 13, q: "What is inside the bag?", opts: ["money", "a watch", "clothes"], a: 2},
+   {n: 14, q: "Maria should take the bag to Zak", opts: ["this afternoon.", "this evening.", "tomorrow morning."], a: 1},
+   {n: 15, q: "Zak hurt himself when he was", opts: ["playing football.", "running.", "changing his clothes."], a: 1},
+  ]},
 ];
 
 // ------------------------------------------------------------------ engine
