@@ -137,6 +137,54 @@ window.LISTENING = [
    {n: 14, q: "Maria should take the bag to Zak", opts: ["this afternoon.", "this evening.", "tomorrow morning."], a: 1},
    {n: 15, q: "Zak hurt himself when he was", opts: ["playing football.", "running.", "changing his clothes."], a: 1},
   ]},
+ {id: "ept-ket-test01-part3", title: "Luis's computer game", level: "A2", section: "A2 (KET - Part 2 & Part 3)",
+  source: "Source: englishpracticetest.net – KET Listening Test 01, Part 3",
+  instructions: "You will hear Luis talking to his friend Charlotte about a computer game. For questions 11–15, choose A, B or C. You will hear the conversation twice.",
+  audio: "audio/ept-ket-test01-part3.mp3",
+  questions: [
+   {n: 11, q: "Where did Luis first find out about the game?", opts: ["from a game website", "from a school friend", "from a magazine advertisement"], a: 2},
+   {n: 12, q: "Charlotte likes the game because", opts: ["it's funny.", "it's hard.", "it's new."], a: 1},
+   {n: 13, q: "Who does Luis want to play the game with?", opts: ["his brother", "his granddad", "his cousin"], a: 1},
+   {n: 14, q: "How long did Charlotte play the game for last Saturday?", opts: ["forty-five minutes", "one hour", "one hour and thirty minutes"], a: 0},
+   {n: 15, q: "Which part of the game does Luis like best?", opts: ["finding food", "building a hut", "crossing the river"], a: 0},
+  ]},
+ {id: "ept-ket-test01-part5", title: "Friends' future jobs", level: "A2", section: "A2 (KET - Part 2 & Part 3)",
+  source: "Source: englishpracticetest.net – KET Listening Test 01, Part 5",
+  instructions: "You will hear Lucas talking to his mum about the jobs his friends want to do. What job does each friend want to do? For questions 21–25, choose a letter A–H for each person. You will hear the conversation twice.",
+  example: "Example: Lucas – F pilot",
+  audio: "audio/ept-ket-test01-part5.mp3",
+  bank: ["actor", "coach", "dentist", "journalist", "mechanic", "pilot", "receptionist", "tour guide"],
+  questions: [
+   {n: 21, q: "Tyler", a: 2},
+   {n: 22, q: "Ava", a: 7},
+   {n: 23, q: "Mark", a: 4},
+   {n: 24, q: "Victoria", a: 3},
+   {n: 25, q: "Bobby", a: 0},
+  ]},
+ {id: "ept-ket-test02-part3", title: "Jasmine's camping trip", level: "A2", section: "A2 (KET - Part 2 & Part 3)",
+  source: "Source: englishpracticetest.net – KET Listening Test 02, Part 3",
+  instructions: "You will hear Jasmine talking to her aunt about a camping trip. For questions 11–15, choose A, B or C. You will hear the conversation twice.",
+  audio: "audio/ept-ket-test02-part3.mp3",
+  questions: [
+   {n: 11, q: "Where did Jasmine and her aunt go swimming?", opts: ["in the sea", "in the river", "in the lake"], a: 2},
+   {n: 12, q: "How did Jasmine feel about sleeping in a tent to start with?", opts: ["excited", "afraid", "unhappy"], a: 1},
+   {n: 13, q: "What did Jasmine's aunt like cooking?", opts: ["omelette", "steak", "pasta"], a: 1},
+   {n: 14, q: "Jasmine's aunt thought the campsite", opts: ["needed a shop.", "had good showers.", "was too small."], a: 0},
+   {n: 15, q: "Which activity did Jasmine like best?", opts: ["cycling", "fishing", "running"], a: 1},
+  ]},
+ {id: "ept-ket-test02-part5", title: "Friends' hobbies", level: "A2", section: "A2 (KET - Part 2 & Part 3)",
+  source: "Source: englishpracticetest.net – KET Listening Test 02, Part 5",
+  instructions: "You will hear a girl talking to her mum about her friends and their hobbies. What hobby does each friend have? For questions 21–25, choose a letter A–H for each person. You will hear the conversation twice.",
+  example: "Example: Mateo – H watching movies",
+  audio: "audio/ept-ket-test02-part5.mp3",
+  bank: ["acting", "being in a band", "building models", "climbing", "learning languages", "photography", "swimming", "watching movies"],
+  questions: [
+   {n: 21, q: "Hannah", a: 1},
+   {n: 22, q: "Christopher", a: 4},
+   {n: 23, q: "Samantha", a: 6},
+   {n: 24, q: "Andrew", a: 0},
+   {n: 25, q: "Grace", a: 5},
+  ]},
 ];
 
 // ------------------------------------------------------------------ engine
@@ -151,7 +199,7 @@ window.LISTENING = [
     if(audio){ audio.pause(); audio = null; }
     root.innerHTML = `<h2 class="colh" style="margin-bottom:6px">🎧 Listening</h2>
       <p class="note" style="margin:0 0 14px">Choose a practice. Read the questions first, then listen and choose the answers.</p>
-      ${[...new Set(L.map(p => p.section || ''))].map(sec => `${sec ? `<h3 class="lsec">${esc(sec)}</h3>` : ''}<div class="gcards">${L.filter(p => (p.section || '') === sec).map(p => `<button type="button" class="gcard" data-p="${esc(p.id)}"><b>${esc(p.title)}</b><span class="gmeta">${p.level ? esc(p.level) + ' · ' : ''}${p.questions.length} questions</span><span class="go">›</span></button>`).join('')}</div>`).join('')}`;
+      ${[...new Set(L.map(p => p.section || ''))].map(sec => `${sec ? `<h3 class="lsec">${esc(sec)}</h3>` : ''}<div class="gcards">${L.filter(p => (p.section || '') === sec).map(p => `<button type="button" class="gcard" data-p="${esc(p.id)}"><b>${esc(p.title)}</b><span class="gmeta">${p.level ? esc(p.level) + ' · ' : ''}${p.questions.length} questions${p.source ? '<br>' + esc(p.source) : ''}</span><span class="go">›</span></button>`).join('')}</div>`).join('')}`;
   }
   root.addEventListener('click', e => {
     const c = e.target.closest('.gcard'); if(c){ showPractice(L.find(p => p.id === c.dataset.p)); return; }
@@ -178,7 +226,7 @@ window.LISTENING = [
         <div class="right">
           <div class="lqnav"><span class="note">Go to question:</span>${p.questions.map((q,i) => `<button type="button" class="lqjump" data-i="${i}">${q.n || i+1}</button>`).join('')}
             <span class="lqarrows"><button type="button" class="btn ghost sm" id="lqUp" title="Previous question">▲</button><button type="button" class="btn ghost sm" id="lqDown" title="Next question">▼</button></span></div>
-          ${p.example ? `<p class="lex note">${esc(p.example)}</p>` : ''}<div class="lqwrap"><div class="lqbox" id="lqBox"><ol class="lq${p.bank ? ' lmatch' : ''}">${p.questions.map((q,i) => `<li class="lqi" data-i="${i}" value="${q.n || i+1}">${q.context ? `<p class="lctx">${esc(q.context)}</p>` : ''}<p class="lqq">${esc(q.q)}</p>
+          ${p.source ? `<p class="lex note">${esc(p.source)}</p>` : ''}${p.example ? `<p class="lex note">${esc(p.example)}</p>` : ''}<div class="lqwrap"><div class="lqbox" id="lqBox"><ol class="lq${p.bank ? ' lmatch' : ''}">${p.questions.map((q,i) => `<li class="lqi" data-i="${i}" value="${q.n || i+1}">${q.context ? `<p class="lctx">${esc(q.context)}</p>` : ''}<p class="lqq">${esc(q.q)}</p>
             <div class="lopts">${q.opts.map((o,k) => `<button type="button" class="lopt" data-k="${k}"><b>${LET[k]}</b> ${esc(o)}</button>`).join('')}</div><p class="mwhy" hidden></p></li>`).join('')}</ol></div><div class="lqrail" aria-hidden="true"><div class="lqthumb"></div></div></div>
           <p class="lq-hint note">⇅ Scroll inside the box, drag the blue bar on the right, or use ▲ ▼ to see all the questions.</p>
           <div class="row"><button class="btn" type="button" id="lqCheck">✔ Check</button><button class="btn ghost" type="button" id="lqReset">↺ Start again</button><span class="score" id="lqScore"></span></div>
