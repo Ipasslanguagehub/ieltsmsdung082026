@@ -1,5 +1,7 @@
 // Grammar tab: sections (e.g. Tenses) → topics → a short rule box + exercises.
-// Exercise types: "match" (two starts + two endings per group) and "boxfill" (fill gaps with phrases from boxes).
+// Exercise types: "choose", "match" (two starts + two endings per group), "boxfill" (fill gaps with phrases from boxes),
+// "spot" (tap the mistake: [[wrong words]] in s), "rewrite" (type the sentence; a = accepted answers, (words) = optional),
+// "build" (put word cards in order after start; a = accepted answers).
 // To add a topic, add an object to GRAMMAR below.
 window.GRAMMAR = [
 {section: "⏱ Tenses", topics: [
@@ -250,6 +252,92 @@ window.GRAMMAR = [
     }},
   ]},
 ]},
+{section: "🧩 Clauses", topics: [
+ {id: "noun-clauses", title: "Noun clauses (mệnh đề danh ngữ)",
+  rules: [
+   {name: "What is a noun clause?", form: "a clause (subject + verb) that does the job of a noun",
+    use: "A noun clause starts with <b>that</b>, <b>whether / if</b>, <b>what</b> or another question word (<b>who, where, when, why, how</b>). It works like a noun, so without it the main sentence is <b>not complete</b>: <i>I believe …</i> what? → <i>I believe <b>that the festival is fun</b>.</i>",
+    table: [["Job in the sentence", "Example (noun clause in [ ])"],
+            ["1 · Subject", "[That the Arts Festival has opened] makes me excited."],
+            ["2 · Object of a verb", "I believe [that the festival is full of joy]."],
+            ["3 · Object of a preposition", "We are talking about [whether we should go to the festival]."],
+            ["4 · After be (complement)", "The question is [where we should stay in Edinburgh]."],
+            ["5 · Explains a noun (appositive)", "The idea [that we will stay overnight at the train station] sounds crazy."]],
+    ex: [], keys: ""},
+   {name: "that-clauses", form: "that + subject + verb (a fact or an idea)",
+    use: "<b>As subject:</b> this sounds very formal, so we usually start with <b>It</b> and put the that-clause at the end.<br><b>As object</b> (after think, believe, know, say, hope…): <b>that</b> is often left out in speaking.<br><b>After a noun</b> like <b>idea, fact, belief, news, report</b>: the that-clause tells us what the idea / fact is.",
+    ex: ["[That the night market is a shopping paradise] is certain. = It is certain [that the night market is a shopping paradise].",
+         "The trouble is [that I don't have money].",
+         "I think [(that) our night market is a special spot for foreign visitors].",
+         "The fact [that he couldn't carry a tune] made the judges shake their heads."],
+    keys: "It is clear / certain / true / surprising that … · I think / believe / know / hope (that) …"},
+   {name: "whether / if (có … hay không)", form: "whether / if + subject + verb – for a yes / no question",
+    use: "<b>whether</b> works everywhere. <b>if</b> only works after a verb or after <b>be</b> – not at the start of a sentence and not after a preposition.<br>You can say <b>whether or not</b> / <b>whether … or not</b>, but <b>not</b> ✘ <i>if or not</i>.",
+    ex: ["[Whether we will go camping tomorrow (or not)] depends on the weather. = It depends on the weather [whether we will go camping tomorrow].",
+         "The problem is [whether / if Tom will propose to Helen].",
+         "I don't know [whether / if it will snow at that time].",
+         "We talked about [whether we should go]. (✘ about if)"],
+    keys: "I wonder / I don't know / I'm not sure / Ask him + whether / if"},
+   {name: "what (cái / điều mà)", form: "what = the thing(s) that",
+    use: "<b>what</b> already means <i>the thing that</i>, so don't add another noun. A what-clause as subject takes a <b>singular</b> verb: <i>What he said <b>is</b> true.</i>",
+    ex: ["[What makes me excited] is the whale-watching activity on the Pacific Ocean.",
+         "The Turtle Mountain Island is not [what it was before].",
+         "Please tell me [what happened yesterday].",
+         "Do you know [what they are talking about]?"],
+    keys: "What I need / want / like is … · tell me / ask / know + what"},
+   {name: "who, where, when, why, how …", form: "question word + subject + verb (NOT a question!)",
+    use: "Inside a noun clause, use <b>normal sentence word order</b>: subject before verb, <b>no do / does / did</b>, and no question mark unless the whole sentence is a question.",
+    ex: ["Where does she live? → I don't know [where she lives]. (✘ where does she live)",
+         "What time does the film start? → Can you tell me [what time the film starts]?",
+         "The question is [where we should stay]. (✘ where should we stay)"],
+    keys: "Do you know … / Can you tell me … / I don't remember … / I wonder …"},
+  ],
+  note: "Noun clause or adverb clause? Take the clause away. If the main sentence is still complete (<i>I was happy [because it was sunny]</i>), it is an adverb clause. If the main sentence is not complete (<i>I believe [that it is true]</i>), it is a noun clause.",
+  exercises: [
+   {type: "spot", title: "1 · Find the mistake",
+    help: "Each sentence has ONE mistake. Tap the wrong word (or one of the wrong words), then press ✔ Check.",
+    items: [
+     {s: "I don't know where [[does she live]].", fix: "I don't know where she lives.", why: "Inside a noun clause, use sentence word order (subject + verb) – no does."},
+     {s: "[[That]] I need now is a cup of coffee.", fix: "What I need now is a cup of coffee.", why: "what = the thing that. 'That' can't mean 'the thing that'."},
+     {s: "Can you tell me what time [[does the museum open]]?", fix: "Can you tell me what time the museum opens?", why: "No question word order inside the clause: the museum opens."},
+     {s: "[[If]] we will go camping or not depends on the weather.", fix: "Whether we will go camping or not depends on the weather.", why: "At the start of a sentence (as subject), use whether, not if."},
+     {s: "I wonder [[if or not]] they will come to the party.", fix: "I wonder whether or not they will come to the party.", why: "We can say whether or not, but never if or not."},
+     {s: "What he told us yesterday [[are]] true.", fix: "What he told us yesterday is true.", why: "A noun clause as subject is singular → is."},
+     {s: "[[This]] is clear that both children and adults enjoy the festival.", fix: "It is clear that both children and adults enjoy the festival.", why: "Use It (not This) when the that-clause comes at the end: It is clear that …"},
+     {s: "We are talking about [[if]] we should go to the festival.", fix: "We are talking about whether we should go to the festival.", why: "After a preposition (about), use whether, not if."},
+     {s: "The idea [[what]] we will stay at the train station sounds crazy.", fix: "The idea that we will stay at the train station sounds crazy.", why: "After idea, fact, news, belief… use that to say what the idea is."},
+     {s: "The problem is where [[should we park]] our car.", fix: "The problem is where we should park our car.", why: "Sentence word order inside the clause: we should park."},
+    ]},
+   {type: "rewrite", title: "2 · Rewrite the sentences",
+    help: "Rewrite each sentence so it means the same. Start with the words given. Contractions (don't, isn't) are fine.",
+    items: [
+     {s: "That the night market is a shopping paradise is certain.", start: "It", a: ["It is certain that the night market is a shopping paradise."], why: "That-clause as subject → It is certain that …"},
+     {s: "Whether we will go hiking tomorrow or not depends on the weather.", start: "It", a: ["It depends on the weather whether we will go hiking tomorrow (or not).", "It depends on the weather whether or not we will go hiking tomorrow."], why: "It depends on … + whether-clause at the end."},
+     {s: "Where does Lan live? I don't know.", start: "I don't know", a: ["I don't know where Lan lives."], why: "Sentence word order: where Lan lives (no does)."},
+     {s: "The students will benefit a lot from this activity. I believe it.", start: "I believe", a: ["I believe (that) the students will benefit a lot from this activity."], why: "I believe (that) + subject + verb."},
+     {s: "Ask Laura whether she can come or not.", start: "Ask Laura if", a: ["Ask Laura if she can come (or not)."], why: "After a verb, whether can change to if. Never say 'if or not'."},
+     {s: "The thing that worries me is the unpredictable weather.", start: "What", a: ["What worries me is the unpredictable weather."], why: "what = the thing that."},
+     {s: "He couldn't carry a tune. This fact made the judges shake their heads.", start: "The fact that", a: ["The fact that he couldn't carry a tune made the judges shake their heads."], why: "The fact + that-clause explains the fact."},
+     {s: "What time does the film start? Can you tell me?", start: "Can you tell me", a: ["Can you tell me what time the film starts?"], why: "No does inside the clause; starts (he/she/it)."},
+     {s: "Will Minh come to the party? I'm not sure.", start: "I'm not sure", a: ["I'm not sure whether Minh will come to the party (or not).", "I'm not sure whether or not Minh will come to the party.", "I'm not sure if Minh will come to the party (or not)."], why: "A yes / no question → whether / if + subject + verb."},
+     {s: "That Pamela didn't catch the train this morning was true.", start: "It", a: ["It was true that Pamela didn't catch the train this morning."], why: "It was true that … (keep the past: was)."},
+    ]},
+   {type: "build", title: "3 · Make sentences",
+    help: "Put the cards in the right order after the words given. Tap a card to add it; tap it again in your sentence to take it back.",
+    items: [
+     {start: "That", w: ["the exhibition", "has opened", "makes", "me", "happy"], a: ["That the exhibition has opened makes me happy."], why: "That-clause (subject) + makes."},
+     {start: "It", w: ["surprises", "me", "that", "they have been to", "the exhibition"], a: ["It surprises me that they have been to the exhibition."], why: "It + verb … + that-clause at the end."},
+     {start: "I believe", w: ["that", "the fair", "is", "entertaining"], a: ["I believe that the fair is entertaining."], why: "I believe (that) + subject + verb."},
+     {start: "We are", w: ["talking about", "what", "we", "should buy", "at the exhibition"], a: ["We are talking about what we should buy at the exhibition."], why: "Preposition (about) + what-clause."},
+     {start: "The problem", w: ["is", "where", "we", "can park", "our car"], a: ["The problem is where we can park our car."], why: "be + where-clause; we can park (not can we park)."},
+     {start: "Whether", w: ["we will", "go shopping", "or not", "depends on", "the weather"], a: ["Whether we will go shopping or not depends on the weather.", "Whether or not we will go shopping depends on the weather."], why: "Whether-clause as subject + depends on."},
+     {start: "What I need", w: ["is", "a good", "night's", "sleep"], a: ["What I need is a good night's sleep."], why: "What-clause (subject) + is."},
+     {start: "Do you know", w: ["what", "they", "are", "talking about"], a: ["Do you know what they are talking about?"], why: "Sentence word order inside: they are talking."},
+     {start: "Sonia asked Jason", w: ["if", "he", "could", "do her a favour"], a: ["Sonia asked Jason if he could do her a favour."], why: "asked + if + subject + verb."},
+     {start: "The news", w: ["that", "our team", "had won", "made", "everyone happy"], a: ["The news that our team had won made everyone happy."], why: "The news + that-clause, then the main verb made."},
+    ]},
+  ]},
+]},
 ];
 
 // ------------------------------------------------------------------ engine
@@ -311,7 +399,7 @@ window.GRAMMAR = [
     }
     L.querySelector('.ltabs').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if(!b) return; leftShow(b.dataset.l==='rules' ? 'rules' : b.dataset.target); });
     R.querySelector('.extabs').addEventListener('click', e => { const b = e.target.closest('[data-ex]'); if(b) exShow(+b.dataset.ex); });
-    R.querySelectorAll('.gex').forEach(box => { const i = +box.dataset.i, ex = t.exercises[i]; ex.type === 'match' ? matchEx(box, ex, L.querySelector(`[data-pane=text${i}]`), L) : ex.type === 'choose' ? chooseEx(box, ex) : fillEx(box, ex, L.querySelector(`[data-pane=text${i}]`)); });
+    R.querySelectorAll('.gex').forEach(box => { const i = +box.dataset.i, ex = t.exercises[i]; ex.type === 'match' ? matchEx(box, ex, L.querySelector(`[data-pane=text${i}]`), L) : ex.type === 'choose' ? chooseEx(box, ex) : ex.type === 'spot' ? spotEx(box, ex) : ex.type === 'rewrite' ? rewriteEx(box, ex) : ex.type === 'build' ? buildEx(box, ex) : fillEx(box, ex, L.querySelector(`[data-pane=text${i}]`)); });
     // results of assigned exercises go to the teacher's report
     R.querySelectorAll('.gex').forEach(box => box.addEventListener('scored', e => window.Assign && Assign.report(`grammar:${t.id}:${box.dataset.i}`, e.detail.right, e.detail.total, e.detail.answers)));
     exShow(Math.min(+startEx || 0, t.exercises.length - 1));
@@ -500,6 +588,126 @@ window.GRAMMAR = [
       box.querySelector('.score').textContent = `${right} / ${total}` + (right === total ? ' 🎉' : tries < 2 ? ' – fix the red ones and check again' : '');
       const sent = answers.map((a,i) => ({q: i+1, a: fill[i] || '', ok: fill[i] === a, c: a})).slice(1);
       box.dispatchEvent(new CustomEvent('scored', {detail: {right, total, answers: sent}}));
+    };
+    box.querySelector('[data-act=reset]').onclick = draw;
+    draw();
+  }
+
+  // ---------- shared helpers for sentence exercises ----------
+  // compare sentences: ignore case, spaces, punctuation and contractions (don't = do not)
+  const CONTR = {"don't":"do not","doesn't":"does not","didn't":"did not","isn't":"is not","aren't":"are not","wasn't":"was not","weren't":"were not",
+    "can't":"cannot","couldn't":"could not","won't":"will not","wouldn't":"would not","shouldn't":"should not","haven't":"have not","hasn't":"has not","hadn't":"had not",
+    "i'm":"i am","it's":"it is","that's":"that is","they've":"they have","we're":"we are","they're":"they are","you're":"you are","he's":"he is","she's":"she is","we'll":"we will","they'll":"they will","i'll":"i will"};
+  const normS = x => String(x).toLowerCase().replace(/[’‘`]/g, "'").replace(/[^a-z0-9' ]+/g, ' ').trim().split(/\s+/)
+    .map(w => CONTR[w] || w).join(' ').replace(/\bcan not\b/g, 'cannot');
+  // "(or not)" = optional words → every version with and without them
+  const variants = a => { const m = a.match(/\(([^()]+)\)/); if(!m) return [a]; return [...variants(a.replace(m[0], m[1])), ...variants(a.replace(m[0], ''))]; };
+  const accepts = list => new Set(list.flatMap(variants).map(normS));
+  const plain = a => a.replace(/\s*\([^()]+\)/g, '');   // model answer shown to students
+  function scoreLine(box, right, total, tries){
+    box.querySelector('.score').textContent = `${right} / ${total}` + (right === total ? ' 🎉' : tries < 2 ? ' – fix the red ones and check again' : '');
+  }
+
+  // ---------- Spot: tap the word that is wrong ----------
+  function spotEx(box, ex){
+    const area = box.querySelector('.gexbody'); let pick, tries;
+    const toks = ex.items.map(it => it.s.split(/(\[\[.+?\]\])/).flatMap(part => {
+      const bad = /^\[\[/.test(part), txt = bad ? part.slice(2, -2) : part;
+      return txt.split(/\s+/).filter(Boolean).map(w => ({w, bad}));
+    }).reduce((out, t) => { if(/^[^\w']+$/.test(t.w) && out.length) out[out.length-1].w += t.w; else out.push(t); return out; }, []));
+    function draw(){
+      pick = ex.items.map(() => null); tries = 0;
+      area.innerHTML = `<ol class="clist">${ex.items.map((it,i) => `<li class="citem" data-i="${i}"><p class="cs spots">${toks[i].map((t,k) =>
+        `<button type="button" class="sword" data-k="${k}">${esc(t.w)}</button>`).join(' ')}</p><p class="mwhy" hidden></p></li>`).join('')}</ol>`;
+      box.querySelector('.score').textContent = '';
+    }
+    area.addEventListener('click', e => {
+      const b = e.target.closest('.sword'); if(!b) return;
+      const li = b.closest('.citem'), i = +li.dataset.i;
+      pick[i] = pick[i] === +b.dataset.k ? null : +b.dataset.k;
+      li.querySelectorAll('.sword').forEach(o => o.setAttribute('aria-pressed', +o.dataset.k === pick[i]));
+      li.classList.remove('ok','no'); li.querySelector('.mwhy').hidden = true;
+    });
+    box.querySelector('[data-act=check]').onclick = () => {
+      tries++; let right = 0;
+      const answers = ex.items.map((it,i) => {
+        const ok = pick[i] !== null && toks[i][pick[i]].bad; if(ok) right++;
+        const li = area.querySelector(`.citem[data-i="${i}"]`);
+        li.classList.toggle('ok', ok); li.classList.toggle('no', !ok && pick[i] !== null);
+        const w = li.querySelector('.mwhy'); w.hidden = !(ok || tries >= 2);
+        const wrong = toks[i].filter(t => t.bad).map(t => t.w).join(' ').replace(/[.,?!]+$/, '');
+        w.innerHTML = (ok ? '✓ Correct: ' : '✗ The mistake is <b>' + esc(wrong) + '</b>. Correct: ') + '<b>' + esc(it.fix) + '</b> – ' + esc(it.why);
+        return {q: i+1, s: it.s.replace(/\[\[|\]\]/g, ''), a: pick[i] === null ? '' : toks[i][pick[i]].w, ok, c: wrong + ' → ' + it.fix};
+      });
+      scoreLine(box, right, ex.items.length, tries);
+      box.dispatchEvent(new CustomEvent('scored', {detail: {right, total: ex.items.length, answers}}));
+    };
+    box.querySelector('[data-act=reset]').onclick = draw;
+    draw();
+  }
+
+  // ---------- Rewrite: type the new sentence (the start is already written) ----------
+  function rewriteEx(box, ex){
+    const area = box.querySelector('.gexbody'); let tries;
+    const ok = ex.items.map(it => accepts(it.a));
+    function draw(){
+      tries = 0;
+      area.innerHTML = `<ol class="clist">${ex.items.map((it,i) => `<li class="citem" data-i="${i}"><p class="cs">${esc(it.s)}</p>
+        <textarea class="rwin" rows="2" spellcheck="false" autocapitalize="sentences">${esc(it.start)} </textarea><p class="mwhy" hidden></p></li>`).join('')}</ol>`;
+      box.querySelector('.score').textContent = '';
+    }
+    area.addEventListener('input', e => { const li = e.target.closest('.citem'); if(li){ li.classList.remove('ok','no'); li.querySelector('.mwhy').hidden = true; } });
+    box.querySelector('[data-act=check]').onclick = () => {
+      tries++; let right = 0;
+      const answers = ex.items.map((it,i) => {
+        const li = area.querySelector(`.citem[data-i="${i}"]`), v = li.querySelector('.rwin').value.trim();
+        const typed = normS(v) !== normS(it.start), good = typed && ok[i].has(normS(v)); if(good) right++;
+        li.classList.toggle('ok', good); li.classList.toggle('no', !good && typed);
+        const w = li.querySelector('.mwhy'); w.hidden = !(good || tries >= 2);
+        w.innerHTML = good ? '✓ ' + esc(it.why) : '✗ Answer: <b>' + esc(plain(it.a[0])) + '</b> – ' + esc(it.why);
+        return {q: i+1, s: it.s, a: typed ? v : '', ok: good, c: plain(it.a[0])};
+      });
+      scoreLine(box, right, ex.items.length, tries);
+      box.dispatchEvent(new CustomEvent('scored', {detail: {right, total: ex.items.length, answers}}));
+    };
+    box.querySelector('[data-act=reset]').onclick = draw;
+    draw();
+  }
+
+  // ---------- Build: put the word cards in order to make a sentence ----------
+  function buildEx(box, ex){
+    const area = box.querySelector('.gexbody'); let built, order, tries;
+    const ok = ex.items.map(it => accepts(it.a));
+    const sentence = i => [ex.items[i].start, ...built[i].map(k => ex.items[i].w[k])].join(' ');
+    function drawItem(i){
+      const li = area.querySelector(`.citem[data-i="${i}"]`), it = ex.items[i];
+      li.querySelector('.bline').innerHTML = `<span class="bstart">${esc(it.start)}</span>` + built[i].map((k,n) => `<button type="button" class="bcard in" data-n="${n}">${esc(it.w[k])}</button>`).join('') + (built[i].length < it.w.length ? '<span class="bdots">…</span>' : '');
+      li.querySelector('.bpool').innerHTML = order[i].filter(k => !built[i].includes(k)).map(k => `<button type="button" class="bcard" data-k="${k}">${esc(it.w[k])}</button>`).join('') || '<span class="dempty">✔ All cards used</span>';
+    }
+    function draw(){
+      tries = 0; built = ex.items.map(() => []);
+      order = ex.items.map(it => { let o; do o = shuffle(it.w.map((_,k) => k)); while(it.w.length > 1 && o.every((k,n) => k === n)); return o; });
+      area.innerHTML = `<ol class="clist">${ex.items.map((it,i) => `<li class="citem" data-i="${i}"><p class="cs bline"></p><div class="bpool"></div><p class="mwhy" hidden></p></li>`).join('')}</ol>`;
+      ex.items.forEach((_,i) => drawItem(i));
+      box.querySelector('.score').textContent = '';
+    }
+    area.addEventListener('click', e => {
+      const b = e.target.closest('.bcard'); if(!b) return;
+      const li = b.closest('.citem'), i = +li.dataset.i;
+      if(b.classList.contains('in')) built[i].splice(+b.dataset.n, 1); else built[i].push(+b.dataset.k);
+      li.classList.remove('ok','no'); li.querySelector('.mwhy').hidden = true; drawItem(i);
+    });
+    box.querySelector('[data-act=check]').onclick = () => {
+      tries++; let right = 0;
+      const answers = ex.items.map((it,i) => {
+        const li = area.querySelector(`.citem[data-i="${i}"]`), done = built[i].length > 0, good = done && ok[i].has(normS(sentence(i))); if(good) right++;
+        li.classList.toggle('ok', good); li.classList.toggle('no', !good && done);
+        const w = li.querySelector('.mwhy'); w.hidden = !(good || tries >= 2);
+        w.innerHTML = good ? '✓ ' + esc(it.why) : '✗ Answer: <b>' + esc(plain(it.a[0])) + '</b> – ' + esc(it.why);
+        return {q: i+1, s: it.start + ' …', a: done ? sentence(i) : '', ok: good, c: plain(it.a[0])};
+      });
+      scoreLine(box, right, ex.items.length, tries);
+      box.dispatchEvent(new CustomEvent('scored', {detail: {right, total: ex.items.length, answers}}));
     };
     box.querySelector('[data-act=reset]').onclick = draw;
     draw();

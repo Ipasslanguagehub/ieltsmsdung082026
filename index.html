@@ -229,6 +229,17 @@ a.part .what{display:block;color:var(--soft);font-size:15px}
 .copts{display:flex;flex-wrap:wrap;gap:6px}
 .copt{border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:4px 12px;font:600 15px Nunito,sans-serif;cursor:pointer}
 .copt[aria-pressed=true]{border-color:var(--blue);background:var(--blue);color:#fff}
+.sword{border:0;border-bottom:2px dotted var(--line);background:transparent;color:var(--ink);font:inherit;padding:1px 2px;border-radius:6px;cursor:pointer}
+.sword:hover{background:var(--tint)}
+.sword[aria-pressed=true]{background:var(--coral);color:#fff;border-color:var(--coral)}
+.rwin{width:100%;box-sizing:border-box;font:16px/1.5 Nunito,sans-serif;padding:7px 10px;border-radius:10px;border:2px solid var(--line);background:light-dark(#fff,#1f1d38);color:var(--ink);resize:vertical}
+.rwin:focus{outline:none;border-color:var(--blue)}
+.bline{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:38px;border-bottom:2px solid var(--line);padding-bottom:6px}
+.bstart{font-weight:700}
+.bdots{color:var(--soft)}
+.bpool{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.bcard{border:2px solid var(--blue);background:var(--card);color:var(--ink);border-radius:10px;padding:4px 10px;font:600 15px Nunito,sans-serif;cursor:pointer}
+.bcard.in{background:var(--blue);color:#fff}
 .wipa{display:block;font:500 15px "Lucida Sans Unicode","Segoe UI",sans-serif;color:var(--soft);margin-top:2px}
 .wipa b{color:var(--coral);font-weight:700}
 #dict{max-width:640px;width:94vw;max-height:88vh;padding:0;overflow:auto}
