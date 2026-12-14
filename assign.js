@@ -155,7 +155,7 @@
   }
   function groups(items){ const m = new Map(); items.forEach(i => { const g = groupOf(i); if(!m.has(g)) m.set(g, []); m.get(g).push(i); }); return [...m]; }
   const openGrp = new Set();
-  document.addEventListener('toggle', e => { const d = e.target; if(d.classList && d.classList.contains('asg-grp')) d.open ? openGrp.add(d.dataset.k) : openGrp.delete(d.dataset.k); }, true);
+  document.addEventListener('toggle', e => { const d = e.target; if(d.classList && (d.classList.contains('asg-grp') || d.classList.contains('asg-older'))) { d.open ? openGrp.add(d.dataset.k) : openGrp.delete(d.dataset.k); const h = d.classList.contains('asg-older') && d.querySelector('.asg-older-hint'); if(h) h.textContent = d.open ? 'Tap to close' : 'Tap to see them all'; } }, true);
   function item(i){ const b = best(i), x = info(i);
     if(x.offline) return b ? `<span class="asg-item asg-task ok" title="You ticked this ${esc(fmt(b.t))}">✓ ${esc(taskText(i))} <span class="asg-score">done</span></span>`
       : `<button type="button" class="asg-item asg-task" data-task="${esc(i)}" title="Not on the website. Do it, then tap here.">☐ ${esc(taskText(i))} <span class="asg-tap">tap when done</span></button>`;
@@ -209,7 +209,11 @@
     }
     const sorted = list.slice().sort((a,b) => new Date(a.due||8e15) - new Date(b.due||8e15));
     const urgent = sorted.filter(hwNow);
-    box.innerHTML = fb + `<h2 class="colh">📌 My assignments</h2>${urgent.length ? `<div class="hwnow-bar">⏰ <b>Do your homework now!</b> ${urgent.length > 1 ? urgent.length + ' assignments are' : '“' + esc(urgent[0].title) + '” is'} not finished and the deadline is ${urgent.some(a => new Date(a.due) < Date.now()) ? 'over' : 'soon'}.</div>` : ''}<div class="asg-list">${sorted.map(a => {
+    // newest assigned (latest start) is shown; all older ones go in a folder, newest first
+    const t = a => new Date(a.start || a.created || a.due || 0).getTime() || 0;
+    const byNew = list.slice().sort((a,b) => t(b) - t(a) || new Date(b.due||0) - new Date(a.due||0));
+    const latest = byNew[0], older = byNew.slice(1);
+    const card = a => {
       const done = a.items.filter(i => best(i)).length, late = a.due && new Date(a.due) < Date.now();
       return `<div class="asg${done===a.items.length?' asg-done':''}${late?' asg-late':''}${hwNow(a)?' asg-now':''}">${hwNow(a) ? '<span class="tag-hwnow">⏰ Do your homework now</span>' : ''}<div class="asg-top"><b>${esc(a.title)}</b>
         <span class="asg-due">${a.due ? `Due ${esc(fmt(a.due))} · <span class="asg-left">${esc(left(a.due))}</span>` : 'No deadline'}</span></div>
@@ -217,7 +221,12 @@
         <div class="asg-groups">${groups(a.items).map(([g, its]) => { const n = its.filter(i => best(i)).length, k = a.id + '|' + g;
           return `<details class="asg-grp${n===its.length?' ok':''}" data-k="${esc(k)}"${openGrp.has(k)?' open':''}><summary><span>${GICON[g]||'📘'} ${esc(g)}</span><span class="asg-gn">${n===its.length?'✓ ':''}${n} / ${its.length}</span></summary>
           <div class="asg-items">${its.map(item).join('')}</div></details>`; }).join('')}</div>
-        <p class="asg-prog">${done} / ${a.items.length} done${offline ? ' · ⚠ offline' : ''}</p></div>`; }).join('')}</div>`;
+        <p class="asg-prog">${done} / ${a.items.length} done${offline ? ' · ⚠ offline' : ''}</p></div>`; };
+    const notDone = older.filter(a => a.items.some(i => !best(i))).length, oldUrgent = older.filter(hwNow).length;
+    const folder = older.length ? `<details class="asg-older" data-k="__older"${openGrp.has('__older')?' open':''}><summary><span class="asg-older-t">📁 Older homework (${older.length})</span>${
+        notDone ? `<span class="asg-older-n${oldUrgent ? ' hot' : ''}">${oldUrgent ? '⏰ ' : ''}${notDone} not finished</span>` : '<span class="asg-older-n ok">✓ all done</span>'}<span class="asg-older-hint">Tap to ${openGrp.has('__older') ? 'close' : 'see them all'}</span></summary>
+      <div class="asg-list">${older.map(card).join('')}</div></details>` : '';
+    box.innerHTML = fb + `<h2 class="colh">📌 My assignments</h2>${urgent.length ? `<div class="hwnow-bar">⏰ <b>Do your homework now!</b> ${urgent.length > 1 ? urgent.length + ' assignments are' : '“' + esc(urgent[0].title) + '” is'} not finished and the deadline is ${urgent.some(a => new Date(a.due) < Date.now()) ? 'over' : 'soon'}.${oldUrgent ? ` <span class="hwnow-old">${oldUrgent === urgent.length ? 'Open' : 'Some are in'} 📁 Older homework below.</span>` : ''}</div>` : ''}<div class="asg-list">${card(latest)}</div>${folder}`;
   }
 
   // ---------- tick an offline exercise as done (sent to the teacher's report as 1/1) ----------
