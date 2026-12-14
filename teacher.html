@@ -49,6 +49,11 @@ label.f{display:grid;gap:4px;font-weight:700;font-size:14.5px}
 .topicname{width:100%;font-weight:700;font-size:14px;color:var(--soft);margin:6px 0 2px}
 .allbox{display:inline-flex;gap:8px;align-items:center;cursor:pointer}
 .allbox input{width:18px;height:18px;margin:0;cursor:pointer}
+/* already given in another assignment */
+.opt.given{border-style:dashed;border-color:var(--green)}
+.gtag{display:inline-block;border-radius:999px;padding:0 7px;font:700 11.5px Nunito,sans-serif;background:light-dark(#dcf5e6,#1e3d2c);color:var(--green);white-space:nowrap}
+.qopt .gtag{margin-left:6px}
+.givennote{font-size:14px;color:var(--soft);margin:8px 0 0}
 /* list */
 .alist{display:grid;gap:12px}
 .acard{border:2px solid var(--line);border-left:8px solid var(--blue);border-radius:16px;padding:12px 14px}
@@ -413,7 +418,8 @@ $('alist').onclick = async e => {
 const CAT = Assign.catalogue();
 function drawPicker(sel){
   const groups = [...new Set(CAT.map(c => c.group))];
-  $('picker').innerHTML = groups.map(g => {
+  const G = givenMap();
+  $('picker').innerHTML = `<p class="givennote"><span class="gtag">✓ 12 Dec</span> = already given in another assignment (the date it started). Point at it to see which one. You can still tick it.</p>` + groups.map(g => {
     const items = CAT.filter(c => c.group === g);
     let body;
     if(g === 'Grammar'){
@@ -427,15 +433,26 @@ function drawPicker(sel){
       body = `<div class="opts">${items.map(c => opt(c, c.label.split(' · ')[1])).join('')}</div>` + items.map(c => {
         const t = topics.find(t => 'speak:p' + p + ':' + t.id === c.id), qs = SPEAK_QS(p, t ? t.text : ''), ch = chosenFor(c.id);
         return `<div class="qpick" data-for="${esc(c.id)}"${on(c.id) ? '' : ' hidden'}><p class="topicname">${esc(c.label.split(' · ')[1])} – choose the ${p === 2 ? 'cue cards' : 'questions'} <button class="btn ghost sm" type="button" data-qall>All</button> <button class="btn ghost sm" type="button" data-qnone>None</button></p>
-          ${qs.map((q,i) => `<label class="qopt"><input type="checkbox" data-q="${i}" ${!ch || ch.includes(i) ? 'checked' : ''}><span><b>${p === 2 ? 'Card' : 'Q'}${i+1}</b> ${esc(q)}</span></label>`).join('')}</div>`; }).join('');
+          ${qs.map((q,i) => { const gq = (G[c.id] || []).filter(x => !x.qs || x.qs.includes(i));
+            return `<label class="qopt"><input type="checkbox" data-q="${i}" ${!ch || ch.includes(i) ? 'checked' : ''}><span><b>${p === 2 ? 'Card' : 'Q'}${i+1}</b> ${esc(q)}${gTag(gq)}</span></label>`; }).join('')}</div>`; }).join('');
     } else body = `<div class="opts">${items.map(c => opt(c, c.label)).join('')}</div>`;
     return `<div class="pick"><h3><label class="allbox" title="Tick every exercise in this lesson"><input type="checkbox" data-all>${esc(g)}</label><button class="btn ghost sm" type="button" data-none="${esc(g)}">Clear</button></h3>${body}</div>`;
   }).join('');
   function on(id){ return [...sel].some(i => Assign.baseOf(i) === id); }
   function chosenFor(id){ const i = [...sel].find(i => Assign.baseOf(i) === id); return i ? Assign.qsOf(i) : null; }
-  function opt(c, text){ return `<label class="opt"><input type="checkbox" value="${esc(c.id)}" ${on(c.id)?'checked':''}>${esc(text)}</label>`; }
+  function opt(c, text){ const g = G[c.id]; return `<label class="opt${g ? ' given' : ''}"${g ? ` title="${esc(gTitle(g))}"` : ''}><input type="checkbox" value="${esc(c.id)}" ${on(c.id)?'checked':''}>${esc(text)}${gTag(g)}</label>`; }
   syncAll(); count();
 }
+// exercises already given in other assignments (not the one being edited): base id -> [{a, qs}], newest first
+function givenMap(){
+  const m = {};
+  list.filter(a => a.id !== editing).forEach(a => (a.items || []).forEach(i => { if(Assign.isTask(i)) return; const b = Assign.baseOf(i); (m[b] = m[b] || []).push({a, qs: Assign.qsOf(i)}); }));
+  Object.values(m).forEach(v => v.sort((x, y) => new Date(y.a.start) - new Date(x.a.start)));
+  return m;
+}
+const dshort = d => d ? new Date(d).toLocaleDateString('en-GB', {day:'numeric', month:'short'}) : '?';
+const gTitle = g => 'Already given:\n' + g.map(x => `• ${x.a.title} – class ${x.a.cls}, ${dshort(x.a.start)}`).join('\n');
+const gTag = g => g && g.length ? ` <span class="gtag" title="${esc(gTitle(g))}">✓ ${dshort(g[0].a.start)}${g.length > 1 ? ' ×' + g.length : ''}</span>` : '';
 let dirty = false;
 // offline exercises: each line of the box = one item "task:<code>:<text>" (the code keeps the ticks when you edit the text of other lines)
 let taskIds = {};
