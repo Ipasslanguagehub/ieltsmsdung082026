@@ -14,10 +14,10 @@
 [hidden]{display:none !important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif}
 h1,h2,h3,.btn{font-family:Fredoka,Nunito,system-ui,sans-serif}
-.wrap{max-width:1300px;margin:0 auto;padding:clamp(20px,4vw,44px) max(3vw,14px) 60px}
+.wrap{max-width:none;margin:0 auto;padding:clamp(14px,2.5vw,28px) clamp(10px,1.2vw,20px) 60px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 h1{font:700 clamp(28px,4vw,40px)/1.1 Fredoka,sans-serif;margin:0}
-.card{background:var(--card);border-radius:22px;padding:clamp(16px,2.5vw,26px);box-shadow:0 6px 0 rgba(0,0,0,.08);margin-top:18px}
+.card{background:var(--card);border-radius:22px;padding:clamp(14px,1.8vw,22px);box-shadow:0 6px 0 rgba(0,0,0,.08);margin-top:18px}
 .btn{border:0;border-radius:12px;padding:9px 16px;font-size:16px;font-weight:600;cursor:pointer;background:var(--blue);color:#fff;text-decoration:none;display:inline-block}
 .btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
 .btn.coral{background:var(--coral)}.btn.green{background:var(--green)}
@@ -68,7 +68,8 @@ label.f{display:grid;gap:4px;font-weight:700;font-size:14.5px}
 .tbl-wrap{overflow:auto;max-height:70vh;border:2px solid var(--line);border-radius:14px}
 table.rep{border-collapse:separate;border-spacing:0;font-size:14px;min-width:100%}
 .rep th,.rep td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:6px 8px;text-align:center;white-space:nowrap}
-.rep thead th{position:sticky;top:0;background:light-dark(#ffe08a,#3a3520);z-index:2;font:600 13px Fredoka,sans-serif;white-space:normal;min-width:90px;max-width:160px;vertical-align:bottom}
+.rep thead th{position:sticky;top:0;background:light-dark(#ffe08a,#3a3520);z-index:2;font:600 13px Fredoka,sans-serif;white-space:normal;min-width:84px;max-width:150px;vertical-align:bottom}
+#repWrap.fit table.rep{zoom:var(--fitz,1)}
 .rep td:first-child,.rep th:first-child{position:sticky;left:0;background:var(--card);text-align:left;z-index:1;font-weight:700}
 .rep thead th:first-child{z-index:3;background:light-dark(#ffe08a,#3a3520)}
 .c-full{background:light-dark(#d9f2e1,#1d3a2a)}.c-part{background:light-dark(#fff4d6,#3a3520)}.c-low{background:light-dark(#ffe1e1,#3a1d22)}.c-none{color:var(--soft)}
@@ -251,10 +252,10 @@ table.fbt{border-collapse:collapse;width:100%;font-size:14.5px}.fbt td,.fbt th{b
     <!-- report -->
     <div class="card" id="vReport" hidden>
       <div class="row" style="justify-content:space-between"><h2 style="margin:0" id="repTitle">📊 Report</h2>
-        <div class="row"><button class="btn ghost sm" type="button" id="repReload">↻ Refresh</button><button class="btn ghost sm" type="button" id="csv">⬇ Download CSV</button><button class="btn ghost sm" type="button" id="repBack">← Assignments</button></div></div>
+        <div class="row"><button class="btn ghost sm" type="button" id="repFit" aria-pressed="false" title="Shrink the table so every column fits on the screen">🔍 Fit to screen</button><button class="btn ghost sm" type="button" id="repReload">↻ Refresh</button><button class="btn ghost sm" type="button" id="csv">⬇ Download CSV</button><button class="btn ghost sm" type="button" id="repBack">← Assignments</button></div></div>
       <p class="note" id="repMeta"></p>
       <div class="sumrow" id="repSum"></div>
-      <div class="tbl-wrap"><table class="rep" id="repTable"></table></div>
+      <div class="tbl-wrap" id="repWrap"><table class="rep" id="repTable"></table></div>
       <p class="note" id="repOld" hidden>ℹ To see each student's answers, put the new <b>sheet-script.gs (version 7)</b> into your Google Sheet and deploy a <b>New version</b>. Results done before that show the score only.</p>
       <p class="note">💬 <b>Feedback</b> columns (one for each speaking exercise, right after the names): <b>✍️ To do</b> = recordings waiting for your feedback – click it to listen, get ✨ AI feedback and write yours; <b>✓ Given</b> = done; <b class="tag-recagain">RECORD AGAIN</b> = you asked the student to record it again. From 12 hours before the deadline, students who haven't finished get a yellow <span class="tag-hwnow">Do your homework now</span> (they see it too) and move to the top; students asked to RECORD AGAIN come next, then everyone else.</p>
       <p class="note">👆 <b>Click a score</b> to see the student's answers (✓ right / ✗ wrong) for every try. Each cell = the student's best score · number of tries · <span class="late">⏰</span> = first done after the deadline. Students appear when they have logged in on the lesson site with this class code (and saved a word or done an exercise).</p>
@@ -604,6 +605,18 @@ document.addEventListener('click', async e => {
   }catch(err){ b.textContent = '⚠ Could not play'; }
   b.disabled = false;
 });
+// 🔍 Fit to screen: shrink the report table so all columns fit (scroll stays as a fallback)
+function fitReport(){
+  const w = $('repWrap'), t = $('repTable'), on = localStorage.getItem('repFit') === '1';
+  $('repFit').setAttribute('aria-pressed', on); $('repFit').textContent = on ? '↔ Normal size' : '🔍 Fit to screen';
+  w.style.setProperty('--fitz', 1); w.classList.toggle('fit', on);
+  if(!on || !t.rows.length) return;
+  const z = Math.min(1, (w.clientWidth - 2) / t.scrollWidth);
+  w.style.setProperty('--fitz', Math.max(0.55, z).toFixed(3));
+}
+$('repFit').addEventListener('click', () => { localStorage.setItem('repFit', localStorage.getItem('repFit') === '1' ? '0' : '1'); fitReport(); });
+addEventListener('resize', () => { if(!$('vReport').hidden) fitReport(); });
+new MutationObserver(() => fitReport()).observe($('repTable'), {childList:true});
 $('repTable').addEventListener('click', e => { const b = e.target.closest('.cellbtn'); if(!b) return; if(b.dataset.recs) openRecs(b.dataset.recs, b.dataset.item); else openDetail(b.dataset.who, b.dataset.item); });
 $('detClose').onclick = () => $('detDlg').close();
 $('detDlg').addEventListener('close', () => { curDlg = null; });
