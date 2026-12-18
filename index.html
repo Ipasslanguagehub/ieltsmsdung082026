@@ -128,7 +128,8 @@ a.part .what{display:block;color:var(--soft);font-size:15px}
 .cst{all:unset;font-weight:800;padding:0 1px;cursor:pointer;border-radius:50%;text-decoration:underline dotted var(--blue);text-underline-offset:3px;color:var(--blue)}
 .cst:hover{outline:2px solid var(--line);outline-offset:1px}
 .cst:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
-.cst[aria-pressed="true"]{outline:2.5px solid var(--coral);outline-offset:1px;color:var(--coral);text-decoration:none}
+.cst[aria-pressed="true"]{background:light-dark(#ffe98a,#6a5a12);color:inherit;border-radius:3px;text-decoration:none}
+li.ok .cst{text-decoration:none;color:inherit;cursor:default}li.ok .cst[aria-pressed="false"]{background:light-dark(#bfe8c9,#2c5a3a);border-radius:3px}
 #soundPick .sg{margin:0 0 8px}
 #soundPick .sgh{font:600 14px Fredoka,sans-serif;color:var(--soft);margin:0 0 5px}
 #soundPick .sgl{display:flex;flex-wrap:wrap;gap:6px}

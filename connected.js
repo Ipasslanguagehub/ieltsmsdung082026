@@ -11,7 +11,7 @@ window.CONNECTED = [
   // example: {g}= not pronounced clearly (green), {y}= pronounced clearly (yellow)
   example: 'I study differen{g:t} cultures aroun{g:d} the worl{y:d} an{g:d} how social an{g:d} political changes affec{g:t} these cultures.',
   exampleNote: '<b>world and</b> – the next word starts with a vowel, so the /d/ links on and you hear it: “worl-dand”. The others are followed by a consonant, so the /t/ or /d/ almost disappears.',
-  task: 'Listen to excerpts from the programme. Tap the <b>/t/</b> and <b>/d/</b> sounds that you can hear <b>clearly</b> in the bold words. In one sentence you don\'t need to tap any sounds.',
+  task: 'Listen to excerpts from the programme. Tap the <b>/t/</b> and <b>/d/</b> sounds that you can hear <b>clearly</b> to highlight them yellow in the bold words. In one sentence you don\'t need to tap any sounds.',
   audioAll: 'audio/connected/td-all.mp3',
   items: [
    {audio: 'audio/connected/td-1.mp3', s: 'My book is [[about]] the [[effect*]] of modern technology on traditions [[around]] the world.'},
@@ -40,7 +40,7 @@ window.CONNECTED = [
     let k = 0;
     return esc(it.s).replace(/\[\[(.+?)\*?\]\]/g, (m, w) => {
       const j = Math.max(w.lastIndexOf('t'), w.lastIndexOf('d'));
-      return `<b class="csw">${w.slice(0, j)}<button type="button" class="cst" data-k="${k++}" aria-pressed="false" title="Tap if you hear this sound clearly">${w[j]}</button>${w.slice(j + 1)}</b>`;
+      return `<b class="csw">${w.slice(0, j)}<button type="button" class="cst" data-k="${k++}" aria-pressed="false" title="Tap if you hear this sound clearly – it turns yellow">${w[j]}</button>${w.slice(j + 1)}</b>`;
     });
   }
   function draw(){
@@ -52,7 +52,7 @@ window.CONNECTED = [
         <p class="note" style="margin:10px 0 4px">Look at this sentence. The letters in <span class="csg">green</span> are not pronounced clearly. The letter in <span class="csy">yellow</span> is pronounced clearly.</p>
         <p class="csex">${ex}</p><p class="note" style="margin:6px 0 0">${x.exampleNote}</p></div>
       <div class="cstask"><p><b>Exercise.</b> ${x.task}</p>
-        <p class="note" style="margin:4px 0 10px">Press ▶ to listen to each sentence as many times as you like. Tap a letter to circle it; tap again to remove it. <button type="button" class="btn ghost sm csplay" data-all>▶ Play all</button></p>
+        <p class="note" style="margin:4px 0 10px">Press ▶ to listen to each sentence as many times as you like. Tap a letter to highlight it <span class=\"csy\">yellow</span> if you hear it clearly; tap again to remove it. When a sentence is right, the letters you can't hear clearly turn <span class=\"csg\">green</span>. <button type="button" class="btn ghost sm csplay" data-all>▶ Play all</button></p>
         <ol class="csitems">${x.items.map((it, i) => `<li data-i="${i}"><button type="button" class="btn ghost sm csplay" data-p="${i}" title="Listen">▶</button><span class="css">${sentence(it, i)}</span><div class="mwhy" hidden></div></li>`).join('')}</ol>
         <div class="fcrow" style="justify-content:flex-start"><button class="btn" type="button" id="csCheck">Check</button><button class="btn ghost" type="button" id="csReset">Start again</button><span id="csScore" class="note" style="align-self:center"></span></div>
         <p class="note csTip" hidden>💡 ${x.tip}</p></div>`;
@@ -78,7 +78,7 @@ window.CONNECTED = [
   }
   root.addEventListener('click', e => {
     const t = e.target.closest('.cst');
-    if(t){ t.setAttribute('aria-pressed', t.getAttribute('aria-pressed') !== 'true'); const li = t.closest('li'); li.classList.remove('ok', 'no'); li.querySelector('.mwhy').hidden = true; return; }
+    if(t){ if(t.closest('li').classList.contains('ok')) return; t.setAttribute('aria-pressed', t.getAttribute('aria-pressed') !== 'true'); const li = t.closest('li'); li.classList.remove('ok', 'no'); li.querySelector('.mwhy').hidden = true; return; }
     const p = e.target.closest('.csplay');
     if(p) return play(p.hasAttribute('data-all') ? cur.audioAll : cur.items[+p.dataset.p].audio, p);
     const c = e.target.closest('[data-cs]'); if(c){ stop(); cur = L.find(l => l.id === c.dataset.cs) || cur; draw(); return; }
