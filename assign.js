@@ -14,6 +14,8 @@
       id: `grammar:${t.id}:${i}`, group: 'Grammar', label: `${t.title} – Exercise ${i+1}`, link: `index.html#grammar/${t.id}/${i}` }))));
     (window.PRON_SOUNDS || []).forEach(s => list.push({
       id: `pron:${s.ipa}`, group: 'Pronunciation', label: `Pronunciation /${s.ipa}/ as in “${s.key}”`, link: `index.html#pron/${encodeURIComponent(s.ipa)}` }));
+    (window.CONNECTED || []).forEach(c => list.push({
+      id: `cs:${c.id}`, group: 'Pronunciation', label: `Pronunciation · ${c.title}`, link: `index.html#pron/connected/${c.id}` }));
     (window.LISTENING || []).forEach(p => list.push({
       id: `listening:${p.id}`, group: 'Listening', label: `Listening · ${p.title}${p.section ? " (A2 KET)" : ""}${p.source ? " – " + p.source.replace("Source: ", "") : ""}`, link: `index.html#listening/${p.id}` }));
     [['reading','Reading'],['listening','Listening'],['speaking','Speaking']].forEach(([k,n]) => list.push({
@@ -34,6 +36,7 @@
     const sp = id.match(/^speak:p([12]):([\w-]+)/); if(sp) return {label: 'Speaking Part ' + sp[1] + ' · ' + sp[2].replace(/-p\d$/, '').replace(/-/g, ' ').replace(/^./, c => c.toUpperCase()), link: `speaking.html#p${sp[1]}/${sp[2]}`};
     const li = id.match(/^listening:(.+)/); if(li) return {label: 'Listening · ' + li[1].replace(/practice(\d+)/, 'Practice $1'), link: 'index.html#listening/' + li[1]};
     const vl = id.match(/^lesson:([\w-]+):(\w+)/); if(vl) return {label: 'Vocabulary lesson · ' + vl[1].replace(/-/g, ' ') + ' · activity ' + (isNaN(vl[2]) ? vl[2] : +vl[2] + 1), link: 'vocabulary.html'};
+    const cs = id.match(/^cs:(.+)/); if(cs) return {label: 'Pronunciation · Connected speech (' + cs[1] + ')', link: 'index.html#pron/connected/' + cs[1]};
     const p = id.match(/^pron:(.+)/); if(p) return {label: 'Pronunciation /' + p[1] + '/', link: 'index.html#pron/' + encodeURIComponent(p[1])};
     return {label: id, link: 'index.html'};
   };
@@ -151,7 +154,7 @@
   const GICON = {'Vocabulary lessons':'📚','Grammar':'✏️','Pronunciation':'👄','Listening':'🎧','Speaking':'🗣','Lesson 2':'💻','Word games':'🎮','Offline exercises':'📝'};
   function groupOf(id){
     const t = String(id).split(':')[0];
-    return {grammar:'Grammar', pron:'Pronunciation', listening:'Listening', speak:'Speaking', lesson2:'Lesson 2', lesson:'Vocabulary lessons', game:'Word games', task:'Offline exercises'}[t] || 'Other';
+    return {grammar:'Grammar', pron:'Pronunciation', cs:'Pronunciation', listening:'Listening', speak:'Speaking', lesson2:'Lesson 2', lesson:'Vocabulary lessons', game:'Word games', task:'Offline exercises'}[t] || 'Other';
   }
   function groups(items){ const m = new Map(); items.forEach(i => { const g = groupOf(i); if(!m.has(g)) m.set(g, []); m.get(g).push(i); }); return [...m]; }
   const openGrp = new Set();

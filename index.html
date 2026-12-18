@@ -116,6 +116,19 @@ a.part .what{display:block;color:var(--soft);font-size:15px}
 .go2{font:600 15px Fredoka,sans-serif;color:var(--blue)}
 .ptabs{display:flex;gap:8px;margin-bottom:12px}
 .bad-demo{color:var(--coral)}
+.csrule{background:var(--warm);border-left:5px solid var(--coral);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.csrule h3{margin:0 0 8px}.csrule p{margin:0 0 6px;line-height:1.55}
+.csex{font-size:1.1em;line-height:1.8}
+.csg{background:light-dark(#bfe8c9,#2c5a3a);border-radius:3px;padding:0 1px}.csy{background:light-dark(#ffe98a,#6a5a12);border-radius:3px;padding:0 1px}
+.cstask p{line-height:1.5}
+.csitems{padding-left:22px;margin:0 0 12px}.csitems li{padding:8px 6px;border-bottom:1px solid var(--line);line-height:2}
+.csitems li.ok{background:light-dark(#e3f6ea,#1d3a2a)}.csitems li.no{background:light-dark(#ffe6e6,#3a1d22)}
+.csitems .csplay{margin-right:8px;vertical-align:middle}
+.csplay.on{border-color:var(--blue);color:var(--blue)}
+.cst{all:unset;font-weight:800;padding:0 1px;cursor:pointer;border-radius:50%;text-decoration:underline dotted var(--blue);text-underline-offset:3px;color:var(--blue)}
+.cst:hover{outline:2px solid var(--line);outline-offset:1px}
+.cst:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.cst[aria-pressed="true"]{outline:2.5px solid var(--coral);outline-offset:1px;color:var(--coral);text-decoration:none}
 #soundPick .sg{margin:0 0 8px}
 #soundPick .sgh{font:600 14px Fredoka,sans-serif;color:var(--soft);margin:0 0 5px}
 #soundPick .sgl{display:flex;flex-wrap:wrap;gap:6px}
@@ -420,7 +433,7 @@ button.asg-item{font:inherit;font-size:14.5px;text-align:left;font-weight:600;ba
       <h2 class="colh">🧩 English elements</h2>
       <a class="part" href="#words"><span class="ico">⭐</span><span><b>Word bank</b><span class="what">Your saved words from every lesson – list, flashcards and quiz.</span><span class="pcount" id="partWords"></span></span><span class="go">›</span></a>
       <a class="part" href="#grammar"><span class="ico">📐</span><span><b>Grammar</b><span class="what">Short rules with practice exercises – tenses and more.</span></span><span class="go">›</span></a>
-      <a class="part" href="#pron"><span class="ico">🔊</span><span><b>Pronunciation</b><span class="what">Practise 41 sounds of English out loud, and watch videos.</span></span><span class="go">›</span></a>
+      <a class="part" href="#pron"><span class="ico">🔊</span><span><b>Pronunciation</b><span class="what">Practise 41 sounds of English out loud, connected speech, and watch videos.</span></span><span class="go">›</span></a>
     </aside>
 
     <!-- COLUMN 3: English skills -->
@@ -476,6 +489,7 @@ button.asg-item{font:inherit;font-size:14.5px;text-align:left;font-weight:600;ba
         <h2 class="colh" style="margin-bottom:8px">🔊 Pronunciation</h2>
         <div class="ptabs">
           <button class="chip" type="button" data-pt="practice" aria-pressed="true">🎯 Practice</button>
+          <button class="chip" type="button" data-pt="connected" aria-pressed="false">🔗 Connected speech</button>
           <button class="chip" type="button" data-pt="videos" aria-pressed="false">📺 Videos</button>
         </div>
         <div id="pPractice" class="two-side">
@@ -486,6 +500,7 @@ button.asg-item{font:inherit;font-size:14.5px;text-align:left;font-weight:600;ba
           </div>
           <div class="right" id="soundBox"></div>
         </div>
+        <div id="pConnected" hidden></div>
         <div id="pVideos" hidden>
         <p class="note" style="margin:0 0 14px">Watch these videos to improve your sounds and intonation. Practise a little every day – say the words out loud with the teacher!</p>
         <div class="res">
@@ -978,12 +993,19 @@ window.addEventListener('hashchange', route); route(); window.addEventListener('
   });
   document.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => {
     document.querySelectorAll('[data-pt]').forEach(x => x.setAttribute('aria-pressed', x===b));
-    $('pPractice').hidden = b.dataset.pt!=='practice'; $('pVideos').hidden = b.dataset.pt!=='videos'; stopRec();
+    showPt(b.dataset.pt);
   });
+  function showPt(pt){
+    document.querySelectorAll('[data-pt]').forEach(x => x.setAttribute('aria-pressed', x.dataset.pt===pt));
+    $('pPractice').hidden = pt!=='practice'; $('pConnected').hidden = pt!=='connected'; $('pVideos').hidden = pt!=='videos'; stopRec();
+    if(pt!=='connected' && window.stopConnected) stopConnected();
+  }
   document.addEventListener('partchange', e => {
     stopRec();
     const [part, ipa] = (e.detail && e.detail.path) || [];
-    if(part === 'pron' && ipa){ const x = SOUNDS.find(s => s.ipa === ipa); if(x && x !== cur){ cur = x; drawPicker(); drawSound(); } }
+    if(part !== 'pron' && window.stopConnected) stopConnected();
+    if(part === 'pron' && ipa === 'connected'){ showPt('connected'); if(window.showConnected) showConnected((e.detail.path || [])[2]); return; }
+    if(part === 'pron' && ipa){ showPt('practice'); const x = SOUNDS.find(s => s.ipa === ipa); if(x && x !== cur){ cur = x; drawPicker(); drawSound(); } }
   });
   window.__pronTest = {words, tokens, compare};
   drawPicker(); drawSound();
@@ -1045,6 +1067,7 @@ async function lookUp(word){
 }
 </script>
 <script src="grammar.js"></script>
+<script src="connected.js"></script>
 <script src="listening.js"></script>
 <script src="vocab-lessons.js"></script>
 <script src="assign.js"></script>
