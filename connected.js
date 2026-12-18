@@ -54,7 +54,7 @@ window.CONNECTED = [
       <div class="cstask"><p><b>Exercise.</b> ${x.task}</p>
         <p class="note" style="margin:4px 0 10px">Press ▶ to listen to each sentence as many times as you like. Tap a letter to highlight it <span class=\"csy\">yellow</span> if you hear it clearly; tap again to remove it. When a sentence is right, the letters you can't hear clearly turn <span class=\"csg\">green</span>. <button type="button" class="btn ghost sm csplay" data-all>▶ Play all</button></p>
         <ol class="csitems">${x.items.map((it, i) => `<li data-i="${i}"><button type="button" class="btn ghost sm csplay" data-p="${i}" title="Listen">▶</button><span class="css">${sentence(it, i)}</span><div class="mwhy" hidden></div>
-          <div class="csrec"><button type="button" class="btn ghost sm" data-rec="${i}" title="Record yourself reading this sentence">🎤 Record</button><span class="csres note"></span></div></li>`).join('')}</ol>
+          <div class="csrec"><button type="button" class="btn ghost sm" data-rec="${i}" title="Record yourself reading this sentence">🎤 Record</button><span class="csres note"></span></div><div class="csjudge" hidden></div></li>`).join('')}</ol>
         <div class="fcrow" style="justify-content:flex-start"><button class="btn" type="button" id="csCheck">Check</button><button class="btn ghost" type="button" id="csReset">Start again</button><span id="csScore" class="note" style="align-self:center"></span></div>
         <p class="note csTip" hidden>💡 ${x.tip}</p></div>`;
     if(!navigator.mediaDevices || !window.MediaRecorder) root.querySelectorAll('.csrec').forEach(r => r.innerHTML = '<span class="note">This browser cannot record. Please use Google Chrome.</span>');
@@ -85,28 +85,40 @@ window.CONNECTED = [
   function record(i, btn){
     if(active && active.btn === btn){ active.finish(); return; }
     stopRec(); stop();
-    const li = btn.closest('li'), res = li.querySelector('.csres'), it = cur.items[i], text = plain(it.s), id = cur.id;
+    const li = btn.closest('li'), res = li.querySelector('.csres'), judge = li.querySelector('.csjudge'), it = cur.items[i], text = plain(it.s), id = cur.id;
     const vrec = window.Assign && Assign.recStart ? Assign.recStart() : null;
     if(!vrec){ res.textContent = 'This browser cannot record. Please use Google Chrome.'; return; }
     const me = {btn, vrec, heard: [], timer: setTimeout(() => finish(me), 20000)}; me.finish = () => finish(me);
-    if(SR){ try{ const rec = new SR(); rec.lang = 'en-US'; rec.continuous = true; rec.interimResults = false;
+    if(SR){ try{ const rec = new SR(); rec.lang = 'en-US'; rec.continuous = true; rec.interimResults = false; rec.maxAlternatives = 1;
       rec.onresult = ev => { for(let k = ev.resultIndex; k < ev.results.length; k++) me.heard.push(ev.results[k][0].transcript); };
       rec.onerror = ev => { if(ev.error === 'not-allowed') res.textContent = 'The microphone is blocked – allow it in the address bar and try again.'; };
       rec.start(); me.rec = rec; }catch(e){} }
+    judge.hidden = true;
     active = me; btn.textContent = '⏹ Stop'; btn.classList.add('rec');
     res.innerHTML = '<b>Recording…</b> read the sentence now, then press ⏹ Stop.';
     function finish(a){
       if(active !== a) return; active = null; clearTimeout(a.timer); try{ a.rec && a.rec.stop(); }catch(e){}
       btn.textContent = '🎤 Record again'; btn.classList.remove('rec');
+      setTimeout(() => assess(text, a.heard.join(' ').trim(), judge), 600);   // the last words arrive just after stop
       a.vrec.stop().then(blob => {
         if(!blob || !blob.size){ res.textContent = 'I didn\'t get any sound – check the microphone and try again.'; return; }
         const heard = () => a.heard.join(' ').trim();
         res.innerHTML = `<audio controls src="${URL.createObjectURL(blob)}"></audio> <span class="cssent">Sending to your teacher…</span>`;
         const out = res.querySelector('.cssent');
-        setTimeout(() => { const h = heard(); if(h) out.insertAdjacentHTML('beforebegin', `<span>I heard: “${esc(h)}” · </span>`); }, 700);
         Assign.voice('cs:' + id, i + 1, text, blob, heard).then(ok => { out.textContent = ok ? '✓ Sent to your teacher' : 'Not sent – log in, then record again'; });
       });
     }
+  }
+  // automatic assessment, the same as Pronunciation practice: words the app could not hear clearly turn red
+  function assess(text, heard, box){
+    const P = window.__pronTest; box.hidden = false;
+    if(!SR || !P){ box.innerHTML = '<span class="note">To get a score, use Google Chrome or Microsoft Edge (on a phone: Chrome).</span>'; return; }
+    if(!heard){ box.innerHTML = '<span class="note">I didn\'t hear any words – press 🎤 and read a little louder.</span>'; return; }
+    const toks = P.tokens(text), c = P.compare(toks, [heard]), pct = Math.round(c.score * 100);
+    const line = toks.map((t, k) => t.sp !== undefined ? t.sp : `<span class="tk${c.good.has(k) ? ' good' : c.bad.has(k) ? ' bad' : ''}">${esc(t.raw)}</span>`).join('');
+    const msg = pct === 100 ? '✅ <b>Excellent!</b>' : pct >= 70 ? `👍 <b>${pct}%</b> – press ▶, listen to the red word${c.bad.size > 1 ? 's' : ''} and try again.` : `🔁 <b>${pct}%</b> – press ▶ to listen first, then read slowly and clearly.`;
+    box.innerHTML = `<div class="ptext">${line}</div><div class="note">${msg} · I heard: “${esc(c.heard)}”</div>`;
+    box.closest('li').classList.toggle('readok', pct === 100);
   }
   root.addEventListener('click', e => {
     const r = e.target.closest('[data-rec]'); if(r) return record(+r.dataset.rec, r);
