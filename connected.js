@@ -30,7 +30,7 @@ window.CONNECTED = [
   const L = window.CONNECTED;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let cur = L[0], audio = null;
-  const stop = () => { if(audio){ audio.pause(); audio = null; } root.querySelectorAll('.csplay.on').forEach(b => b.classList.remove('on')); };
+  const stop = () => { if(window.speechSynthesis) speechSynthesis.cancel(); if(audio){ audio.pause(); audio = null; } root.querySelectorAll('.csplay.on').forEach(b => b.classList.remove('on')); };
   const play = (src, btn) => { const same = btn && btn.classList.contains('on'); stop(); if(same) return;
     audio = new Audio(src); audio.play().catch(() => {}); if(btn){ btn.classList.add('on'); audio.onended = () => btn.classList.remove('on'); } };
   // "[[spent*]]" → tappable word; the target sound is the LAST t or d of the word
@@ -53,9 +53,11 @@ window.CONNECTED = [
         <p class="csex">${ex}</p><p class="note" style="margin:6px 0 0">${x.exampleNote}</p></div>
       <div class="cstask"><p><b>Exercise.</b> ${x.task}</p>
         <p class="note" style="margin:4px 0 10px">Press ▶ to listen to each sentence as many times as you like. Tap a letter to highlight it <span class=\"csy\">yellow</span> if you hear it clearly; tap again to remove it. When a sentence is right, the letters you can't hear clearly turn <span class=\"csg\">green</span>. <button type="button" class="btn ghost sm csplay" data-all>▶ Play all</button></p>
-        <ol class="csitems">${x.items.map((it, i) => `<li data-i="${i}"><button type="button" class="btn ghost sm csplay" data-p="${i}" title="Listen">▶</button><span class="css">${sentence(it, i)}</span><div class="mwhy" hidden></div></li>`).join('')}</ol>
+        <ol class="csitems">${x.items.map((it, i) => `<li data-i="${i}"><button type="button" class="btn ghost sm csplay" data-p="${i}" title="Listen">▶</button><span class="css">${sentence(it, i)}</span><div class="mwhy" hidden></div>
+          <div class="csrec"><button type="button" class="btn ghost sm" data-rec="${i}" title="Record yourself reading this sentence">🎤 Record</button><span class="csres note"></span></div></li>`).join('')}</ol>
         <div class="fcrow" style="justify-content:flex-start"><button class="btn" type="button" id="csCheck">Check</button><button class="btn ghost" type="button" id="csReset">Start again</button><span id="csScore" class="note" style="align-self:center"></span></div>
         <p class="note csTip" hidden>💡 ${x.tip}</p></div>`;
+    if(!navigator.mediaDevices || !window.MediaRecorder) root.querySelectorAll('.csrec').forEach(r => r.innerHTML = '<span class="note">This browser cannot record. Please use Google Chrome.</span>');
   }
   function check(){
     let right = 0;
@@ -76,17 +78,48 @@ window.CONNECTED = [
     root.querySelector('.csTip').hidden = right !== total;
     window.Assign && Assign.report('cs:' + cur.id, right, total, answers);
   }
+  // ---- record yourself reading a sentence (like Pronunciation practice: saved for the teacher, plain ▶ Play, no AI feedback) ----
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let active = null;
+  function stopRec(){ if(active){ const a = active; active = null; a.cancel = true; try{ a.rec && a.rec.abort(); }catch(e){} if(a.vrec) a.vrec.cancel(); clearTimeout(a.timer); a.btn.textContent = '🎤 Record'; a.btn.classList.remove('rec'); } }
+  function record(i, btn){
+    if(active && active.btn === btn){ active.finish(); return; }
+    stopRec(); stop();
+    const li = btn.closest('li'), res = li.querySelector('.csres'), it = cur.items[i], text = plain(it.s), id = cur.id;
+    const vrec = window.Assign && Assign.recStart ? Assign.recStart() : null;
+    if(!vrec){ res.textContent = 'This browser cannot record. Please use Google Chrome.'; return; }
+    const me = {btn, vrec, heard: [], timer: setTimeout(() => finish(me), 20000)}; me.finish = () => finish(me);
+    if(SR){ try{ const rec = new SR(); rec.lang = 'en-US'; rec.continuous = true; rec.interimResults = false;
+      rec.onresult = ev => { for(let k = ev.resultIndex; k < ev.results.length; k++) me.heard.push(ev.results[k][0].transcript); };
+      rec.onerror = ev => { if(ev.error === 'not-allowed') res.textContent = 'The microphone is blocked – allow it in the address bar and try again.'; };
+      rec.start(); me.rec = rec; }catch(e){} }
+    active = me; btn.textContent = '⏹ Stop'; btn.classList.add('rec');
+    res.innerHTML = '<b>Recording…</b> read the sentence now, then press ⏹ Stop.';
+    function finish(a){
+      if(active !== a) return; active = null; clearTimeout(a.timer); try{ a.rec && a.rec.stop(); }catch(e){}
+      btn.textContent = '🎤 Record again'; btn.classList.remove('rec');
+      a.vrec.stop().then(blob => {
+        if(!blob || !blob.size){ res.textContent = 'I didn\'t get any sound – check the microphone and try again.'; return; }
+        const heard = () => a.heard.join(' ').trim();
+        res.innerHTML = `<audio controls src="${URL.createObjectURL(blob)}"></audio> <span class="cssent">Sending to your teacher…</span>`;
+        const out = res.querySelector('.cssent');
+        setTimeout(() => { const h = heard(); if(h) out.insertAdjacentHTML('beforebegin', `<span>I heard: “${esc(h)}” · </span>`); }, 700);
+        Assign.voice('cs:' + id, i + 1, text, blob, heard).then(ok => { out.textContent = ok ? '✓ Sent to your teacher' : 'Not sent – log in, then record again'; });
+      });
+    }
+  }
   root.addEventListener('click', e => {
+    const r = e.target.closest('[data-rec]'); if(r) return record(+r.dataset.rec, r);
     const t = e.target.closest('.cst');
     if(t){ if(t.closest('li').classList.contains('ok')) return; t.setAttribute('aria-pressed', t.getAttribute('aria-pressed') !== 'true'); const li = t.closest('li'); li.classList.remove('ok', 'no'); li.querySelector('.mwhy').hidden = true; return; }
     const p = e.target.closest('.csplay');
     if(p) return play(p.hasAttribute('data-all') ? cur.audioAll : cur.items[+p.dataset.p].audio, p);
-    const c = e.target.closest('[data-cs]'); if(c){ stop(); cur = L.find(l => l.id === c.dataset.cs) || cur; draw(); return; }
+    const c = e.target.closest('[data-cs]'); if(c){ stop(); stopRec(); cur = L.find(l => l.id === c.dataset.cs) || cur; draw(); return; }
     if(e.target.id === 'csCheck') return check();
-    if(e.target.id === 'csReset'){ stop(); draw(); }
+    if(e.target.id === 'csReset'){ stop(); stopRec(); draw(); }
   });
   draw();
   // deep link: #pron/connected/<lesson id>
-  window.showConnected = id => { const x = L.find(l => l.id === id); if(x && x !== cur){ stop(); cur = x; draw(); } };
-  window.stopConnected = stop;
+  window.showConnected = id => { const x = L.find(l => l.id === id); if(x && x !== cur){ stop(); stopRec(); cur = x; draw(); } };
+  window.stopConnected = () => { stop(); stopRec(); };
 })();
