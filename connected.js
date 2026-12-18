@@ -76,6 +76,7 @@ window.CONNECTED = [
     const total = cur.items.length;
     $('csScore').textContent = `${right} / ${total}` + (right === total ? ' 🎉' : ' – listen again and change the red ones');
     root.querySelector('.csTip').hidden = right !== total;
+    root.querySelectorAll('.csitems li').forEach(li => { const l = li._last; if(l) assess(l.text, l.heard, l.box, l.i); });   // recording feedback: show / hide the yellow and green marks
     window.Assign && Assign.report('cs:' + cur.id, right, total, answers);
   }
   // ---- record yourself reading a sentence (like Pronunciation practice: saved for the teacher, plain ▶ Play, no AI feedback) ----
@@ -99,7 +100,7 @@ window.CONNECTED = [
     function finish(a){
       if(active !== a) return; active = null; clearTimeout(a.timer); try{ a.rec && a.rec.stop(); }catch(e){}
       btn.textContent = '🎤 Record again'; btn.classList.remove('rec');
-      setTimeout(() => assess(text, a.heard.join(' ').trim(), judge), 600);   // the last words arrive just after stop
+      setTimeout(() => assess(text, a.heard.join(' ').trim(), judge, i), 600);   // the last words arrive just after stop
       a.vrec.stop().then(blob => {
         if(!blob || !blob.size){ res.textContent = 'I didn\'t get any sound – check the microphone and try again.'; return; }
         const heard = () => a.heard.join(' ').trim();
@@ -110,15 +111,30 @@ window.CONNECTED = [
     }
   }
   // automatic assessment, the same as Pronunciation practice: words the app could not hear clearly turn red
-  function assess(text, heard, box){
-    const P = window.__pronTest; box.hidden = false;
+  // automatic assessment, the same as Pronunciation practice: words the app could not hear clearly turn red.
+  // Once the student has tapped this sentence correctly, it also marks each /t/ /d/: yellow = say it clearly (it links to the
+  // next word, which starts with a vowel), green = you can drop it (the next word starts with a consonant).
+  // The computer only checks the words; it cannot hear whether the /t/ or /d/ itself was said, so the student compares with ▶.
+  function assess(text, heard, box, i){
+    const P = window.__pronTest, li = box.closest('li'); box.hidden = false; li._last = {text, heard, box, i};
     if(!SR || !P){ box.innerHTML = '<span class="note">To get a score, use Google Chrome or Microsoft Edge (on a phone: Chrome).</span>'; return; }
     if(!heard){ box.innerHTML = '<span class="note">I didn\'t hear any words – press 🎤 and read a little louder.</span>'; return; }
     const toks = P.tokens(text), c = P.compare(toks, [heard]), pct = Math.round(c.score * 100);
-    const line = toks.map((t, k) => t.sp !== undefined ? t.sp : `<span class="tk${c.good.has(k) ? ' good' : c.bad.has(k) ? ' bad' : ''}">${esc(t.raw)}</span>`).join('');
-    const msg = pct === 100 ? '✅ <b>Excellent!</b>' : pct >= 70 ? `👍 <b>${pct}%</b> – press ▶, listen to the red word${c.bad.size > 1 ? 's' : ''} and try again.` : `🔁 <b>${pct}%</b> – press ▶ to listen first, then read slowly and clearly.`;
-    box.innerHTML = `<div class="ptext">${line}</div><div class="note">${msg} · I heard: “${esc(c.heard)}”</div>`;
-    box.closest('li').classList.toggle('readok', pct === 100);
+    const show = li.classList.contains('ok'), ws = words(cur.items[i].s), marks = {}; let wi = 0;
+    const bare = t => t.replace(/^[^\w']+|[^\w']+$/g, '');
+    toks.forEach((t, k) => { if(t.raw && ws[wi] && bare(t.raw) === ws[wi].w){ marks[k] = ws[wi].ok; wi++; } });
+    const nextWord = k => { for(let j = k + 1; j < toks.length; j++) if(toks[j].raw) return bare(toks[j].raw); return ''; };
+    const mark = (raw, ok) => { const b = bare(raw), st = raw.indexOf(b), j = st + Math.max(b.lastIndexOf('t'), b.lastIndexOf('d'));
+      return esc(raw.slice(0, j)) + `<span class="cs${ok ? 'y' : 'g'}">${esc(raw[j])}</span>` + esc(raw.slice(j + 1)); };
+    const line = toks.map((t, k) => t.sp !== undefined ? t.sp : `<span class="tk${c.good.has(k) ? ' good' : c.bad.has(k) ? ' bad' : ''}">${show && k in marks ? mark(t.raw, marks[k]) : esc(t.raw)}</span>`).join('');
+    const msg = pct === 100 ? '✅ <b>Excellent!</b> You said all the words.' : pct >= 70 ? `👍 <b>${pct}%</b> – press ▶, listen to the red word${c.bad.size > 1 ? 's' : ''} and try again.` : `🔁 <b>${pct}%</b> – press ▶ to listen first, then read slowly and clearly.`;
+    const keys = Object.keys(marks).map(Number), clear = keys.filter(k => marks[k]), drop = keys.filter(k => !marks[k]);
+    const guide = !show ? '<div class="note">💡 Tap the sounds above and press <b>Check</b>. When this sentence is right, your feedback here shows where to say /t/ /d/ clearly and where you can drop it.</div>'
+      : `<div class="csguide">${clear.length ? `<div><span class="csy">yellow</span> <b>Say it clearly and link it to the next word:</b> ${clear.map(k => esc(bare(toks[k].raw)) + '‿' + esc(nextWord(k))).join(', ')}</div>` : '<div><span class="csy">yellow</span> No /t/ or /d/ needs to be said clearly in this sentence.</div>'}
+         ${drop.length ? `<div><span class="csg">green</span> <b>You can drop it</b> (the next word starts with a consonant): ${drop.map(k => esc(bare(toks[k].raw)) + ' ' + esc(nextWord(k))).join(', ')}</div>` : ''}
+         <div class="note">The computer checks your words. Listen to your recording and to ▶ – did you say the yellow sounds clearly?</div></div>`;
+    box.innerHTML = `<div class="ptext">${line}</div><div class="note">${msg} · I heard: “${esc(c.heard)}”</div>${guide}`;
+    li.classList.toggle('readok', pct === 100);
   }
   root.addEventListener('click', e => {
     const r = e.target.closest('[data-rec]'); if(r) return record(+r.dataset.rec, r);
