@@ -17,7 +17,7 @@
     (window.CONNECTED || []).forEach(c => list.push({
       id: `cs:${c.id}`, group: 'Pronunciation', label: `Pronunciation · ${c.title}`, link: `index.html#pron/connected/${c.id}` }));
     (window.LISTENING || []).forEach(p => list.push({
-      id: `listening:${p.id}`, group: 'Listening', label: `Listening · ${p.title}${p.section ? " (A2 KET)" : ""}${p.source ? " – " + p.source.replace("Source: ", "") : ""}`, link: `index.html#listening/${p.id}` }));
+      id: `listening:${p.id}`, group: p.folder || 'Listening', label: `Listening · ${p.folder ? p.folder + ' · ' : ''}${p.title}${p.section ? " (A2 KET)" : ""}${p.source ? " – " + p.source.replace("Source: ", "") : ""}`, link: `index.html#listening/${p.id}` }));
     [['reading','Reading'],['listening','Listening'],['speaking','Speaking']].forEach(([k,n]) => list.push({
       id: `lesson2:${k}`, group: 'Lesson 2 – Technology', label: `Lesson 2 · ${n}`, link: `lesson2-technology.html#${k}` }));
     // Vocabulary lessons (vocab-lessons.js): one item per activity, "lesson:<lesson>-<part>:<n>"; the link opens that activity as homework
@@ -34,7 +34,7 @@
     const m = id.match(/^lesson2:(\w+)/); if(m) return {label: 'Lesson 2 · ' + m[1][0].toUpperCase() + m[1].slice(1), link: 'lesson2-technology.html#' + m[1]};
     const g = id.match(/^grammar:([\w-]+):(\d+)/); if(g) return {label: 'Grammar – Exercise ' + (+g[2]+1), link: `index.html#grammar/${g[1]}/${g[2]}`};
     const sp = id.match(/^speak:p([12]):([\w-]+)/); if(sp) return {label: 'Speaking Part ' + sp[1] + ' · ' + sp[2].replace(/-p\d$/, '').replace(/-/g, ' ').replace(/^./, c => c.toUpperCase()), link: `speaking.html#p${sp[1]}/${sp[2]}`};
-    const li = id.match(/^listening:(.+)/); if(li) return {label: 'Listening · ' + li[1].replace(/practice(\d+)/, 'Practice $1'), link: 'index.html#listening/' + li[1]};
+    const li = id.match(/^listening:(.+)/); if(li) return {label: 'Listening · ' + li[1].replace(/practice(\d+)/, 'Practice $1').replace(/^ket-test0?(\d+)$/, 'New KET Listening tests · KET Test $1'), link: 'index.html#listening/' + li[1]};
     const vl = id.match(/^lesson:([\w-]+):(\w+)/); if(vl) return {label: 'Vocabulary lesson · ' + vl[1].replace(/-/g, ' ') + ' · activity ' + (isNaN(vl[2]) ? vl[2] : +vl[2] + 1), link: 'vocabulary.html'};
     const cs = id.match(/^cs:(.+)/); if(cs) return {label: 'Pronunciation · Connected speech (' + cs[1] + ')', link: 'index.html#pron/connected/' + cs[1]};
     const p = id.match(/^pron:(.+)/); if(p) return {label: 'Pronunciation /' + p[1] + '/', link: 'index.html#pron/' + encodeURIComponent(p[1])};

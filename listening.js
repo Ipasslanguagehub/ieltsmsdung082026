@@ -186,6 +186,9 @@ window.LISTENING = [
    {n: 25, q: "Grace", a: 5},
   ]},
 ];
+// New KET Listening tests (folder): 44 full A2 Key tests. Questions, keys and audioscripts load from ket/testNN.json when a test is opened.
+for(let n = 1; n <= 44; n++){ const nn = String(n).padStart(2, '0');
+  window.LISTENING.push({id: 'ket-test' + nn, title: 'KET Test ' + n, level: 'A2', folder: 'New KET Listening tests', file: 'ket/test' + nn + '.json', count: 25, questions: []}); }
 
 // ------------------------------------------------------------------ engine
 (function(){
@@ -195,21 +198,45 @@ window.LISTENING = [
   L.forEach(p => { if(p.bank) p.questions.forEach(q => { q.opts = p.bank; }); });
   let audio = null;
 
+  const FOLDERS = [...new Set(L.filter(p => p.folder).map(p => p.folder))];
+  const ketDone = id => { try{ const st = JSON.parse(localStorage.getItem('ket_state_v1_' + id) || 'null'); return st && st.scores ? Object.values(st.scores).reduce((a, b) => a + b, 0) : null; }catch(e){ return null; } };
+  function showFolder(name){
+    if(audio){ audio.pause(); audio = null; }
+    const tests = L.filter(p => p.folder === name);
+    root.innerHTML = `<div class="gtop"><button type="button" class="btn ghost sm gback">← All practices</button><h2 class="colh" style="margin:0">📁 ${esc(name)}</h2></div>
+      <p class="note" style="margin:0 0 14px">${tests.length} full A2 Key (KET) listening tests. Each test has 5 parts and 25 questions. Choose a test.</p>
+      <div class="gcards">${tests.map(p => { const sc = ketDone(p.id); return `<button type="button" class="gcard" data-p="${esc(p.id)}"><b>${esc(p.title)}</b><span class="gmeta">5 parts · 25 questions${sc != null ? ' · <span style="color:var(--green)">✓ ' + sc + '/25</span>' : ''}</span><span class="go">›</span></button>`; }).join('')}</div>`;
+  }
   function showList(){
     if(audio){ audio.pause(); audio = null; }
     root.innerHTML = `<h2 class="colh" style="margin-bottom:6px">🎧 Listening</h2>
       <p class="note" style="margin:0 0 14px">Choose a practice. Read the questions first, then listen and choose the answers.</p>
-      ${[...new Set(L.map(p => p.section || ''))].map(sec => `${sec ? `<h3 class="lsec">${esc(sec)}</h3>` : ''}<div class="gcards">${L.filter(p => (p.section || '') === sec).map(p => `<button type="button" class="gcard" data-p="${esc(p.id)}"><b>${esc(p.title)}</b><span class="gmeta">${p.level ? esc(p.level) + ' · ' : ''}${p.questions.length} questions${p.source ? '<br>' + esc(p.source) : ''}</span><span class="go">›</span></button>`).join('')}</div>`).join('')}`;
+      ${FOLDERS.length ? `<div class="gcards">${FOLDERS.map(f => `<button type="button" class="gcard lfolder" data-f="${esc(f)}"><b>📁 ${esc(f)}</b><span class="gmeta">${L.filter(p => p.folder === f).length} tests · A2 Key (KET) · 5 parts each</span><span class="go">›</span></button>`).join('')}</div>` : ''}
+      ${[...new Set(L.filter(p => !p.folder).map(p => p.section || ''))].map(sec => `${sec ? `<h3 class="lsec">${esc(sec)}</h3>` : ''}<div class="gcards">${L.filter(p => !p.folder && (p.section || '') === sec).map(p => `<button type="button" class="gcard" data-p="${esc(p.id)}"><b>${esc(p.title)}</b><span class="gmeta">${p.level ? esc(p.level) + ' · ' : ''}${p.questions.length} questions${p.source ? '<br>' + esc(p.source) : ''}</span><span class="go">›</span></button>`).join('')}</div>`).join('')}`;
   }
   root.addEventListener('click', e => {
-    const c = e.target.closest('.gcard'); if(c){ showPractice(L.find(p => p.id === c.dataset.p)); return; }
-    if(e.target.closest('.gback')) showList();
+    const f = e.target.closest('.lfolder'); if(f){ showFolder(f.dataset.f); return; }
+    const c = e.target.closest('.gcard'); if(c){ open(L.find(p => p.id === c.dataset.p)); return; }
+    const b = e.target.closest('.gback'); if(b){ b.dataset.f ? showFolder(b.dataset.f) : showList(); return; }
+    const t = e.target.closest('.kpart'); if(t && curTest) showTest(curTest, +t.dataset.k);
   });
 
   function fmtT(t){ t = Math.max(0, Math.floor(t || 0)); return Math.floor(t/60) + ':' + String(t%60).padStart(2,'0'); }
-  function showPractice(p){
-    const keySet = p.questions.every(q => q.a !== null && q.a !== undefined);
-    root.innerHTML = `<div class="gtop"><button type="button" class="btn ghost sm gback">← All practices</button><h2 class="colh" style="margin:0">🎧 ${esc(p.title)}</h2></div>
+  // ctx (KET full tests only): {folder, part, parts, picks, check(right, total, answers, tries), extra: element id for answers/script}
+  const nrm = s => String(s == null ? '' : s).toLowerCase().replace(/[’']/g, "'").replace(/[.,!?"]/g, '').replace(/\s+/g, ' ').trim();
+  const gapOk = (q, v) => !!nrm(v) && q.acc.some(a => nrm(a) === nrm(v) || nrm(a).replace(/[\s:]/g, '') === nrm(v).replace(/[\s:]/g, ''));
+  const optText = (q, k) => q.pics ? 'picture ' + LET[k] : LET[k] + ' – ' + q.opts[k];
+  function qHTML(q, i){
+    if(q.acc){ const [lab, txt] = q.q || ['', '{}'];
+      return `${lab ? `<p class="lqq">${esc(lab)}</p>` : ''}<p class="lgap">${esc(txt).replace(/\{\d+\}/, `<input class="lgapin" type="text" autocomplete="off" spellcheck="false" data-i="${i}" aria-label="Answer ${q.n}">`)}</p>`; }
+    if(q.pics) return `${q.context ? `<p class="lctx">${esc(q.context)}</p>` : ''}<p class="lqq">${esc(q.q)}</p><div class="lopts lpics">${q.pics.map((src,k) => `<button type="button" class="lopt lpic" data-k="${k}"><b>${LET[k]}</b><img src="${esc(src)}" alt="Picture ${LET[k]}" loading="lazy" referrerpolicy="no-referrer"></button>`).join('')}</div>`;
+    return `${q.context ? `<p class="lctx">${esc(q.context)}</p>` : ''}<p class="lqq">${esc(q.q)}</p>
+            <div class="lopts">${q.opts.map((o,k) => `<button type="button" class="lopt" data-k="${k}"><b>${LET[k]}</b> ${esc(o)}</button>`).join('')}</div>`;
+  }
+  function showPractice(p, ctx){
+    const keySet = p.questions.every(q => q.acc || (q.a !== null && q.a !== undefined));
+    root.innerHTML = `<div class="gtop"><button type="button" class="btn ghost sm gback"${ctx ? ` data-f="${esc(ctx.folder)}"` : ''}>← ${ctx ? esc(ctx.folder) : 'All practices'}</button><h2 class="colh" style="margin:0">🎧 ${esc(p.title)}</h2></div>
+      ${ctx ? `<div class="kparts" role="tablist">${ctx.parts.map((t, k) => `<button type="button" class="kpart${k === ctx.part ? ' on' : ''}" role="tab" aria-selected="${k === ctx.part}" data-k="${k}">${esc(t)}</button>`).join('')}</div>` : ''}
       <div class="two-side lview">
         <div class="left">
           <div class="lplayer">
@@ -226,11 +253,11 @@ window.LISTENING = [
         <div class="right">
           <div class="lqnav"><span class="note">Go to question:</span>${p.questions.map((q,i) => `<button type="button" class="lqjump" data-i="${i}">${q.n || i+1}</button>`).join('')}
             <span class="lqarrows"><button type="button" class="btn ghost sm" id="lqUp" title="Previous question">▲</button><button type="button" class="btn ghost sm" id="lqDown" title="Next question">▼</button></span></div>
-          ${p.source ? `<p class="lex note">${esc(p.source)}</p>` : ''}${p.example ? `<p class="lex note">${esc(p.example)}</p>` : ''}<div class="lqwrap"><div class="lqbox" id="lqBox"><ol class="lq${p.bank ? ' lmatch' : ''}">${p.questions.map((q,i) => `<li class="lqi" data-i="${i}" value="${q.n || i+1}">${q.context ? `<p class="lctx">${esc(q.context)}</p>` : ''}<p class="lqq">${esc(q.q)}</p>
-            <div class="lopts">${q.opts.map((o,k) => `<button type="button" class="lopt" data-k="${k}"><b>${LET[k]}</b> ${esc(o)}</button>`).join('')}</div><p class="mwhy" hidden></p></li>`).join('')}</ol></div><div class="lqrail" aria-hidden="true"><div class="lqthumb"></div></div></div>
+          ${p.source ? `<p class="lex note">${esc(p.source)}</p>` : ''}${p.heading ? `<p class="lhead">${esc(p.heading)}</p>` : ''}${p.example ? `<p class="lex note">${esc(p.example)}</p>` : ''}<div class="lqwrap"><div class="lqbox" id="lqBox"><ol class="lq${p.bank ? ' lmatch' : ''}">${p.questions.map((q,i) => `<li class="lqi" data-i="${i}" value="${q.n || i+1}">${qHTML(q, i)}<p class="mwhy" hidden></p></li>`).join('')}</ol></div><div class="lqrail" aria-hidden="true"><div class="lqthumb"></div></div></div>
           <p class="lq-hint note">⇅ Scroll inside the box, drag the blue bar on the right, or use ▲ ▼ to see all the questions.</p>
           <div class="row"><button class="btn" type="button" id="lqCheck">✔ Check</button><button class="btn ghost" type="button" id="lqReset">↺ Start again</button><span class="score" id="lqScore"></span></div>
           ${keySet ? '' : '<p class="note">ℹ Your teacher will add the answers soon – you can already listen and choose.</p>'}
+          ${ctx ? `<div id="${ctx.extra}"></div>` : ''}
         </div>
       </div>`;
     // ----- audio -----
@@ -249,31 +276,47 @@ window.LISTENING = [
     $('lpRate').onchange = e => audio.playbackRate = +e.target.value;
     $('lpSeek').oninput = e => { if(audio.duration) audio.currentTime = e.target.value / 1000 * audio.duration; };
     // ----- questions -----
-    let pick = p.questions.map(() => null), tries = 0;
+    let pick = ctx ? ctx.picks : p.questions.map(() => null), tries = ctx ? ctx.tries || 0 : 0;
     const list = root.querySelector('.lq');
     list.onclick = e => {
       const b = e.target.closest('.lopt'); if(!b) return;
       const li = b.closest('.lqi'), i = +li.dataset.i; pick[i] = +b.dataset.k;
       li.querySelectorAll('.lopt').forEach(o => o.setAttribute('aria-pressed', o === b)); li.classList.remove('ok','no'); li.querySelector('.mwhy').hidden = true;
+      ctx && ctx.save();
     };
+    list.oninput = e => {
+      const g = e.target.closest('.lgapin'); if(!g) return;
+      const li = g.closest('.lqi'); pick[+g.dataset.i] = g.value; li.classList.remove('ok','no'); li.querySelector('.mwhy').hidden = true;
+      ctx && ctx.save();
+    };
+    // answers kept from before (KET tests: switching parts or coming back later)
+    list.querySelectorAll('.lqi').forEach(li => { const v = pick[+li.dataset.i]; if(v == null || v === '') return;
+      const g = li.querySelector('.lgapin'); if(g) g.value = v; else li.querySelectorAll('.lopt').forEach(o => o.setAttribute('aria-pressed', +o.dataset.k === v)); });
     $('lqCheck').onclick = () => {
       if(!keySet){ $('lqScore').textContent = 'The answers are not ready yet – your teacher will add them soon.'; return; }
       tries++; let right = 0;
       list.querySelectorAll('.lqi').forEach(li => {
-        const i = +li.dataset.i, q = p.questions[i], ok = pick[i] === q.a; if(ok) right++;
+        const i = +li.dataset.i, q = p.questions[i], ok = q.acc ? gapOk(q, pick[i]) : pick[i] === q.a; if(ok) right++;
+        const none = pick[i] === null || pick[i] === undefined || (q.acc && !nrm(pick[i]));
         // Missed questions never show the right answer: students listen again and retry as many times as they like.
         li.classList.toggle('ok', ok); li.classList.toggle('no', !ok);
         const w = li.querySelector('.mwhy'); w.hidden = false;
-        w.innerHTML = ok ? '<span style="color:var(--green)">✓ Correct: <b>' + LET[q.a] + ' – ' + esc(q.opts[q.a]) + '</b></span>' + (q.why ? ' – ' + esc(q.why) : '')
-          : '<span style="color:var(--coral)">✗ ' + (pick[i] === null ? 'Not answered' : 'Not quite') + ' – listen again and try once more.</span>';
+        w.innerHTML = ok ? '<span style="color:var(--green)">✓ Correct: <b>' + esc(q.acc ? pick[i] : optText(q, q.a)) + '</b></span>' + (q.why ? ' – ' + esc(q.acc ? q.why : q.why.replace(/^[A-H]\.?\s+(?:[a-z][\w ’'-]*\.\s+)?(?=[A-Z"])/, '')) : '')
+          : '<span style="color:var(--coral)">✗ ' + (none ? 'Not answered' : 'Not quite') + ' – listen again and try once more.</span>';
       });
       const total = p.questions.length;
       $('lqScore').textContent = `${right} / ${total}` + (right === total ? ' 🎉' : ' – listen again and change the red ones');
+      if(ctx){
+        const answers = p.questions.map((q,i) => { const ok = q.acc ? gapOk(q, pick[i]) : pick[i] === q.a;
+          return {q: q.n || i+1, s: Array.isArray(q.q) ? q.q.join(' ').replace(/\{\d+\}/, '___') : q.q, a: q.acc ? (pick[i] || '') : (pick[i] == null ? '' : optText(q, pick[i])), ok, c: q.acc ? q.acc.join(' / ') : optText(q, q.a)}; });
+        ctx.check(right, total, answers, tries); return;
+      }
       const answers = p.questions.map((q,i) => ({q: q.n || i+1, s: q.q, a: pick[i] === null ? '' : LET[pick[i]] + ' ' + q.opts[pick[i]], ok: pick[i] === q.a, c: LET[q.a] + ' ' + q.opts[q.a]}));
       window.Assign && Assign.report('listening:' + p.id, right, total, answers);
     };
-    $('lqReset').onclick = () => { pick = p.questions.map(() => null); tries = 0; $('lqScore').textContent = '';
-      list.querySelectorAll('.lqi').forEach(li => { li.classList.remove('ok','no'); li.querySelector('.mwhy').hidden = true; li.querySelectorAll('.lopt').forEach(o => o.setAttribute('aria-pressed', false)); }); };
+    $('lqReset').onclick = () => { pick.fill(null); tries = 0; $('lqScore').textContent = '';
+      list.querySelectorAll('.lqi').forEach(li => { li.classList.remove('ok','no'); li.querySelector('.mwhy').hidden = true; li.querySelectorAll('.lopt').forEach(o => o.setAttribute('aria-pressed', false)); const g = li.querySelector('.lgapin'); if(g) g.value = ''; });
+      ctx && ctx.reset(); };
     window.scrollTo(0, root.getBoundingClientRect().top + window.scrollY - 10);
     // ----- question box: fits the screen and scrolls; jump buttons and ▲ ▼ -----
     const box = $('lqBox'), items = [...list.querySelectorAll('.lqi')];
@@ -327,11 +370,61 @@ window.LISTENING = [
     $('lqDown').onclick = () => go((last ?? current()) + 1);
   }
 
+  // ---------- KET full tests (folder "New KET Listening tests") ----------
+  let curTest = null; const cache = {};
+  function open(p){ if(!p) return; if(p.file) showTest(p, 0); else showPractice(p); }
+  async function showTest(p, part){
+    if(audio){ audio.pause(); audio = null; }
+    curTest = p;
+    if(!cache[p.id]){
+      root.innerHTML = `<div class="gtop"><button type="button" class="btn ghost sm gback" data-f="${esc(p.folder)}">← ${esc(p.folder)}</button><h2 class="colh" style="margin:0">🎧 ${esc(p.title)}</h2></div><p class="note">Loading the test…</p>`;
+      try{ const r = await fetch(p.file); if(!r.ok) throw new Error('HTTP ' + r.status); cache[p.id] = await r.json(); }
+      catch(e){ root.querySelector('.note').textContent = '⚠ The test could not be loaded (' + e.message + '). Check the internet and try again.'; return; }
+      if(curTest !== p) return;
+    }
+    const T = cache[p.id], KEY = 'ket_state_v1_' + p.id;
+    let st; try{ st = JSON.parse(localStorage.getItem(KEY) || 'null'); }catch(e){}
+    st = st || {}; st.picks = st.picks || {}; st.scores = st.scores || {}; st.tries = st.tries || {}; st.answers = st.answers || {};
+    const saveSt = () => { try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} };
+    const P = T.parts[part];
+    const qs = P.questions.map(q => P.bank ? {...q, opts: P.bank} : q);
+    st.picks[part] = st.picks[part] || qs.map(() => null);
+    const intro = [P.instr, P.intro].filter(Boolean).join(' ');
+    const prac = {id: p.id + '-p' + P.n, title: p.title + ' · Part ' + P.n, audio: P.audio, bank: P.bank, heading: P.title || '',
+      example: P.example ? P.example + (P.bankTitle ? '' : '') : '', instructions: intro + ' You will hear it twice.', questions: qs};
+    const extraId = 'kExtra';
+    const unlocked = () => (st.tries[part] || 0) >= 2 || st.scores[part] === qs.length || window.TEACHER_PREVIEW;
+    const drawExtra = () => {
+      const box = root.querySelector('#' + extraId); if(!box) return;
+      const key = `<ol class="kkey">${qs.map(q => `<li value="${q.n}"><b>${esc(q.acc ? q.acc.join(' / ') : optText(q, q.a))}</b>${q.why ? ' – ' + esc(q.acc ? q.why : q.why.replace(/^[A-H]\.?\s+(?:[a-z][\w ’'-]*\.\s+)?(?=[A-Z"])/, '')) : ''}</li>`).join('')}</ol>`;
+      if(!unlocked()){ box.innerHTML = `<p class="note klock">🔒 The answers and the audioscript open after you press ✔ Check twice (or get everything right).</p>`; return; }
+      box.innerHTML = `${window.TEACHER_PREVIEW ? '<p class="note">👩‍🏫 Teacher view: the answer key and audioscript are always open.</p>' : ''}
+        <details class="kdet"><summary>🔑 Answers and explanations – Part ${P.n}</summary>${key}</details>
+        <details class="kdet"><summary>📜 Audioscript – Part ${P.n}</summary><div class="kscript">${P.script}</div></details>`;
+    };
+    const tabs = T.parts.map((x, k) => 'Part ' + x.n + (st.scores[k] != null ? ` ✓${st.scores[k]}/${x.questions.length}` : ''));
+    showPractice(prac, {folder: p.folder, part, parts: tabs, picks: st.picks[part], tries: st.tries[part] || 0, extra: extraId,
+      save: saveSt,
+      reset: () => { delete st.tries[part]; saveSt(); drawExtra(); },
+      check: (right, total, answers, tries) => {
+        st.scores[part] = right; st.tries[part] = tries; st.answers[part] = answers; saveSt();
+        const t = root.querySelector(`.kpart[data-k="${part}"]`); if(t) t.textContent = 'Part ' + P.n + ` ✓${right}/${total}`;
+        drawExtra();
+        // the whole test is one homework item: score = all parts checked so far, out of 25
+        const all = T.parts.flatMap((x, k) => st.answers[k] || []), sum = Object.values(st.scores).reduce((a, b) => a + b, 0);
+        const sc = root.querySelector('#lqScore'), done = Object.keys(st.scores).length;
+        if(sc) sc.textContent += ` · Test so far: ${sum}/25${done < T.parts.length ? ` (${done} of ${T.parts.length} parts checked)` : ''}`;
+        window.Assign && Assign.report('listening:' + p.id, sum, 25, all);
+      }});
+    drawExtra();
+    try{ history.replaceState(null, '', '#listening/' + p.id); }catch(e){}
+  }
+
   showList();
   // deep link #listening/<practice id>; stop the audio when leaving the part
   document.addEventListener('partchange', e => {
     const path = (e.detail && e.detail.path) || [];
     if(path[0] !== 'listening'){ if(audio) audio.pause(); return; }
-    if(path[1]){ const p = L.find(x => x.id === path[1]); if(p) showPractice(p); }
+    if(path[1]){ const p = L.find(x => x.id === path[1]); if(p) open(p); }
   });
 })();
