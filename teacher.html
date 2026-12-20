@@ -596,7 +596,7 @@ function drawReport(){
 const normName = n => n.trim().toLowerCase().replace(/\s+/g,' ');
 function ansTable(list){
   return `<table class="ans"><thead><tr><th>#</th><th>Student's answer</th><th></th><th>Correct answer</th></tr></thead><tbody>${list.map(x =>
-    `<tr class="${x.ok ? 'ok' : 'no'}"><td class="q">${esc(x.q)}</td><td>${x.s ? `<span class="s">${esc(x.s)}</span>` : ''}${x.a ? esc(x.a) : '<i>(no answer)</i>'}</td><td class="mk">${x.ok ? '✓' : '✗'}</td><td>${x.ok ? '' : esc(x.c)}</td></tr>`).join('')}</tbody></table>`;
+    `<tr class="${x.ok ? 'ok' : 'no'}"><td class="q">${esc(x.q)}</td><td>${x.s ? `<span class="s">${esc(x.s)}</span>` : ''}${x.a ? esc(x.a) : '<i>(no answer)</i>'}${x.k != null ? `<span class="s">🔑 Key information: ${x.k ? esc(x.k) : '<i>(none)</i>'}</span>` : ''}</td><td class="mk">${x.ok ? '✓' : '✗'}</td><td>${x.ok ? '' : esc(x.c)}</td></tr>`).join('')}</tbody></table>`;
 }
 function openDetail(k, item){
   const rs = report.results.filter(r => r.item === item && normName(r.name) === k).sort((x,y) => new Date(y.t) - new Date(x.t));
