@@ -369,6 +369,24 @@ button.asg-item{font:inherit;font-size:14.5px;text-align:left;font-weight:600;ba
 .lopt b{display:inline-block;width:22px;color:var(--blue)}
 .lopt[aria-pressed=true]{border-color:var(--blue);background:var(--blue);color:#fff}
 .lopt[aria-pressed=true] b{color:#fff}
+/* New KET Listening tests: part tabs, picture options, gap fills, answers + audioscript */
+.kparts{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.kpart{border:2px solid var(--blue);background:transparent;color:var(--blue);border-radius:12px;padding:6px 14px;font:600 16px Fredoka,sans-serif;cursor:pointer}
+.kpart.on{background:var(--blue);color:#fff}
+.lpics{grid-template-columns:repeat(3,minmax(0,1fr))}
+.lopt.lpic{position:relative;padding:4px;background:#fff;overflow:hidden}
+.lopt.lpic img{display:block;width:100%;height:auto;border-radius:6px}
+.lopt.lpic b{position:absolute;left:6px;top:6px;width:auto;padding:0 7px;border-radius:7px;background:var(--blue);color:#fff;font-family:Fredoka,sans-serif}
+.lopt.lpic[aria-pressed=true]{background:#fff;box-shadow:0 0 0 3px var(--blue)}
+.lhead{margin:0 0 8px;font:600 19px Fredoka,sans-serif;text-align:center}
+.lgap{margin:2px 0 4px;font-size:16px;line-height:2}
+.lgapin{font:inherit;font-size:16px;width:170px;max-width:100%;padding:3px 8px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.lgapin:focus{outline:none;border-color:var(--blue)}
+.kdet{margin-top:10px;border:2px solid var(--line);border-radius:14px;padding:8px 12px}
+.kdet summary{cursor:pointer;font:600 17px Fredoka,sans-serif;color:var(--blue)}
+.kkey{margin:8px 0 0;padding-left:28px;font-size:15px}.kkey li{margin:4px 0}
+.kscript{font-size:15px}.kscript p{margin:6px 0}
+.klock{margin-top:10px}
 /* Listening: the questions scroll in their own box (height fitted to the screen by listening.js) */
 .lview{align-items:start}
 .lqnav{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px}
