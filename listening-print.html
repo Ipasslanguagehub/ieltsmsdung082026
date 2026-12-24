@@ -11,6 +11,10 @@
 body{margin:0;background:#e9e9e9;color:#000;font:11.5pt/1.4 Arial,Helvetica,sans-serif}
 .bar{position:sticky;top:0;display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px;background:#fff;border-bottom:1px solid #bbb}
 .bar button{font:700 12pt Arial,Helvetica,sans-serif;padding:9px 20px;border:0;border-radius:8px;background:#3558c0;color:#fff;cursor:pointer}
+.bar #parts{display:flex;gap:8px;flex-wrap:wrap}.bar #parts[hidden]{display:none}
+.bar label{display:flex;gap:6px;align-items:center;padding:7px 12px;border:2px solid #bbb;border-radius:8px;cursor:pointer;font-weight:700}
+.bar label:has(:checked){border-color:#3558c0;background:#e8edff}
+.bar input{width:17px;height:17px;margin:0;accent-color:#3558c0}
 .bar button:disabled{opacity:.5}
 .sheet{width:210mm;min-height:297mm;margin:16px auto;padding:12mm 14mm;background:#fff}
 h1{font-size:17pt;line-height:1.2;margin:0 0 4mm}
@@ -54,7 +58,7 @@ td,th{border:1px solid #000;padding:2mm 3mm;text-align:left}
 </style>
 </head>
 <body>
-<div class="bar"><button type="button" id="go" disabled>🖨 Print / Save as PDF</button><span id="msg">Loading the test…</span></div>
+<div class="bar"><button type="button" id="go" disabled>🖨 Print / Save as PDF</button><span id="parts" hidden></span><span id="msg">Loading the test…</span></div>
 <main id="out"></main>
 <script src="listening.js"></script>
 <script>
@@ -80,22 +84,54 @@ td,th{border:1px solid #000;padding:2mm 3mm;text-align:left}
     if(!p) throw new Error('unknown practice');
     const who = n => `<h1>Listening · ${esc(p.title)}</h1><div class="who"><span>Name:<i class="line"></i></span><span>Class:<i class="line"></i></span><span>Date:<i class="line"></i></span><span>Score:<i class="line"></i>/${n}</span></div>`;
     const part = P => `<section${P.questions[0].pics ? ' class="p1"' : ''}>${P.bank ? match(P) : P.rows ? notes(P) : choice(P)}</section>`;
-    const sheet = (html, cls = '') => `<div class="sheet ${cls}">${html}</div>`;
-    document.title = p.title + ' - Student handout';
-    if(p.file){   // full KET test: 5 parts on 4 pages
+    const A4 = 297 / 25.4 * 96 - 4;
+    const tall = sh => { sh.style.minHeight = '0'; const t = sh.offsetHeight > A4; sh.style.minHeight = ''; return t; };
+    let all = [{instr: p.instructions, bank: p.bank, example: p.example, questions: p.questions}], run = 0;
+    if(p.file){
       const r = await fetch(p.file);
       if(!r.ok) throw new Error('HTTP ' + r.status);
-      const [p1, p2, p3, p4, p5] = (await r.json()).parts;
-      $('out').innerHTML = sheet(who(25) + part(p1)) + sheet(part(p2) + part(p3), 'tight') + sheet(part(p4)) + sheet(part(p5));
-    } else $('out').innerHTML = sheet(who(p.questions.length) + part({instr: p.instructions, bank: p.bank, example: p.example, questions: p.questions}));
-    // wait for the pictures, so none is missing on paper
-    const bad = (await Promise.all([...document.images].map(i => i.decode().then(() => 0, () => 1)))).reduce((a, b) => a + b, 0);
-    // a long page is made a little smaller, so each sheet stays on one A4 page
-    const A4 = 297 / 25.4 * 96;
-    document.querySelectorAll('.sheet').forEach(sh => { sh.style.minHeight = '0'; for(let z = 0.98; sh.offsetHeight > A4 - 4 && z > 0.7; z -= 0.02) [...sh.children].forEach(c => c.style.zoom = z); sh.style.minHeight = ''; });
-    $('msg').textContent = bad ? `⚠ ${bad} picture(s) did not load. Check the internet and reload this page before printing.` : 'A4' + (p.file ? ' · 4 pages (2 sheets, both sides)' : '');
-    $('go').disabled = false;
+      all = (await r.json()).parts;
+    }
+    const draw = async chosen => {
+      const me = ++run, out = $('out');
+      $('go').disabled = true; out.innerHTML = '';
+      document.title = p.title + (chosen.length < all.length ? ' Part ' + chosen.map(P => P.n).join(', ') : '') + ' - Student handout';
+      if(!chosen.length){ $('msg').textContent = 'Choose at least one part.'; return; }
+      // Each part goes under the one before it if there is room, else on a new page. Parts 2 + 3 always share a page.
+      let sh = null, prev = null;
+      const newSheet = () => { sh = document.createElement('div'); sh.className = 'sheet'; out.append(sh); };
+      chosen.forEach(P => {
+        if(!sh){ newSheet(); sh.innerHTML = who(chosen.reduce((n, x) => n + x.questions.length, 0)); }
+        const pair = prev && prev.n === 2 && P.n === 3;
+        if(pair) sh.classList.add('tight');
+        sh.insertAdjacentHTML('beforeend', part(P));
+        if(prev && !pair && tall(sh)){ const sec = sh.lastElementChild; newSheet(); sh.append(sec); }
+        prev = P;
+      });
+      // a long page is made a little smaller, so each sheet stays on one A4 page
+      out.querySelectorAll('.sheet').forEach(x => { for(let z = 0.98; tall(x) && z > 0.7; z -= 0.02) [...x.children].forEach(c => c.style.zoom = z); });
+      // wait for the pictures, so none is missing on paper
+      const bad = (await Promise.all([...document.images].map(i => i.decode().then(() => 0, () => 1)))).reduce((a, b) => a + b, 0);
+      if(me !== run) return;   // another choice was made while the pictures loaded
+      const n = out.children.length;
+      $('msg').textContent = bad ? `⚠ ${bad} picture(s) did not load. Check the internet and reload this page before printing.` : `A4 · ${n} page${n > 1 ? 's' : ''}`;
+      $('go').disabled = false;
+    };
     $('go').onclick = () => print();
+    if(all.length > 1){
+      const box = (v, t) => `<label><input type="checkbox" value="${v}" checked> ${t}</label>`;
+      $('parts').innerHTML = box('all', 'All parts') + all.map((P, i) => box(i, 'Part ' + P.n)).join('');
+      $('parts').hidden = false;
+      const [allBox, ...boxes] = $('parts').querySelectorAll('input');
+      $('parts').onchange = e => {
+        if(e.target === allBox) boxes.forEach(b => b.checked = allBox.checked);
+        allBox.checked = boxes.every(b => b.checked);
+        draw(all.filter((P, i) => boxes[i].checked));
+      };
+      // the browser may bring back old ticks on reload
+      [allBox, ...boxes].forEach(b => b.checked = true);
+    }
+    await draw(all);
   }catch(e){ $('msg').textContent = '⚠ The test could not be loaded (' + e.message + ').'; }
 })();
 </script>
