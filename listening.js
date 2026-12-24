@@ -206,6 +206,7 @@ for(let n = 1; n <= 44; n++){ const nn = String(n).padStart(2, '0');
   const printLink = (p, cls, txt) => `<a class="${cls}" href="listening-print.html?id=${encodeURIComponent(p.id)}" target="_blank" rel="noopener" title="Print ${esc(p.title)} as a handout" aria-label="Print ${esc(p.title)}">${txt}</a>`;
   function showFolder(name){
     if(audio){ audio.pause(); audio = null; }
+    window.ListenVocab && ListenVocab.stop();
     const tests = L.filter(p => p.folder === name), ket = tests.every(p => p.file);
     const card = p => { if(!p.file) return `<button type="button" class="gcard" data-p="${esc(p.id)}"><b>${esc(p.title)}</b><span class="gmeta">${p.level ? esc(p.level) + ' · ' : ''}${p.questions.length} questions${p.source ? '<br>' + esc(p.source) : ''}</span><span class="go">›</span></button>`;
       const sc = ketDone(p.id); return `<button type="button" class="gcard" data-p="${esc(p.id)}"><b>${esc(p.title)}</b><span class="gmeta">5 parts · 25 questions${sc != null ? ' · <span style="color:var(--green)">✓ ' + sc + '/25</span>' : ''}</span><span class="go">›</span></button>`; };
@@ -215,6 +216,7 @@ for(let n = 1; n <= 44; n++){ const nn = String(n).padStart(2, '0');
   }
   function showList(){
     if(audio){ audio.pause(); audio = null; }
+    window.ListenVocab && ListenVocab.stop();
     root.innerHTML = `<h2 class="colh" style="margin-bottom:6px">🎧 Listening</h2>
       <p class="note" style="margin:0 0 14px">Choose a practice. Read the questions first, then listen and choose the answers.</p>
       ${FOLDERS.length ? `<div class="gcards">${FOLDERS.map(f => `<button type="button" class="gcard lfolder" data-f="${esc(f)}"><b>📁 ${esc(f)}</b><span class="gmeta">${L.filter(p => p.folder === f).every(p => p.file) ? L.filter(p => p.folder === f).length + ' tests · A2 Key (KET) · 5 parts each' : L.filter(p => p.folder === f).length + ' practices'}</span><span class="go">›</span></button>`).join('')}</div>` : ''}
@@ -224,7 +226,8 @@ for(let n = 1; n <= 44; n++){ const nn = String(n).padStart(2, '0');
     const f = e.target.closest('.lfolder'); if(f){ showFolder(f.dataset.f); return; }
     const c = e.target.closest('.gcard'); if(c){ open(L.find(p => p.id === c.dataset.p)); return; }
     const b = e.target.closest('.gback'); if(b){ b.dataset.f ? showFolder(b.dataset.f) : showList(); return; }
-    const t = e.target.closest('.kpart'); if(t && curTest) showTest(curTest, +t.dataset.k);
+    const t = e.target.closest('.kpart'); if(t && curTest){ t.dataset.k === 'v' ? showVocab(curTest) : showTest(curTest, +t.dataset.k); return; }
+    if(e.target.closest('.lvback')) open(curVoc);
   });
 
   function fmtT(t){ t = Math.max(0, Math.floor(t || 0)); return Math.floor(t/60) + ':' + String(t%60).padStart(2,'0'); }
@@ -241,12 +244,28 @@ for(let n = 1; n <= 44; n++){ const nn = String(n).padStart(2, '0');
     return `${q.context ? `<p class="lctx">${esc(q.context)}</p>` : ''}<p class="lqq">${esc(q.q)}</p>
             <div class="lopts">${q.opts.map((o,k) => `<button type="button" class="lopt" data-k="${k}"><b>${LET[k]}</b> ${esc(o)}</button>`).join('')}</div>`;
   }
+  // 📚 Vocabulary tab (after Part 5): every word of the test
+  const vocTab = (p, on) => window.ListenVocab && ListenVocab.has(p.id) ? `<button type="button" class="kpart kvoc${on ? ' on' : ''}" role="tab" aria-selected="${on}" data-k="v">📚 Vocabulary</button>` : '';
+  let curVoc = null;
+  async function showVocab(p){
+    if(audio){ audio.pause(); audio = null; }
+    window.ListenVocab && ListenVocab.stop();
+    if(!window.ListenVocab || !ListenVocab.has(p.id)) return open(p);
+    if(p.file && !(await loadTest(p))) return;
+    curVoc = p;
+    const T = p.file && cache[p.id], st = T && readSt(p);
+    root.innerHTML = `<div class="gtop"><button type="button" class="btn ghost sm gback" data-f="${esc(p.folder)}">← ${esc(p.folder)}</button><h2 class="colh" style="margin:0">🎧 ${esc(p.title)} · Vocabulary</h2></div>
+      <div class="kparts" role="tablist">${T ? partTabs(T, st).map((t, k) => `<button type="button" class="kpart" role="tab" aria-selected="false" data-k="${k}">${esc(t)}</button>`).join('') + vocTab(p, true) : '<button type="button" class="btn ghost sm lvback">← Back to the listening</button>'}</div><div id="lvPage"></div>`;
+    ListenVocab.page(root.querySelector('#lvPage'), p);
+    try{ history.replaceState(null, '', '#listening/' + p.id + '/vocab'); }catch(e){}
+    window.scrollTo(0, root.getBoundingClientRect().top + window.scrollY - 10);
+  }
   function showPractice(p, ctx){
     const back = ctx ? ctx.folder : p.folder;
     let pick = ctx ? ctx.picks : p.questions.map(() => null), tries = ctx ? ctx.tries || 0 : 0, why = ctx ? ctx.whys : p.questions.map(() => '');
     const keySet = p.questions.every(q => q.acc || (q.a !== null && q.a !== undefined));
     root.innerHTML = `<div class="gtop"><button type="button" class="btn ghost sm gback"${back ? ` data-f="${esc(back)}"` : ''}>← ${back ? esc(back) : 'All practices'}</button><h2 class="colh" style="margin:0">🎧 ${esc(p.title)}</h2>${printLink(ctx ? curTest : p, 'btn ghost sm lprint-top', '🖨 Print handout')}</div>
-      ${ctx ? `<div class="kparts" role="tablist">${ctx.parts.map((t, k) => `<button type="button" class="kpart${k === ctx.part ? ' on' : ''}" role="tab" aria-selected="${k === ctx.part}" data-k="${k}">${esc(t)}</button>`).join('')}</div>` : ''}
+      ${ctx ? `<div class="kparts" role="tablist">${ctx.parts.map((t, k) => `<button type="button" class="kpart${k === ctx.part ? ' on' : ''}" role="tab" aria-selected="${k === ctx.part}" data-k="${k}">${esc(t)}</button>`).join('')}${vocTab(curTest, false)}</div>` : ''}
       <div class="two-side lview">
         <div class="left">
           <div class="lplayer">
@@ -260,6 +279,7 @@ for(let n = 1; n <= 44; n++){ const nn = String(n).padStart(2, '0');
             <div class="lp-time"><span id="lpNow">0:00</span><span id="lpLen">0:00</span></div>
             <p class="note" id="lpMsg"></p>
           </div>
+          <div id="lvBox"></div>
         </div>
         <div class="right">
           <div class="lqnav"><span class="note">Go to question:</span>${p.questions.map((q,i) => `<button type="button" class="lqjump" data-i="${i}">${q.n || i+1}</button>`).join('')}
@@ -286,6 +306,9 @@ for(let n = 1; n <= 44; n++){ const nn = String(n).padStart(2, '0');
     $('lpFwd').onclick = () => { audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + 5); };
     $('lpRate').onchange = e => audio.playbackRate = +e.target.value;
     $('lpSeek').oninput = e => { if(audio.duration) audio.currentTime = e.target.value / 1000 * audio.duration; };
+    // ----- vocabulary for this part (listen-vocab.js) -----
+    if(window.ListenVocab) ListenVocab.box($('lvBox'), ctx ? curTest : p, ctx ? ctx.part : 0, {pause: () => audio && audio.pause(), openAll: () => showVocab(ctx ? curTest : p)});
+    audio.addEventListener('play', () => window.ListenVocab && ListenVocab.stop());
     // ----- questions -----
     const list = root.querySelector('.lq');
     list.onclick = e => {
@@ -372,7 +395,7 @@ for(let n = 1; n <= 44; n++){ const nn = String(n).padStart(2, '0');
     if(window.ResizeObserver) new ResizeObserver(bar).observe(box.querySelector('.lq'));
     const current = () => {
       if(wide()){ const t = box.getBoundingClientRect().top; const k = items.findIndex(li => li.getBoundingClientRect().bottom > t + 30); return k < 0 ? items.length - 1 : k; }
-      const pl = root.querySelector('.lview>.left').getBoundingClientRect().bottom; const k = items.findIndex(li => li.getBoundingClientRect().bottom > pl + 30); return k < 0 ? items.length - 1 : k;
+      const pl = root.querySelector('.lplayer').getBoundingClientRect().bottom; const k = items.findIndex(li => li.getBoundingClientRect().bottom > pl + 30); return k < 0 ? items.length - 1 : k;
     };
     let last = null, lastT = 0;
     const onScroll = () => { if(Date.now() - lastT > 900) last = null; };
@@ -380,7 +403,7 @@ for(let n = 1; n <= 44; n++){ const nn = String(n).padStart(2, '0');
     const go = i => {
       i = Math.max(0, Math.min(items.length - 1, i)); const li = items[i]; last = i; lastT = Date.now();
       if(wide()) box.scrollTo({top: li.offsetTop - box.querySelector('.lq').offsetTop, behavior: 'smooth'});
-      else { const pl = root.querySelector('.lview>.left').getBoundingClientRect().height; window.scrollTo({top: li.getBoundingClientRect().top + window.scrollY - pl - 8, behavior: 'smooth'}); }
+      else { const pl = root.querySelector('.lplayer').getBoundingClientRect().height; window.scrollTo({top: li.getBoundingClientRect().top + window.scrollY - pl - 8, behavior: 'smooth'}); }
       root.querySelectorAll('.lqjump').forEach(b => b.classList.toggle('on', +b.dataset.i === i));
     };
     root.querySelector('.lqnav').onclick = e => { const b = e.target.closest('.lqjump'); if(b) go(+b.dataset.i); };
@@ -391,18 +414,24 @@ for(let n = 1; n <= 44; n++){ const nn = String(n).padStart(2, '0');
   // ---------- KET full tests (folder "New KET Listening tests") ----------
   let curTest = null; const cache = {};
   function open(p){ if(!p) return; if(p.file) showTest(p, 0); else showPractice(p); }
+  // loads the test's questions once; false = could not be loaded, or the student opened something else meanwhile
+  async function loadTest(p){
+    curTest = p;
+    if(cache[p.id]) return true;
+    root.innerHTML = `<div class="gtop"><button type="button" class="btn ghost sm gback" data-f="${esc(p.folder)}">← ${esc(p.folder)}</button><h2 class="colh" style="margin:0">🎧 ${esc(p.title)}</h2></div><p class="note">Loading the test…</p>`;
+    try{ const r = await fetch(p.file); if(!r.ok) throw new Error('HTTP ' + r.status); cache[p.id] = await r.json(); }
+    catch(e){ root.querySelector('.note').textContent = '⚠ The test could not be loaded (' + e.message + '). Check the internet and try again.'; return false; }
+    return curTest === p;
+  }
+  const stKey = p => 'ket_state_v1_' + p.id;
+  function readSt(p){ let st; try{ st = JSON.parse(localStorage.getItem(stKey(p)) || 'null'); }catch(e){}
+    st = st || {}; ['picks', 'scores', 'tries', 'answers', 'whys'].forEach(k => { st[k] = st[k] || {}; }); return st; }
+  const partTabs = (T, st) => T.parts.map((x, k) => 'Part ' + x.n + (st.scores[k] != null ? ` ✓${st.scores[k]}/${x.questions.length}` : ''));
   async function showTest(p, part){
     if(audio){ audio.pause(); audio = null; }
-    curTest = p;
-    if(!cache[p.id]){
-      root.innerHTML = `<div class="gtop"><button type="button" class="btn ghost sm gback" data-f="${esc(p.folder)}">← ${esc(p.folder)}</button><h2 class="colh" style="margin:0">🎧 ${esc(p.title)}</h2></div><p class="note">Loading the test…</p>`;
-      try{ const r = await fetch(p.file); if(!r.ok) throw new Error('HTTP ' + r.status); cache[p.id] = await r.json(); }
-      catch(e){ root.querySelector('.note').textContent = '⚠ The test could not be loaded (' + e.message + '). Check the internet and try again.'; return; }
-      if(curTest !== p) return;
-    }
-    const T = cache[p.id], KEY = 'ket_state_v1_' + p.id;
-    let st; try{ st = JSON.parse(localStorage.getItem(KEY) || 'null'); }catch(e){}
-    st = st || {}; st.picks = st.picks || {}; st.scores = st.scores || {}; st.tries = st.tries || {}; st.answers = st.answers || {}; st.whys = st.whys || {};
+    window.ListenVocab && ListenVocab.stop();
+    if(!(await loadTest(p))) return;
+    const T = cache[p.id], KEY = stKey(p), st = readSt(p);
     const saveSt = () => { try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} };
     const P = T.parts[part];
     const qs = P.questions.map(q => P.bank ? {...q, opts: P.bank} : q);
@@ -421,7 +450,7 @@ for(let n = 1; n <= 44; n++){ const nn = String(n).padStart(2, '0');
         <details class="kdet"><summary>🔑 Answers and explanations – Part ${P.n}</summary>${key}</details>
         <details class="kdet"><summary>📜 Audioscript – Part ${P.n}</summary><div class="kscript">${P.script}</div></details>`;
     };
-    const tabs = T.parts.map((x, k) => 'Part ' + x.n + (st.scores[k] != null ? ` ✓${st.scores[k]}/${x.questions.length}` : ''));
+    const tabs = partTabs(T, st);
     showPractice(prac, {folder: p.folder, part, parts: tabs, picks: st.picks[part], whys: st.whys[part], tries: st.tries[part] || 0, extra: extraId,
       save: saveSt,
       reset: () => { delete st.tries[part]; saveSt(); drawExtra(); },
@@ -443,7 +472,7 @@ for(let n = 1; n <= 44; n++){ const nn = String(n).padStart(2, '0');
   // deep link #listening/<practice id>; stop the audio when leaving the part
   document.addEventListener('partchange', e => {
     const path = (e.detail && e.detail.path) || [];
-    if(path[0] !== 'listening'){ if(audio) audio.pause(); return; }
-    if(path[1]){ const p = L.find(x => x.id === path[1]); if(p) open(p); }
+    if(path[0] !== 'listening'){ if(audio) audio.pause(); window.ListenVocab && ListenVocab.stop(); return; }
+    if(path[1]){ const p = L.find(x => x.id === path[1]); if(p) path[2] === 'vocab' ? showVocab(p) : open(p); }
   });
 })();

@@ -394,6 +394,35 @@ button.asg-item{font:inherit;font-size:14.5px;text-align:left;font-weight:600;ba
 .kkey{margin:8px 0 0;padding-left:28px;font-size:15px}.kkey li{margin:4px 0}
 .kscript{font-size:15px}.kscript p{margin:6px 0}
 .klock{margin-top:10px}
+/* Listening vocabulary (listen-vocab.js): words beside each part, 📚 Vocabulary tab, word quiz */
+.lvoc{margin-top:12px;border:2px solid var(--line);border-radius:18px;padding:10px 14px;background:var(--card)}
+.lvoc>summary{cursor:pointer;font:600 18px Fredoka,sans-serif;color:var(--blue)}
+.lvoc h4{margin:10px 0 6px;font:600 15.5px Fredoka,sans-serif}
+.lvtip{margin:4px 0 0}
+.lvchips{display:flex;flex-wrap:wrap;gap:6px}
+.lvchip{border:2px solid var(--line);background:var(--tint);color:var(--ink);border-radius:999px;padding:4px 12px;font:600 15.5px Nunito,sans-serif;cursor:pointer}
+.lvchip:hover{border-color:var(--blue)}.lvchip.seen{border-color:var(--green)}.lvchip.saved::after{content:" ★";color:light-dark(#b87900,#ffd84d)}
+.lvchip.on{background:var(--blue);border-color:var(--blue);color:#fff}.lvchip.on.saved::after{color:#ffd84d}
+.lvcard{margin-top:10px;border:2px solid var(--blue);border-radius:14px;padding:10px 12px}
+.lvcard p{margin:6px 0 0;font-size:15.5px}
+.lvhead{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.lvw{font:600 19px Fredoka,sans-serif;color:var(--blue)}.lvipa{color:var(--soft)}.lvvi{font-weight:700}.lvex{font-style:italic;color:var(--soft)}
+.lvnav{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-top:8px}
+.lvfoot,.lvbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.lvsave.on{color:light-dark(#8a5a00,#ffd84d);border-color:#e0b84a}
+.lvall h4.lvpart{margin:20px 0 4px;font:600 21px Fredoka,sans-serif;color:var(--blue)}
+.lvall h5{margin:10px 0 6px;font:600 15.5px Fredoka,sans-serif}
+.lvbar{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center}
+.lvfilter{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.lvf{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:4px 12px;font:600 15px Nunito,sans-serif;cursor:pointer}.lvf.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.lvlist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));gap:8px}
+.lvrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;border:2px solid var(--line);border-radius:14px;padding:9px 11px;font-size:15.5px;line-height:1.45}
+.lvmini{border:0;background:none;cursor:pointer;font-size:14px;padding:0 4px}
+.lvquiz{max-width:720px;margin:0 auto}
+.lvprog{height:8px;border-radius:8px;background:var(--tint);margin:10px 0;overflow:hidden}.lvprog span{display:block;height:100%;background:var(--green)}
+.lvq{background:var(--tint);border-radius:18px;padding:14px 18px;text-align:center}.lvq p{margin:4px 0}.lvask{font:600 20px/1.4 Fredoka,sans-serif}
+.lvopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px;margin:12px 0}.lvopts .lopt{padding:11px 14px;font-size:17px}
+.lopt.lvok{border-color:var(--green);background:light-dark(#e2f6e8,#1d3a2a)}.lopt.lvno{border-color:var(--coral);background:light-dark(#fff3f3,#3a1d22)}
 /* Listening: the questions scroll in their own box (height fitted to the screen by listening.js) */
 .lview{align-items:start}
 .lqnav{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px}
@@ -409,7 +438,13 @@ button.asg-item{font:inherit;font-size:14.5px;text-align:left;font-weight:600;ba
 .lqthumb:hover,.lqrail.drag .lqthumb{background:#1d3f91}.lqrail.drag .lqthumb{cursor:grabbing}
 .lq-hint{margin:6px 0 0;text-align:center}
 @media(max-width:860px){
-  .lview>.left{position:sticky;top:0;z-index:6;background:var(--card);padding:6px 0 8px;box-shadow:0 8px 10px -8px rgba(0,0,0,.25)}
+  /* the player stays at the top; the vocabulary under it scrolls away */
+  .lview{display:block}
+  .lview>.left{display:contents}
+  .lview .lplayer{position:sticky;top:0;z-index:6;box-shadow:0 8px 10px -8px rgba(0,0,0,.25)}
+  .lview .lwhy-tip{display:none}   /* the key-information boxes say it already; keeps the pinned player small */
+  .lvoc{margin:12px 0}
+  .lvrow{grid-template-columns:auto minmax(0,1fr)}.lvrow .lvsave{grid-column:2;justify-self:start}
   .lview>.left .lplayer>.note:first-child{display:none}
   .lqbox,.lqwrap .lqbox{overflow:visible;border:0;padding:0}
   .lqrail{display:none}
@@ -785,6 +820,15 @@ $('list').onclick = e => {
   const d = e.target.closest('[data-del]');
   if(d){ const x = bank.find(w=>w.id===d.dataset.del); if(x && confirm('Delete "'+x.word+'" from My words?')){ if(window.WordSync) WordSync.remove(student, x.word); bank = bank.filter(w=>w!==x); save(); refresh(); } }
 };
+// Other parts of the page (Listening vocabulary) save words here. add() returns false when nobody is logged in.
+window.MyWords = {
+  has: w => !!student && bank.some(x => norm(x.word) === norm(w)),
+  add: words => {
+    if(!student){ askName(); return false; }
+    const fresh = words.filter(w => !bank.some(x => norm(x.word) === norm(w.word)));
+    fresh.forEach(w => bank.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6), word:w.word, vi:w.vi, note:w.note, example:w.example, topic:w.topic, added:Date.now(), box:1, due:Date.now(), right:0, wrong:0}));
+    if(fresh.length){ save(); refresh(); } return true;
+  }};
 $('addForm').onsubmit = e => {
   e.preventDefault(); if(!student) return askName();
   const w = $('newW').value.trim(); if(!w) return;
@@ -1098,6 +1142,8 @@ async function lookUp(word){
 </script>
 <script src="grammar.js"></script>
 <script src="connected.js"></script>
+<script src="listening-vocab.js"></script>
+<script src="listen-vocab.js"></script>
 <script src="listening.js"></script>
 <script src="vocab-lessons.js"></script>
 <script src="assign.js"></script>
