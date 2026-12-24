@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Listening handout</title>
+<!-- Printable student handout of a Listening practice: listening-print.html?id=<practice id in listening.js>, e.g. ?id=ket-test02. No answers, audio or script. -->
+<style>
+@page{size:A4;margin:12mm 14mm}
+*{box-sizing:border-box}
+body{margin:0;background:#e9e9e9;color:#000;font:11.5pt/1.4 Arial,Helvetica,sans-serif}
+.bar{position:sticky;top:0;display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px;background:#fff;border-bottom:1px solid #bbb}
+.bar button{font:700 12pt Arial,Helvetica,sans-serif;padding:9px 20px;border:0;border-radius:8px;background:#3558c0;color:#fff;cursor:pointer}
+.bar button:disabled{opacity:.5}
+.sheet{width:210mm;min-height:297mm;margin:16px auto;padding:12mm 14mm;background:#fff}
+h1{font-size:17pt;line-height:1.2;margin:0 0 4mm}
+.who{display:flex;gap:6mm;margin-bottom:5mm}
+.who span{display:flex;gap:2mm;align-items:flex-end;flex:1}
+.who span:first-child{flex:2.2}
+.line{flex:1;border-bottom:1px solid #000;min-width:18mm}
+h2{font-size:13.5pt;margin:0 0 1mm;padding-bottom:1mm;border-bottom:2px solid #000;break-after:avoid}
+section+section{margin-top:7mm}
+p{margin:1.5mm 0}
+.q{break-inside:avoid;margin-top:4.5mm;padding-left:9mm;position:relative}
+.n{position:absolute;left:0;font-weight:700}
+.qt{font-weight:700}
+.pics{display:flex;gap:7mm;margin-top:1.5mm}
+.pics div{display:flex;gap:2mm;align-items:flex-start}
+.pics img{display:block;height:34mm;width:auto;max-width:46mm;object-fit:contain}
+.p1 .q{margin-top:3.6mm}
+/* Parts 2 + 3 share one page */
+.tight .q{margin-top:3mm}.tight .opt{margin-top:.4mm}.tight section+section{margin-top:5mm}.tight td,.tight th{padding:1.8mm 3mm}
+.box{display:inline-block;flex:none;width:4.5mm;height:4.5mm;border:1px solid #000}
+.opt{display:flex;gap:2.5mm;align-items:center;margin-top:1.2mm}
+.opt b,.pics b{width:4.5mm;text-align:center}
+.pics .m{display:flex;flex-direction:column;gap:1.5mm;align-items:center}
+table{border-collapse:collapse;width:100%;margin-top:3mm}
+td,th{border:1px solid #000;padding:2mm 3mm;text-align:left}
+.notes th{text-align:center;font-size:12.5pt}
+.notes td:first-child{width:48%}
+.gap{display:inline-block;width:46mm;border-bottom:1px solid #000;margin:0 1.5mm}
+.match{display:flex;gap:12mm;margin-top:4mm}
+.match>div{flex:1}
+.match h3{font-size:11.5pt;margin:0 0 1mm}
+.row{display:flex;gap:2.5mm;align-items:flex-end;margin-top:4.5mm}
+.row .n{position:static;width:8mm}
+.row .nm{flex:1}
+.ans{width:16mm;border-bottom:1px solid #000;text-align:center;font-weight:700}
+@media print{
+  body{background:none}.bar{display:none}
+  .sheet{width:auto;min-height:0;margin:0;padding:0}
+  .sheet+.sheet{break-before:page}
+}
+</style>
+</head>
+<body>
+<div class="bar"><button type="button" id="go" disabled>🖨 Print / Save as PDF</button><span id="msg">Loading the test…</span></div>
+<main id="out"></main>
+<script src="listening.js"></script>
+<script>
+(async () => {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const L = i => 'ABCDEFGH'[i];
+  const id = new URLSearchParams(location.search).get('id') || '';
+  const box = '<span class="box"></span>';
+  const head = P => `${P.n ? `<h2>Part ${P.n}</h2>` : ''}<p>${esc(P.instr)}${P.bank ? ' Write the letter (A–H) next to each name.' : P.rows ? '' : ' Tick (✓) one box.'}</p>${P.intro ? `<p>${esc(P.intro)}</p>` : ''}`;
+  const q = (x, body) => `<div class="q"><span class="n">${x.n}</span>${x.context ? `<div>${esc(x.context)}</div>` : ''}<div class="qt">${esc(x.q)}</div>${body}</div>`;
+  const choice = P => head(P) + P.questions.map(x => q(x, x.pics
+    ? `<div class="pics">${x.pics.map((u, i) => `<div><span class="m"><b>${L(i)}</b>${box}</span><img src="${esc(u)}" alt="${L(i)}" referrerpolicy="no-referrer"></div>`).join('')}</div>`
+    : x.opts.map((o, i) => `<div class="opt">${box}<b>${L(i)}</b><span>${esc(o)}</span></div>`).join(''))).join('');
+  const notes = P => {
+    const cell = s => esc(s).replace(/\{(\d)\}/g, (m, k) => `<b>${P.questions[k - 1].n}</b><span class="gap"></span>`);
+    return head(P) + `<table class="notes">${P.title ? `<tr><th colspan="2">${esc(P.title)}</th></tr>` : ''}${P.rows.map(r => `<tr>${r.map(c => `<td>${cell(c)}</td>`).join('')}</tr>`).join('')}</table>`;
+  };
+  const match = P => head(P) + (P.example ? `<p><b>${esc(P.example)}</b></p>` : '') + `<div class="match"><div>${P.questions.map(x => `<div class="row"><span class="n">${x.n}</span><span class="nm">${esc(x.q)}</span><span class="ans"></span></div>`).join('')}</div>
+    <div><h3>${esc(P.bankTitle || '')}</h3>${P.bank.map((o, i) => `<div class="opt"><b>${L(i)}</b><span>${esc(o)}</span></div>`).join('')}</div></div>`;
+  try{
+    const p = (window.LISTENING || []).find(x => x.id === id);
+    if(!p) throw new Error('unknown practice');
+    const who = n => `<h1>Listening · ${esc(p.title)}</h1><div class="who"><span>Name:<i class="line"></i></span><span>Class:<i class="line"></i></span><span>Date:<i class="line"></i></span><span>Score:<i class="line"></i>/${n}</span></div>`;
+    const part = P => `<section${P.questions[0].pics ? ' class="p1"' : ''}>${P.bank ? match(P) : P.rows ? notes(P) : choice(P)}</section>`;
+    const sheet = (html, cls = '') => `<div class="sheet ${cls}">${html}</div>`;
+    document.title = p.title + ' - Student handout';
+    if(p.file){   // full KET test: 5 parts on 4 pages
+      const r = await fetch(p.file);
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      const [p1, p2, p3, p4, p5] = (await r.json()).parts;
+      $('out').innerHTML = sheet(who(25) + part(p1)) + sheet(part(p2) + part(p3), 'tight') + sheet(part(p4)) + sheet(part(p5));
+    } else $('out').innerHTML = sheet(who(p.questions.length) + part({instr: p.instructions, bank: p.bank, example: p.example, questions: p.questions}));
+    // wait for the pictures, so none is missing on paper
+    const bad = (await Promise.all([...document.images].map(i => i.decode().then(() => 0, () => 1)))).reduce((a, b) => a + b, 0);
+    $('msg').textContent = bad ? `⚠ ${bad} picture(s) did not load. Check the internet and reload this page before printing.` : 'A4' + (p.file ? ' · 4 pages (2 sheets, both sides)' : '');
+    $('go').disabled = false;
+    $('go').onclick = () => print();
+  }catch(e){ $('msg').textContent = '⚠ The test could not be loaded (' + e.message + ').'; }
+})();
+</script>
+</body>
+</html>
