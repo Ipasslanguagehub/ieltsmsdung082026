@@ -146,6 +146,7 @@ table.syl{border-collapse:collapse;width:100%;font-size:15px}.syl td,.syl th{bor
 .syl tr.today td:first-child{box-shadow:inset 4px 0 0 var(--green)}
 @media print{body.print-syl *{visibility:hidden}body.print-syl #vSyl,body.print-syl #vSyl *{visibility:visible}body.print-syl #vSyl{position:absolute;left:0;top:0;width:100%;box-shadow:none;margin:0}body.print-syl #vSyl .btn,body.print-syl .syl td.act,body.print-syl .syl th:last-child{display:none}body.print-syl .tbl-wrap{overflow:visible;border:0}}
 table.fbt{border-collapse:collapse;width:100%;font-size:14.5px}.fbt td,.fbt th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.pvc,.pvc details{border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0}.pvc summary{cursor:pointer;padding:4px 0}
 </style>
 <script src="eye.js" defer></script>
 </head>
@@ -253,6 +254,9 @@ table.fbt{border-collapse:collapse;width:100%;font-size:14.5px}.fbt td,.fbt th{b
         </div></div>
       <p class="note">This is the student site, exactly as students see it. You can click and try everything, but <b>nothing is saved</b>: no results, recordings or progress go to your reports, and feedback is not marked as read. Pick a student to see their homework list and your feedback the way they see it.</p>
       <div class="pv-box" id="pvBox"><iframe id="pvFrame" title="Student view" allow="microphone; autoplay; clipboard-write"></iframe></div>
+      <h3 style="margin-top:22px">🎤 Speaking Part 2: cue-card lessons and answer keys</h3>
+      <p class="note">Each cue card has 3 parts: 1 Explore the ideas (students write a plan; click their score in the report to read it), 2 Learn the words (done when Match and Complete are finished; Word Rush is extra), 3 Practise the test (recording + AI feedback). To give cards as homework: New assignment → Speaking Part 2 → tick a topic, then the cards.</p>
+      <div id="pvCards"></div>
     </div>
 
     <!-- report -->
@@ -286,6 +290,8 @@ window.ROLL_SPEAK_CONFIG = {aiUrl: "https://ielts082026.dothithanhdung.workers.d
 <script src="connected.js"></script>
 <script src="listening.js"></script>
 <script src="speaking-data.js"></script>
+<script src="speaking-samples.js"></script>
+<script src="speaking-cards.js"></script>
 <script src="vocab-lessons.js"></script>
 <script src="assign.js"></script>
 <script>
@@ -450,21 +456,26 @@ function drawPicker(sel){
       const p = +g.slice(-1), topics = p === 2 ? window.SPEAK_P2 : window.SPEAK_P1;
       body = `<div class="opts">${items.map(c => opt(c, c.label.split(' · ')[1])).join('')}</div>` + items.map(c => {
         const t = topics.find(t => 'speak:p' + p + ':' + t.id === c.id), qs = SPEAK_QS(p, t ? t.text : ''), ch = chosenFor(c.id);
-        return `<div class="qpick" data-for="${esc(c.id)}"${on(c.id) ? '' : ' hidden'}><p class="topicname">${esc(c.label.split(' · ')[1])} – choose the ${p === 2 ? 'cue cards' : 'questions'} <button class="btn ghost sm" type="button" data-qall>All</button> <button class="btn ghost sm" type="button" data-qnone>None</button></p>
+        return `<div class="qpick" data-for="${esc(c.id)}"${on(c.id) ? '' : ' hidden'}><p class="topicname">${esc(c.label.split(' · ')[1])} – choose the ${p === 2 ? 'cue cards (each card = 3 parts: ideas, words, test)' : 'questions'} <button class="btn ghost sm" type="button" data-qall>All</button> <button class="btn ghost sm" type="button" data-qnone>None</button></p>
           ${qs.map((q,i) => { const gq = (G[c.id] || []).filter(x => !x.qs || x.qs.includes(i));
-            return `<label class="qopt"><input type="checkbox" data-q="${i}" ${!ch || ch.includes(i) ? 'checked' : ''}><span><b>${p === 2 ? 'Card' : 'Q'}${i+1}</b> ${esc(q)}${gTag(gq)}</span></label>`; }).join('')}</div>`; }).join('');
+            return `<label class="qopt"><input type="checkbox" data-q="${i}" ${!ch || ch.includes(i) ? 'checked' : ''}><span><b>${p === 2 ? 'Card ' : 'Q'}${i+1}</b> ${esc(q)}${gTag(gq)}</span></label>`; }).join('')}</div>`; }).join('');
     } else body = `<div class="opts">${items.map(c => opt(c, c.label)).join('')}</div>`;
     return `<div class="pick"><h3><label class="allbox" title="Tick every exercise in this lesson"><input type="checkbox" data-all>${esc(g)}</label><button class="btn ghost sm" type="button" data-none="${esc(g)}">Clear</button></h3>${body}</div>`;
   }).join('');
-  function on(id){ return [...sel].some(i => Assign.baseOf(i) === id); }
-  function chosenFor(id){ const i = [...sel].find(i => Assign.baseOf(i) === id); return i ? Assign.qsOf(i) : null; }
+  function on(id){ return [...sel].some(i => topicOf(i) === id); }
+  function chosenFor(id){ const cards = [...sel].filter(i => Assign.isCard(i) && topicOf(i) === id).map(cardIx); if(cards.length) return cards;
+    const i = [...sel].find(i => Assign.baseOf(i) === id); return i ? Assign.qsOf(i) : null; }
   function opt(c, text){ const g = G[c.id]; return `<label class="opt${g ? ' given' : ''}"${g ? ` title="${esc(gTitle(g))}"` : ''}><input type="checkbox" value="${esc(c.id)}" ${on(c.id)?'checked':''}>${esc(text)}${gTag(g)}</label>`; }
   syncAll(); count();
 }
+// "speak:p2:objects:c7" = cue card 7 of the topic "speak:p2:objects"
+const topicOf = i => Assign.isCard(i) ? i.replace(/:c\d+$/, '') : Assign.baseOf(i), cardIx = i => +i.split(':c')[1] - 1;
 // exercises already given in other assignments (not the one being edited): base id -> [{a, qs}], newest first
 function givenMap(){
   const m = {};
-  list.filter(a => a.id !== editing).forEach(a => (a.items || []).forEach(i => { if(Assign.isTask(i)) return; const b = Assign.baseOf(i); (m[b] = m[b] || []).push({a, qs: Assign.qsOf(i)}); }));
+  list.filter(a => a.id !== editing).forEach(a => (a.items || []).forEach(i => { if(Assign.isTask(i)) return; const b = topicOf(i); m[b] = m[b] || [];
+    if(!Assign.isCard(i)){ m[b].push({a, qs: Assign.qsOf(i)}); return; }
+    const x = m[b].find(y => y.a === a && y.qs); if(x) x.qs.push(cardIx(i)); else m[b].push({a, qs: [cardIx(i)]}); }));
   Object.values(m).forEach(v => v.sort((x, y) => new Date(y.a.start) - new Date(x.a.start)));
   return m;
 }
@@ -479,13 +490,16 @@ function tasks(){
   return $('fTasks').value.split('\n').map(l => l.trim().replace(/\s+/g, ' ').slice(0, 200)).filter(l => l && !seen.has(l) && seen.add(l))
     .map(l => taskIds[l] || ('task:' + Math.random().toString(36).slice(2, 8) + ':' + l));
 }
-// ticked exercises; a speaking topic with only some questions ticked becomes "speak:p1:<topic>~0.2.4"
+// ticked exercises; Part 2 = one item for each ticked cue card (older assignments that were not changed keep their old item);
+// a Part 1 topic with only some questions ticked becomes "speak:p1:<topic>~0.2.4"
+let oldItems = [];   // the items of the assignment that is being edited
 const qpanel = id => [...$('picker').querySelectorAll('.qpick')].find(d => d.dataset.for === id);
 function picked(){
-  return [...$('picker').querySelectorAll('.opts input:checked')].map(i => {
+  return [...$('picker').querySelectorAll('.opts input:checked')].flatMap(i => {
     const p = qpanel(i.value); if(!p) return i.value;
     const all = p.querySelectorAll('[data-q]'), on = [...all].filter(x => x.checked).map(x => +x.dataset.q);
-    return on.length === all.length || !on.length ? i.value : i.value + '~' + on.join('.');
+    const id = on.length === all.length || !on.length ? i.value : i.value + '~' + on.join('.');
+    return /^speak:p2:/.test(i.value) && !oldItems.includes(id) ? (on.length ? on : [...all].map((x, k) => k)).map(k => i.value + ':c' + (k + 1)) : id;
   });
 }
 function count(){ const n = $('picker').querySelectorAll('.opts input:checked').length + tasks().length; $('pickCount').textContent = n + ' selected'; $('saveHint').textContent = n ? n + ' exercise' + (n>1?'s':'') + ' selected' : 'Tick at least one exercise above'; }
@@ -511,7 +525,7 @@ window.addEventListener('beforeunload', e => { if(dirty && !$('vEdit').hidden){ 
 $('picker').addEventListener('click', e => { const b = e.target.closest('[data-none]'); if(b){ b.closest('.pick').querySelectorAll('.opts input').forEach(i => i.checked = false); b.closest('.pick').querySelectorAll('.qpick').forEach(d => d.hidden = true); dirty = true; syncAll(); count(); }
   const qa = e.target.closest('[data-qall],[data-qnone]'); if(qa){ qa.closest('.qpick').querySelectorAll('[data-q]').forEach(i => i.checked = qa.hasAttribute('data-qall')); dirty = true; } });
 function openEdit(a){
-  editing = a && a.id ? a.id : null;
+  editing = a && a.id ? a.id : null; oldItems = editing ? a.items : [];
   $('editTitle').textContent = editing ? '✏️ Edit assignment' : '➕ New assignment';
   const now = new Date(), due = new Date(now.getTime() + 7*86400000); due.setHours(21, 0, 0, 0);
   $('fTitle').value = a ? a.title : ''; $('fCls').value = a ? a.cls : '082026';
@@ -565,7 +579,7 @@ function table(){
       const first = rs.reduce((b,x) => new Date(x.t) < new Date(b.t) ? x : b);
       return {best, tries: rs.length, late: due && new Date(first.t) > due, first};
     });
-    return {name, k, cells, done: cells.filter(Boolean).length};
+    return {name, k, cells, done: cells.filter((c, i) => c && (!Assign.isCard(a.items[i]) || c.best.score >= c.best.total)).length};
   });
   return rows;
 }
@@ -643,6 +657,7 @@ const normT = t => String(t || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').re
 function drawQs(){
   const a = report.assignment; let html = '';
   a.items.forEach(item => {
+    if(Assign.isCard(item)) return;   // the student's plan is in the score, the recording under Feedback
     const last = {};
     report.results.filter(r => r.item === item && r.answers).forEach(r => { const k = normName(r.name); if(!last[k] || new Date(r.t) > new Date(last[k].t)) last[k] = r; });
     const tries = Object.values(last); if(!tries.length) return;
@@ -697,6 +712,10 @@ function fbCard(f, small){
 // ---------- recordings: which exercises have them, and has the teacher answered each one? ----------
 const isSpeakItem = i => /^(speak:|lesson2:speaking)/.test(i) || !!Assign.info(i).speak;   // + Speaking Part 2 in the vocabulary lessons   // feedback only for Speaking (DD, 2026-12-10), not Pronunciation
 const recLabel = v => Assign.info(v.item).label;
+// the page where a student records again (Part 2: the cue card itself)
+const recLink = v => { const m = String(v.item).match(/^speak:p2:([\w-]+)/), t = m && (window.SPEAK_P2 || []).find(x => x.id === m[1]);
+  const n = t ? SPEAK_QS(2, t.text).indexOf(String(v.text || '').split('\n')[0].trim()) + 1 : 0;
+  return n ? `speaking.html#p2/${t.id}/${n}` : Assign.info(v.item).link || 'index.html'; };
 const recAbout = v => '🎙️ ' + recLabel(v) + (v.text ? ' – “' + String(v.text).slice(0, 70) + '”' : v.q ? ' – Q' + v.q : '');
 const after = (f, v) => !f.t || !v.t || f.t >= v.t;   // written after this recording (a new recording needs new feedback)
 // fbState(student key, item, assignment) → null (no recording) or {n, todo, redo}
@@ -775,7 +794,7 @@ document.addEventListener('click', async e => { const b = e.target.closest('butt
     const note = b.closest('.reccard').querySelector('.fRec textarea');
     const txt = (note && note.value.trim()) || 'Please record this answer again. Listen to your first recording, then try to speak more clearly and say more.';
     b.disabled = true; b.textContent = 'Sending…';
-    try{ await saveFb({id: '', cls: report.assignment.cls, name: v.name.trim(), kind: 'redo', about: recAbout(v), level: Assign.info(v.item).link || 'index.html', good: txt, improve: '', areas: []}); toast('✓ RECORD AGAIN sent'); redraw(); }
+    try{ await saveFb({id: '', cls: report.assignment.cls, name: v.name.trim(), kind: 'redo', about: recAbout(v), level: recLink(v), good: txt, improve: '', areas: []}); toast('✓ RECORD AGAIN sent'); redraw(); }
     catch(err){ b.disabled = false; b.textContent = '❌ ' + err.message.slice(0, 120); }
     return; }
   if(b.dataset.aifb){ b.disabled = true; aiFeedback(b.dataset.aifb); return; }
@@ -999,10 +1018,19 @@ async function openPrev(){
   sel.value = students.some(x => x.user === cur) ? cur : '';
   if(!$('pvFrame').getAttribute('src')) pvLoad();
 }
-function pvLoad(){
+// every Part 2 cue card with its words, answer keys and sample answer
+$('pvCards').innerHTML = (window.SPEAK_P2 || []).map(t => { const Q = SPEAK_QS(2, t.text); return `<details class="pvc"><summary><b>${esc(t.name)}</b> – ${Q.length} cue cards</summary>${Q.map((q, i) => {
+  const c = (window.CARD_LESSONS || {})[q.toLowerCase()], sm = (window.SAMPLES || {})[q.toLowerCase()], at = x => sm.a.toLowerCase().indexOf(x.toLowerCase());
+  return `<details><summary>${i + 1}. ${esc(q)}</summary><p><button class="btn ghost sm" type="button" data-pvcard="${t.id}/${i + 1}">👀 Open this card above</button></p>
+    ${c ? `<p><b>Ideas:</b> ${c.ideas.map(x => esc(x[0])).join(' · ')}</p><table class="ans"><tbody>${c.words.map(w => `<tr><td style="width:45%"><b>${esc(w[0])}</b> – ${esc(w[1])}</td><td>${esc(w[3])}</td></tr>`).join('')}</tbody></table>
+    ${c.gaps ? `<p><b>Complete the sentences – answers:</b> ${c.gaps.map((g, k) => `${k + 1} ${esc((g.match(/\{([^}]+)\}/) || [])[1])}`).join(' · ')}</p>` : ''}` : ''}
+    ${sm ? `<p><b>Complete the sample answer – answers:</b> ${sm.v.map(x => x[0]).sort((a, b) => at(a) - at(b)).map((x, k) => `${k + 1} ${esc(x)}`).join(' · ')}</p><p style="white-space:pre-line"><b>Sample answer:</b>\n${esc(sm.a)}</p>` : ''}
+    ${c && c.study ? `<p><b>Study the model answer:</b></p><ul>${c.study.stages.map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[2])}</li>`).join('')}${[['d', 'Description'], ['u', 'Uses'], ['f', 'Feelings']].map(([k, n]) => `<li><b>${n} expressions:</b> ${c.study.marks.filter(x => x[1] === k).map(x => esc(x[0])).join(', ')}</li>`).join('')}</ul>` : ''}</details>`; }).join('')}</details>`; }).join('');
+$('pvCards').onclick = e => { const b = e.target.closest('[data-pvcard]'); if(!b) return; $('pvPage').value = 'speaking.html'; pvLoad('#p2/' + b.dataset.pvcard); $('pvBox').scrollIntoView({behavior: 'smooth', block: 'start'}); };
+function pvLoad(hash){
   const x = students.find(x => x.user === $('pvWho').value);
   if(x) sessionStorage.setItem(PV_KEY, JSON.stringify({user: x.user, name: x.name, cls: x.cls || '082026'})); else sessionStorage.removeItem(PV_KEY);
-  $('pvFrame').src = $('pvPage').value + '?preview=' + Date.now().toString(36);
+  $('pvFrame').src = $('pvPage').value + '?preview=' + Date.now().toString(36) + (typeof hash === 'string' ? hash : '');
 }
 $('pvWho').onchange = pvLoad;
 $('pvPage').onchange = pvLoad;
