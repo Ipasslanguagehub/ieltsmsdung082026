@@ -90,6 +90,9 @@ td,th{border:1px solid #000;padding:2mm 3mm;text-align:left}
     } else $('out').innerHTML = sheet(who(p.questions.length) + part({instr: p.instructions, bank: p.bank, example: p.example, questions: p.questions}));
     // wait for the pictures, so none is missing on paper
     const bad = (await Promise.all([...document.images].map(i => i.decode().then(() => 0, () => 1)))).reduce((a, b) => a + b, 0);
+    // a long page is made a little smaller, so each sheet stays on one A4 page
+    const A4 = 297 / 25.4 * 96;
+    document.querySelectorAll('.sheet').forEach(sh => { sh.style.minHeight = '0'; for(let z = 0.98; sh.offsetHeight > A4 - 4 && z > 0.7; z -= 0.02) [...sh.children].forEach(c => c.style.zoom = z); sh.style.minHeight = ''; });
     $('msg').textContent = bad ? `⚠ ${bad} picture(s) did not load. Check the internet and reload this page before printing.` : 'A4' + (p.file ? ' · 4 pages (2 sheets, both sides)' : '');
     $('go').disabled = false;
     $('go').onclick = () => print();
