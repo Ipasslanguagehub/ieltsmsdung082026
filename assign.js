@@ -33,6 +33,8 @@
   const FALLBACK = id => {
     const m = id.match(/^lesson2:(\w+)/); if(m) return {label: 'Lesson 2 · ' + m[1][0].toUpperCase() + m[1].slice(1), link: 'lesson2-technology.html#' + m[1]};
     const g = id.match(/^grammar:([\w-]+):(\d+)/); if(g) return {label: 'Grammar – Exercise ' + (+g[2]+1), link: `index.html#grammar/${g[1]}/${g[2]}`};
+    const cd = id.match(/^speak:p2:([\w-]+):c(\d+)$/); if(cd){ const t = (window.SPEAK_P2 || []).find(x => x.id === cd[1]);   // one cue card (3 parts: ideas, words, test)
+      return {label: 'Speaking Part 2 · ' + (t ? t.name : cd[1].replace(/^./, c => c.toUpperCase())) + ' · Cue card ' + cd[2], link: `speaking.html#p2/${cd[1]}/${cd[2]}`}; }
     const sp = id.match(/^speak:p([12]):([\w-]+)/); if(sp) return {label: 'Speaking Part ' + sp[1] + ' · ' + sp[2].replace(/-p\d$/, '').replace(/-/g, ' ').replace(/^./, c => c.toUpperCase()), link: `speaking.html#p${sp[1]}/${sp[2]}`};
     const li = id.match(/^listening:(.+)/); if(li) return {label: 'Listening · ' + li[1].replace(/practice(\d+)/, 'Practice $1').replace(/^ket-test0?(\d+)$/, 'New KET Listening tests · KET Test $1'), link: 'index.html#listening/' + li[1]};
     const vl = id.match(/^lesson:([\w-]+):(\w+)/); if(vl) return {label: 'Vocabulary lesson · ' + vl[1].replace(/-/g, ' ') + ' · activity ' + (isNaN(vl[2]) ? vl[2] : +vl[2] + 1), link: 'vocabulary.html'};
@@ -94,6 +96,10 @@
     return [...new Set(ids.flatMap(qsOf))].sort((a,b) => a - b); };
   const ready = () => { if(!loaded) load(); return loaded || Promise.resolve(state); };
   function best(item){ const r = state.results.filter(x => x.item === item); return r.length ? r.reduce((b,x) => (x.score/x.total) > (b.score/b.total) ? x : b) : null; }
+
+  // a Part 2 cue card is finished when all 3 parts are done (3/3); every other exercise when there is a result
+  const isCard = item => /^speak:p2:[\w-]+:c\d+$/.test(item);
+  const isDone = item => { const b = best(item); return !!b && (!isCard(item) || b.score >= b.total); };
 
   // ---------- report a result (only for assigned exercises) ----------
   // answers (optional) = [{q: number, s: question, a: student's answer, ok: true/false, c: correct answer}] – shown to the teacher
@@ -162,7 +168,7 @@
   function item(i){ const b = best(i), x = info(i);
     if(x.offline) return b ? `<span class="asg-item asg-task ok" title="You ticked this ${esc(fmt(b.t))}">✓ ${esc(taskText(i))} <span class="asg-score">done</span></span>`
       : `<button type="button" class="asg-item asg-task" data-task="${esc(i)}" title="Not on the website. Do it, then tap here.">☐ ${esc(taskText(i))} <span class="asg-tap">tap when done</span></button>`;
-    return `<a class="asg-item${b?' ok':''}" href="${esc(x.link)}">${b ? '✓' : '○'} ${esc(x.label)}${b ? ` <span class="asg-score">${b.score}/${b.total}</span>` : ''}</a>`;
+    return `<a class="asg-item${isDone(i)?' ok':''}" href="${esc(x.link)}">${isDone(i) ? '✓' : '○'} ${esc(x.label)}${b ? ` <span class="asg-score">${b.score}/${b.total}${isCard(i) ? ' parts' : ''}</span>` : ''}</a>`;
   }
   // ---------- 💬 feedback from the teacher + RECORD AGAIN (sheet tab "Feedback", sheet script version 11) ----------
   // The teacher writes feedback on the teacher page (to one student or the whole class), or asks for a new recording (kind "redo").
@@ -196,7 +202,7 @@
   }
   // "Do your homework now": from 12 hours before the deadline, for assignments the student hasn't finished
   const NOW_MS = 12 * 3600000;
-  const hwNow = a => a.due && Date.now() >= new Date(a.due) - NOW_MS && a.items.some(i => !best(i));
+  const hwNow = a => a.due && Date.now() >= new Date(a.due) - NOW_MS && a.items.some(i => !isDone(i));
 
   function render(offline){
     const box = document.getElementById('myAsg'); if(!box) return;
@@ -217,15 +223,15 @@
     const byNew = list.slice().sort((a,b) => t(b) - t(a) || new Date(b.due||0) - new Date(a.due||0));
     const latest = byNew[0], older = byNew.slice(1);
     const card = a => {
-      const done = a.items.filter(i => best(i)).length, late = a.due && new Date(a.due) < Date.now();
+      const done = a.items.filter(isDone).length, late = a.due && new Date(a.due) < Date.now();
       return `<div class="asg${done===a.items.length?' asg-done':''}${late?' asg-late':''}${hwNow(a)?' asg-now':''}">${hwNow(a) ? '<span class="tag-hwnow">⏰ Do your homework now</span>' : ''}<div class="asg-top"><b>${esc(a.title)}</b>
         <span class="asg-due">${a.due ? `Due ${esc(fmt(a.due))} · <span class="asg-left">${esc(left(a.due))}</span>` : 'No deadline'}</span></div>
         ${a.note ? `<p class="asg-note">${esc(a.note)}</p>` : ''}
-        <div class="asg-groups">${groups(a.items).map(([g, its]) => { const n = its.filter(i => best(i)).length, k = a.id + '|' + g;
+        <div class="asg-groups">${groups(a.items).map(([g, its]) => { const n = its.filter(isDone).length, k = a.id + '|' + g;
           return `<details class="asg-grp${n===its.length?' ok':''}" data-k="${esc(k)}"${openGrp.has(k)?' open':''}><summary><span>${GICON[g]||'📘'} ${esc(g)}</span><span class="asg-gn">${n===its.length?'✓ ':''}${n} / ${its.length}</span></summary>
           <div class="asg-items">${its.map(item).join('')}</div></details>`; }).join('')}</div>
         <p class="asg-prog">${done} / ${a.items.length} done${offline ? ' · ⚠ offline' : ''}</p></div>`; };
-    const notDone = older.filter(a => a.items.some(i => !best(i))).length, oldUrgent = older.filter(hwNow).length;
+    const notDone = older.filter(a => a.items.some(i => !isDone(i))).length, oldUrgent = older.filter(hwNow).length;
     const folder = older.length ? `<details class="asg-older" data-k="__older"${openGrp.has('__older')?' open':''}><summary><span class="asg-older-t">📁 Older homework (${older.length})</span>${
         notDone ? `<span class="asg-older-n${oldUrgent ? ' hot' : ''}">${oldUrgent ? '⏰ ' : ''}${notDone} not finished</span>` : '<span class="asg-older-n ok">✓ all done</span>'}<span class="asg-older-hint">Tap to ${openGrp.has('__older') ? 'close' : 'see them all'}</span></summary>
       <div class="asg-list">${older.map(card).join('')}</div></details>` : '';
@@ -257,7 +263,7 @@
     }catch(e){}
   })();
 
-  window.Assign = {load, ready, chosen, baseOf, qsOf, isTask, taskText, report, catalogue, info, call, wants, recStart, voice, get state(){ return state; }};
+  window.Assign = {load, ready, isCard, has: item => assignedIds().has(item), chosen, baseOf, qsOf, isTask, taskText, report, catalogue, info, call, wants, recStart, voice, get state(){ return state; }};
   document.addEventListener('DOMContentLoaded', () => { render(); load(); });
   // back to this tab (maybe after working on another device): get the latest scores
   let lastLoad = Date.now();
