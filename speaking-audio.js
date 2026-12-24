@@ -84,6 +84,8 @@ window.SAMPLE_AUDIO = {
 "describe a piece of technology you find useful.": "audio/speaking/e9b3530a6b52.mp3",
 "describe a book you have enjoyed reading.": "audio/speaking/2f10cb121e65.mp3",
 "describe something you bought that you were happy with.": "audio/speaking/97b4afa2ee5c.mp3",
+"describe a gift that you recently gave to others.": "audio/speaking/2f6979e40894.mp3",
+"describe a gift you have received recently.": "audio/speaking/cac200cb55f5.mp3",
 "describe a time when you helped someone.": "audio/speaking/7f8176021252.mp3",
 "describe a happy event from your childhood.": "audio/speaking/80448ea2d807.mp3",
 "describe a time when you learned something new.": "audio/speaking/6f6fe5fca8d0.mp3",
