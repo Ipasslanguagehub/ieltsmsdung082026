@@ -71,7 +71,7 @@ td,th{border:1px solid #000;padding:2mm 3mm;text-align:left}
     : x.opts.map((o, i) => `<div class="opt">${box}<b>${L(i)}</b><span>${esc(o)}</span></div>`).join(''))).join('');
   const notes = P => {
     const cell = s => esc(s).replace(/\{(\d)\}/g, (m, k) => `<b>${P.questions[k - 1].n}</b><span class="gap"></span>`);
-    return head(P) + `<table class="notes">${P.title ? `<tr><th colspan="2">${esc(P.title)}</th></tr>` : ''}${P.rows.map(r => `<tr>${r.map(c => `<td>${cell(c)}</td>`).join('')}</tr>`).join('')}</table>`;
+    return head(P) + `<table class="notes">${P.title ? `<tr><th colspan="2">${esc(P.title)}</th></tr>` : ''}${P.rows.map(r => `<tr>${r[0] ? r.map(c => `<td>${cell(c)}</td>`).join('') : `<td colspan="2">${cell(r[1])}</td>`}</tr>`).join('')}</table>`;
   };
   const match = P => head(P) + (P.example ? `<p><b>${esc(P.example)}</b></p>` : '') + `<div class="match"><div>${P.questions.map(x => `<div class="row"><span class="n">${x.n}</span><span class="nm">${esc(x.q)}</span><span class="ans"></span></div>`).join('')}</div>
     <div><h3>${esc(P.bankTitle || '')}</h3>${P.bank.map((o, i) => `<div class="opt"><b>${L(i)}</b><span>${esc(o)}</span></div>`).join('')}</div></div>`;
