@@ -21,6 +21,9 @@
     // the words of each Listening practice (listening-vocab.js): word quiz on its 📚 Vocabulary tab
     (window.LISTENING || []).filter(p => window.LISTENING_VOCAB && LISTENING_VOCAB.practices[p.id]).forEach(p => list.push({
       id: `lvocab:${p.id}`, group: 'Listening vocabulary (word quiz)', label: `Listening vocabulary · ${p.title}`, link: `index.html#listening/${p.id}/vocab` }));
+    // ✍️ dictation of the New KET tests (listen-dictation.js): 5 phrases after each part = 25
+    (window.LISTENING || []).filter(p => /^ket-test/.test(p.id)).forEach(p => list.push({
+      id: `ldict:${p.id}`, group: 'Listening dictation (New KET tests)', label: `Listening dictation · ${p.title}`, link: `index.html#listening/${p.id}/dictation` }));
     [['reading','Reading'],['listening','Listening'],['speaking','Speaking']].forEach(([k,n]) => list.push({
       id: `lesson2:${k}`, group: 'Lesson 2 – Technology', label: `Lesson 2 · ${n}`, link: `lesson2-technology.html#${k}` }));
     // Vocabulary lessons (vocab-lessons.js): one item per activity, "lesson:<lesson>-<part>:<n>"; the link opens that activity as homework
@@ -41,6 +44,7 @@
     const sp = id.match(/^speak:p([12]):([\w-]+)/); if(sp) return {label: 'Speaking Part ' + sp[1] + ' · ' + sp[2].replace(/-p\d$/, '').replace(/-/g, ' ').replace(/^./, c => c.toUpperCase()), link: `speaking.html#p${sp[1]}/${sp[2]}`};
     const li = id.match(/^listening:(.+)/); if(li) return {label: 'Listening · ' + li[1].replace(/practice(\d+)/, 'Practice $1').replace(/^ket-test0?(\d+)$/, 'New KET Listening tests · KET Test $1'), link: 'index.html#listening/' + li[1]};
     const lv = id.match(/^lvocab:(.+)/); if(lv) return {label: 'Listening vocabulary · ' + lv[1].replace(/practice(\d+)/, 'Practice $1').replace(/^ket-test0?(\d+)$/, 'KET Test $1'), link: 'index.html#listening/' + lv[1] + '/vocab'};
+    const ld = id.match(/^ldict:(.+)/); if(ld) return {label: 'Listening dictation · ' + ld[1].replace(/^ket-test0?(\d+)$/, 'KET Test $1'), link: 'index.html#listening/' + ld[1] + '/dictation'};
     const vl = id.match(/^lesson:([\w-]+):(\w+)/); if(vl) return {label: 'Vocabulary lesson · ' + vl[1].replace(/-/g, ' ') + ' · activity ' + (isNaN(vl[2]) ? vl[2] : +vl[2] + 1), link: 'vocabulary.html'};
     const cs = id.match(/^cs:(.+)/); if(cs) return {label: 'Pronunciation · Connected speech (' + cs[1] + ')', link: 'index.html#pron/connected/' + cs[1]};
     const p = id.match(/^pron:(.+)/); if(p) return {label: 'Pronunciation /' + p[1] + '/', link: 'index.html#pron/' + encodeURIComponent(p[1])};
@@ -161,10 +165,10 @@
     return dd >= 1 ? `${dd} day${dd>1?'s':''} ${h%24} h left` : h >= 1 ? `${h} h ${Math.floor(ms/60000)%60} min left` : `${Math.max(1,Math.floor(ms/60000))} min left`;
   }
   // tasks are shown in groups (Grammar, Listening, Speaking…); a group opens when the student taps it
-  const GICON = {'Vocabulary lessons':'📚','Grammar':'✏️','Pronunciation':'👄','Listening':'🎧','Listening vocabulary':'📚','Speaking':'🗣','Lesson 2':'💻','Word games':'🎮','Offline exercises':'📝'};
+  const GICON = {'Vocabulary lessons':'📚','Grammar':'✏️','Pronunciation':'👄','Listening':'🎧','Listening vocabulary':'📚','Listening dictation':'✍️','Speaking':'🗣','Lesson 2':'💻','Word games':'🎮','Offline exercises':'📝'};
   function groupOf(id){
     const t = String(id).split(':')[0];
-    return {grammar:'Grammar', pron:'Pronunciation', cs:'Pronunciation', listening:'Listening', lvocab:'Listening vocabulary', speak:'Speaking', lesson2:'Lesson 2', lesson:'Vocabulary lessons', game:'Word games', task:'Offline exercises'}[t] || 'Other';
+    return {grammar:'Grammar', pron:'Pronunciation', cs:'Pronunciation', listening:'Listening', lvocab:'Listening vocabulary', ldict:'Listening dictation', speak:'Speaking', lesson2:'Lesson 2', lesson:'Vocabulary lessons', game:'Word games', task:'Offline exercises'}[t] || 'Other';
   }
   function groups(items){ const m = new Map(); items.forEach(i => { const g = groupOf(i); if(!m.has(g)) m.set(g, []); m.get(g).push(i); }); return [...m]; }
   const openGrp = new Set();

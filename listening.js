@@ -209,7 +209,7 @@ for(let n = 1; n <= 44; n++){ const nn = String(n).padStart(2, '0');
     window.ListenVocab && ListenVocab.stop();
     const tests = L.filter(p => p.folder === name), ket = tests.every(p => p.file);
     const card = p => { if(!p.file) return `<button type="button" class="gcard" data-p="${esc(p.id)}"><b>${esc(p.title)}</b><span class="gmeta">${p.level ? esc(p.level) + ' · ' : ''}${p.questions.length} questions${p.source ? '<br>' + esc(p.source) : ''}</span><span class="go">›</span></button>`;
-      const sc = ketDone(p.id); return `<button type="button" class="gcard" data-p="${esc(p.id)}"><b>${esc(p.title)}</b><span class="gmeta">5 parts · 25 questions${sc != null ? ' · <span style="color:var(--green)">✓ ' + sc + '/25</span>' : ''}</span><span class="go">›</span></button>`; };
+      const sc = ketDone(p.id); return `<button type="button" class="gcard" data-p="${esc(p.id)}"><b>${esc(p.title)}</b><span class="gmeta">5 parts · 25 questions · ✍️ dictation${sc != null ? ' · <span style="color:var(--green)">✓ ' + sc + '/25</span>' : ''}</span><span class="go">›</span></button>`; };
     root.innerHTML = `<div class="gtop"><button type="button" class="btn ghost sm gback">← All practices</button><h2 class="colh" style="margin:0">📁 ${esc(name)}</h2></div>
       <p class="note" style="margin:0 0 14px">${ket ? `${tests.length} full A2 Key (KET) listening tests. Each test has 5 parts and 25 questions. Choose a test.` : `${tests.length} listening practices. Choose a practice.`}</p>
       ${[...new Set(tests.map(p => p.section || ''))].map(sec => `${sec ? `<h3 class="lsec">${esc(sec)}</h3>` : ''}<div class="gcards">${tests.filter(p => (p.section || '') === sec).map(p => `<div class="lcard">${card(p)}${printLink(p, 'lprint', '🖨 Print')}</div>`).join('')}</div>`).join('')}`;
@@ -230,6 +230,26 @@ for(let n = 1; n <= 44; n++){ const nn = String(n).padStart(2, '0');
     if(e.target.closest('.lvback')) open(curVoc);
   });
 
+  // plays only one short piece of the recording (dictation 🔊); pressing the same 🔊 again stops it
+  let clip = null;
+  function stopClip(){ if(!clip) return; const c = clip; clip = null; c.a.removeEventListener('timeupdate', c.tick); c.a.removeEventListener('pause', c.end); if(!c.a.paused) c.a.pause(); c.b && c.b.classList.remove('on'); }
+  function playClip(from, to, b){
+    const again = clip && clip.b === b; stopClip(); if(again || !audio) return;
+    window.ListenVocab && ListenVocab.stop(); audio.pause();
+    const a = audio, c = clip = {a, b, tick: () => { if(a.currentTime >= to) stopClip(); }, end: () => { if(clip === c) stopClip(); }};
+    b && b.classList.add('on'); a.currentTime = from;
+    // a pause event from before this clip must not stop it, so listen for it only once the clip is playing
+    a.play().then(() => { if(clip === c){ a.addEventListener('timeupdate', c.tick); a.addEventListener('pause', c.end); } }).catch(() => { if(clip === c) stopClip(); });
+  }
+  // homework link #listening/<test>/dictation: the first finished part whose dictation is not done yet, or the first part still to do
+  async function openDictation(p){
+    if(!p.file) return open(p);
+    if(!(await loadTest(p))) return;
+    const st = readSt(p), n = cache[p.id].parts.map((x, k) => k), done = k => (st.dict[k] || {}).done || (st.dict[k] || {}).seen;
+    const ready = k => (st.tries[k] || 0) >= 2 || st.scores[k] === cache[p.id].parts[k].questions.length || window.TEACHER_PREVIEW;
+    const k = [n.find(k => ready(k) && !done(k)), n.find(k => !done(k)), 0].find(x => x !== undefined);
+    showTest(p, k, true);
+  }
   function fmtT(t){ t = Math.max(0, Math.floor(t || 0)); return Math.floor(t/60) + ':' + String(t%60).padStart(2,'0'); }
   // ctx (KET full tests only): {folder, part, parts, picks, check(right, total, answers, tries), extra: element id for answers/script}
   const nrm = s => String(s == null ? '' : s).toLowerCase().replace(/[’']/g, "'").replace(/[.,!?"]/g, '').replace(/\s+/g, ' ').trim();
@@ -425,9 +445,9 @@ for(let n = 1; n <= 44; n++){ const nn = String(n).padStart(2, '0');
   }
   const stKey = p => 'ket_state_v1_' + p.id;
   function readSt(p){ let st; try{ st = JSON.parse(localStorage.getItem(stKey(p)) || 'null'); }catch(e){}
-    st = st || {}; ['picks', 'scores', 'tries', 'answers', 'whys'].forEach(k => { st[k] = st[k] || {}; }); return st; }
+    st = st || {}; ['picks', 'scores', 'tries', 'answers', 'whys', 'dict'].forEach(k => { st[k] = st[k] || {}; }); return st; }
   const partTabs = (T, st) => T.parts.map((x, k) => 'Part ' + x.n + (st.scores[k] != null ? ` ✓${st.scores[k]}/${x.questions.length}` : ''));
-  async function showTest(p, part){
+  async function showTest(p, part, toDict){
     if(audio){ audio.pause(); audio = null; }
     window.ListenVocab && ListenVocab.stop();
     if(!(await loadTest(p))) return;
@@ -441,14 +461,21 @@ for(let n = 1; n <= 44; n++){ const nn = String(n).padStart(2, '0');
     const prac = {id: p.id + '-p' + P.n, title: p.title + ' · Part ' + P.n, audio: P.audio, bank: P.bank, heading: P.title || '',
       example: P.example ? P.example + (P.bankTitle ? '' : '') : '', instructions: intro + ' You will hear it twice.', questions: qs};
     const extraId = 'kExtra';
+    // ✍️ dictation of this part (listen-dictation.js): opens with the answers; the full audioscript opens after the dictation is checked
+    const D = window.ListenDictation && P.dictation, dst = D && (st.dict[part] = st.dict[part] || {});
+    const report = () => { const all = T.parts.flatMap((x, k) => (st.dict[k] || {}).answers || []);
+      window.Assign && Assign.report('ldict:' + p.id, all.filter(a => a.ok).length, T.parts.reduce((n, x) => n + (x.dictation || []).length, 0), all); };
     const unlocked = () => (st.tries[part] || 0) >= 2 || st.scores[part] === qs.length || window.TEACHER_PREVIEW;
     const drawExtra = () => {
       const box = root.querySelector('#' + extraId); if(!box) return;
       const key = `<ol class="kkey">${qs.map(q => `<li value="${q.n}"><b>${esc(q.acc ? q.acc.join(' / ') : optText(q, q.a))}</b>${q.why ? ' – ' + esc(q.acc ? q.why : q.why.replace(/^[A-H]\.?\s+(?:[a-z][\w ’'-]*\.\s+)?(?=[A-Z"])/, '')) : ''}</li>`).join('')}</ol>`;
-      if(!unlocked()){ box.innerHTML = `<p class="note klock">🔒 The answers and the audioscript open after you press ✔ Check twice (or get everything right).</p>`; return; }
+      if(!unlocked()){ box.innerHTML = `<p class="note klock">🔒 The answers${D ? ', the ✍️ listening dictation' : ''} and the audioscript open after you press ✔ Check twice (or get everything right).</p>`; return; }
       box.innerHTML = `${window.TEACHER_PREVIEW ? '<p class="note">👩‍🏫 Teacher view: the answer key and audioscript are always open.</p>' : ''}
         <details class="kdet"><summary>🔑 Answers and explanations – Part ${P.n}</summary>${key}</details>
-        <details class="kdet"><summary>📜 Audioscript – Part ${P.n}</summary><div class="kscript">${P.script}</div></details>`;
+        <div id="kDict"></div><div id="kScript"></div>`;
+      const script = () => { root.querySelector('#kScript').innerHTML = !D || dst.done || dst.seen || window.TEACHER_PREVIEW ? `<details class="kdet"><summary>📜 Audioscript – Part ${P.n}</summary><div class="kscript">${P.script}</div></details>` : '<p class="note klock">🔒 The full audioscript opens after you check the dictation.</p>'; };
+      script();
+      if(D) ListenDictation.draw(root.querySelector('#kDict'), {test: p.title, part: P.n, script: P.script, items: D, st: dst, save: saveSt, report, opened: script, play: playClip, stop: stopClip});
     };
     const tabs = partTabs(T, st);
     showPractice(prac, {folder: p.folder, part, parts: tabs, picks: st.picks[part], whys: st.whys[part], tries: st.tries[part] || 0, extra: extraId,
@@ -466,6 +493,7 @@ for(let n = 1; n <= 44; n++){ const nn = String(n).padStart(2, '0');
       }});
     drawExtra();
     try{ history.replaceState(null, '', '#listening/' + p.id); }catch(e){}
+    if(toDict){ const d = root.querySelector('.ldict'); if(d) d.scrollIntoView({block: 'start'}); }
   }
 
   showList();
@@ -473,6 +501,6 @@ for(let n = 1; n <= 44; n++){ const nn = String(n).padStart(2, '0');
   document.addEventListener('partchange', e => {
     const path = (e.detail && e.detail.path) || [];
     if(path[0] !== 'listening'){ if(audio) audio.pause(); window.ListenVocab && ListenVocab.stop(); return; }
-    if(path[1]){ const p = L.find(x => x.id === path[1]); if(p) path[2] === 'vocab' ? showVocab(p) : open(p); }
+    if(path[1]){ const p = L.find(x => x.id === path[1]); if(p) path[2] === 'vocab' ? showVocab(p) : path[2] === 'dictation' ? openDictation(p) : open(p); }
   });
 })();
