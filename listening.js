@@ -202,8 +202,8 @@ for(let n = 1; n <= 44; n++){ const nn = String(n).padStart(2, '0');
 
   const FOLDERS = [...new Set(L.filter(p => p.folder).map(p => p.folder))].sort((x, y) => (x === 'Older listening practices') - (y === 'Older listening practices'));   // older practices last
   const ketDone = id => { try{ const st = JSON.parse(localStorage.getItem('ket_state_v1_' + id) || 'null'); return st && st.scores ? Object.values(st.scores).reduce((a, b) => a + b, 0) : null; }catch(e){ return null; } };
-  // 📝 Word handout (questions only, no answers) – one per practice, on its card and at the top when it is open
-  const printLink = (p, cls, txt) => `<a class="${cls}" href="listening-print.html?id=${encodeURIComponent(p.id)}" target="_blank" rel="noopener" title="Get ${esc(p.title)} as a Word handout" aria-label="Word handout: ${esc(p.title)}">${txt}</a>`;
+  // 🖨 handout to print or download as Word (questions only, no answers) – one per practice, on its card and at the top when it is open
+  const printLink = (p, cls, txt) => `<a class="${cls}" href="listening-print.html?id=${encodeURIComponent(p.id)}" target="_blank" rel="noopener" title="Print ${esc(p.title)} or download it as a Word file" aria-label="Print or Word: ${esc(p.title)}">${txt}</a>`;
   function showFolder(name){
     if(audio){ audio.pause(); audio = null; }
     window.ListenVocab && ListenVocab.stop();
@@ -212,7 +212,7 @@ for(let n = 1; n <= 44; n++){ const nn = String(n).padStart(2, '0');
       const sc = ketDone(p.id); return `<button type="button" class="gcard" data-p="${esc(p.id)}"><b>${esc(p.title)}</b><span class="gmeta">5 parts · 25 questions · ✍️ dictation${sc != null ? ' · <span style="color:var(--green)">✓ ' + sc + '/25</span>' : ''}</span><span class="go">›</span></button>`; };
     root.innerHTML = `<div class="gtop"><button type="button" class="btn ghost sm gback">← All practices</button><h2 class="colh" style="margin:0">📁 ${esc(name)}</h2></div>
       <p class="note" style="margin:0 0 14px">${ket ? `${tests.length} full A2 Key (KET) listening tests. Each test has 5 parts and 25 questions. Choose a test.` : `${tests.length} listening practices. Choose a practice.`}</p>
-      ${[...new Set(tests.map(p => p.section || ''))].map(sec => `${sec ? `<h3 class="lsec">${esc(sec)}</h3>` : ''}<div class="gcards">${tests.filter(p => (p.section || '') === sec).map(p => `<div class="lcard">${card(p)}${printLink(p, 'lprint', '📝 Word')}</div>`).join('')}</div>`).join('')}`;
+      ${[...new Set(tests.map(p => p.section || ''))].map(sec => `${sec ? `<h3 class="lsec">${esc(sec)}</h3>` : ''}<div class="gcards">${tests.filter(p => (p.section || '') === sec).map(p => `<div class="lcard">${card(p)}${printLink(p, 'lprint', '🖨 Print / Word')}</div>`).join('')}</div>`).join('')}`;
   }
   function showList(){
     if(audio){ audio.pause(); audio = null; }
@@ -284,7 +284,7 @@ for(let n = 1; n <= 44; n++){ const nn = String(n).padStart(2, '0');
     const back = ctx ? ctx.folder : p.folder;
     let pick = ctx ? ctx.picks : p.questions.map(() => null), tries = ctx ? ctx.tries || 0 : 0, why = ctx ? ctx.whys : p.questions.map(() => '');
     const keySet = p.questions.every(q => q.acc || (q.a !== null && q.a !== undefined));
-    root.innerHTML = `<div class="gtop"><button type="button" class="btn ghost sm gback"${back ? ` data-f="${esc(back)}"` : ''}>← ${back ? esc(back) : 'All practices'}</button><h2 class="colh" style="margin:0">🎧 ${esc(p.title)}</h2>${printLink(ctx ? curTest : p, 'btn ghost sm lprint-top', '📝 Word handout')}</div>
+    root.innerHTML = `<div class="gtop"><button type="button" class="btn ghost sm gback"${back ? ` data-f="${esc(back)}"` : ''}>← ${back ? esc(back) : 'All practices'}</button><h2 class="colh" style="margin:0">🎧 ${esc(p.title)}</h2>${printLink(ctx ? curTest : p, 'btn ghost sm lprint-top', '🖨 Print / Word handout')}</div>
       ${ctx ? `<div class="kparts" role="tablist">${ctx.parts.map((t, k) => `<button type="button" class="kpart${k === ctx.part ? ' on' : ''}" role="tab" aria-selected="${k === ctx.part}" data-k="${k}">${esc(t)}</button>`).join('')}${vocTab(curTest, false)}</div>` : ''}
       <div class="two-side lview">
         <div class="left">
