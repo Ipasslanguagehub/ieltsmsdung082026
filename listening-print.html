@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Listening handout</title>
-<!-- Printable student handout of a Listening practice: listening-print.html?id=<practice id in listening.js>, e.g. ?id=ket-test02. No answers, audio or script. -->
+<!-- Student handout (Word file, made by handout-word.js) of a Listening practice: listening-print.html?id=<practice id in listening.js>, e.g. ?id=ket-test02. No answers, audio or script. -->
 <style>
 @page{size:A4;margin:12mm 14mm}
 *{box-sizing:border-box}
@@ -58,9 +58,10 @@ td,th{border:1px solid #000;padding:2mm 3mm;text-align:left}
 </style>
 </head>
 <body>
-<div class="bar"><button type="button" id="go" disabled>🖨 Print / Save as PDF</button><span id="parts" hidden></span><span id="msg">Loading the test…</span></div>
+<div class="bar"><button type="button" id="go" disabled>⬇ Download Word file</button><span id="parts" hidden></span><span id="msg">Loading the test…</span></div>
 <main id="out"></main>
 <script src="listening.js"></script>
+<script src="handout-word.js"></script>
 <script>
 (async () => {
   const $ = id => document.getElementById(id);
@@ -99,25 +100,36 @@ td,th{border:1px solid #000;padding:2mm 3mm;text-align:left}
       if(!chosen.length){ $('msg').textContent = 'Choose at least one part.'; return; }
       // Each part goes under the one before it if there is room, else on a new page. Parts 2 + 3 always share a page.
       let sh = null, prev = null;
-      const newSheet = () => { sh = document.createElement('div'); sh.className = 'sheet'; out.append(sh); };
+      const newSheet = () => { sh = document.createElement('div'); sh.className = 'sheet'; sh.parts = []; sh.z = 1; out.append(sh); };
       chosen.forEach(P => {
         if(!sh){ newSheet(); sh.innerHTML = who(chosen.reduce((n, x) => n + x.questions.length, 0)); }
         const pair = prev && prev.n === 2 && P.n === 3;
         if(pair) sh.classList.add('tight');
         sh.insertAdjacentHTML('beforeend', part(P));
         if(prev && !pair && tall(sh)){ const sec = sh.lastElementChild; newSheet(); sh.append(sec); }
+        sh.parts.push(P);
         prev = P;
       });
       // a long page is made a little smaller, so each sheet stays on one A4 page
-      out.querySelectorAll('.sheet').forEach(x => { for(let z = 0.98; tall(x) && z > 0.7; z -= 0.02) [...x.children].forEach(c => c.style.zoom = z); });
+      out.querySelectorAll('.sheet').forEach(x => { for(let z = 0.98; tall(x) && z > 0.7; z -= 0.02) { x.z = z; [...x.children].forEach(c => c.style.zoom = z); } });
       // wait for the pictures, so none is missing on paper
       const bad = (await Promise.all([...document.images].map(i => i.decode().then(() => 0, () => 1)))).reduce((a, b) => a + b, 0);
       if(me !== run) return;   // another choice was made while the pictures loaded
       const n = out.children.length;
-      $('msg').textContent = bad ? `⚠ ${bad} picture(s) did not load. Check the internet and reload this page before printing.` : `A4 · ${n} page${n > 1 ? 's' : ''}`;
+      $('msg').textContent = bad ? `⚠ ${bad} picture(s) did not load. Check the internet and reload this page.` : `A4 · ${n} page${n > 1 ? 's' : ''}`;
       $('go').disabled = false;
     };
-    $('go').onclick = () => print();
+    $('go').onclick = async () => {
+      const b = $('go'), label = b.textContent, name = document.title;
+      b.disabled = true; b.textContent = 'Making the Word file…';
+      try{
+        const sheets = [...$('out').children], blob = await handoutWord({title: p.title, total: sheets.flatMap(x => x.parts).reduce((n, P) => n + P.questions.length, 0), pages: sheets.map(x => ({z: x.z, parts: x.parts}))});
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name.replace(/[\\/:*?"<>|]+/g, '-') + '.docx';
+        document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+        $('msg').textContent = '✓ Word file downloaded. Open it from your Downloads folder.';
+      }catch(e){ $('msg').textContent = '⚠ The Word file could not be made (' + e.message + '). Check the internet and try again.'; }
+      b.textContent = label; b.disabled = !$('out').children.length;
+    };
     if(all.length > 1){
       const box = (v, t) => `<label><input type="checkbox" value="${v}" checked> ${t}</label>`;
       $('parts').innerHTML = box('all', 'All parts') + all.map((P, i) => box(i, 'Part ' + P.n)).join('');
