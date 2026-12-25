@@ -657,6 +657,8 @@ button.asg-item{font:inherit;font-size:14.5px;text-align:left;font-weight:600;ba
 <script src="accounts.js"></script>
 <script src="progsync.js"></script>
 <script src="pron-data.js"></script>
+<script src="say-list.js"></script>
+<script src="say.js"></script>
 
 <script>
 {
@@ -794,7 +796,8 @@ function sources(){ return ['All', ...[...new Set(bank.map(source))].sort()]; }
 function filtered(){ return bank.filter(x => filter==='All' || source(x)===filter); }
 
 // ---- Pronunciation ----
-function say(t){
+function say(t){ if(!SAY.play(SAY.word(t), {fail: () => deviceSay(t)})) deviceSay(t); }   // a recording when there is one
+function deviceSay(t){
   if(!window.speechSynthesis) return;
   speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t);
   const v = speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang)).sort((a,b)=>(/natural|neural|online/i.test(b.name)?1:0)-(/natural|neural|online/i.test(a.name)?1:0))[0];
@@ -993,7 +996,9 @@ window.addEventListener('hashchange', route); route(); window.addEventListener('
     const q = v => (/natural|neural/i.test(v.name)?10:/online|enhanced|premium/i.test(v.name)?7:/google/i.test(v.name)?5:0) + (/en[-_]us/i.test(v.lang)?2:0);
     return vs.sort((a,b)=>q(b)-q(a))[0] || null;
   }
-  function speak(t, rate){ if(!window.speechSynthesis) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); const v = enVoice(); if(v){u.voice=v;u.lang=v.lang;} else u.lang='en-US'; u.rate = rate||0.9; speechSynthesis.speak(u); }
+  // the recording (made at normal speed 0.9), or the device's voice when there is none
+  function speak(t, rate){ if(!SAY.play(t, {rate: (rate||0.9)/0.9, fail: () => deviceSpeak(t, rate)})) deviceSpeak(t, rate); }
+  function deviceSpeak(t, rate){ if(!window.speechSynthesis) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); const v = enVoice(); if(v){u.voice=v;u.lang=v.lang;} else u.lang='en-US'; u.rate = rate||0.9; speechSynthesis.speak(u); }
 
   // ---- drawing ----
   const items = s => [...s.words.map(t=>['w',t]), ...s.phrases.map(t=>['p',t]), ...s.sentences.map(t=>['s',t])];
@@ -1044,7 +1049,7 @@ window.addEventListener('hashchange', route); route(); window.addEventListener('
   function stopRec(){ if(active){ const a = active; active = null; try{ a.rec.abort(); }catch(e){} if(a.vrec) a.vrec.cancel(); clearTimeout(a.timer); a.btn.classList.remove('rec'); a.btn.textContent = '🎤'; } }
   function record(box){
     if(!SR){ box.querySelector('.pres').innerHTML = 'Please use Google Chrome or Microsoft Edge.'; return; }
-    if(window.speechSynthesis) speechSynthesis.cancel();
+    SAY.stop(); if(window.speechSynthesis) speechSynthesis.cancel();
     const btn = box.querySelector('[data-a=rec]');
     if(active && active.box === box){ active.rec.stop(); return; }
     stopRec();
