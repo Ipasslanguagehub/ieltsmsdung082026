@@ -5,7 +5,7 @@
 (function(){
   const D = window.LISTENING_VOCAB; if(!D) return;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const get = w => { const x = D.words[w]; return x && {word: w, pos: x[0], ipa: x[1], vi: x[2], def: x[3], ex: x[4]}; };
+  const get = w => { const x = D.words[w]; return x && {word: w, pos: x[0], ipa: x[1], vi: x[2], def: x[3], ex: x[4], gap: x[5]}; };
   const slug = w => w.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
@@ -37,12 +37,12 @@
   // ---------- the box beside one part ----------
   function box(el, p, k, o){
     const part = (D.practices[p.id] || [])[k]; if(!part) return;
-    const [ins, news] = part, all = ins.concat(news), open = new Set(); let cur = -1;
+    const [ins, phrases] = part, all = ins.concat(phrases), open = new Set(); let cur = -1;
     const chips = (ws, from) => `<div class="lvchips">${ws.map((w, i) => `<button type="button" class="lvchip" data-i="${from + i}" data-w="${esc(w)}" aria-expanded="false">${esc(w)}</button>`).join('')}</div>`;
-    el.innerHTML = `<details class="lvoc"${window.innerWidth > 860 ? ' open' : ''}><summary>📚 Vocabulary <span class="note">· ${all.length} words</span></summary>
-      <p class="note lvtip">Click a word to learn it.</p>
-      ${ins.length ? `<h4>🎧 Words for this part</h4>${chips(ins, 0)}` : ''}
-      ${news.length ? `<h4>🌱 New A2 words on this topic <span class="note">(not in the recording)</span></h4>${chips(news, ins.length)}` : ''}
+    el.innerHTML = `<details class="lvoc"${window.innerWidth > 860 ? ' open' : ''}><summary>📚 Vocabulary <span class="note">· ${ins.length ? ins.length + ' words + ' : ''}${phrases.length} phrases</span></summary>
+      <p class="note lvtip">Click a word or phrase to learn it.</p>
+      ${ins.length ? `<h4>🎧 Words</h4>${chips(ins, 0)}` : ''}
+      ${phrases.length ? `<h4>💬 Phrases and expressions</h4>${chips(phrases, ins.length)}` : ''}
       <div class="lvcard" aria-live="polite" hidden></div>
       <div class="lvfoot"><button type="button" class="btn ghost sm" data-saveall="${esc(all.join('|'))}"></button><button type="button" class="btn ghost sm" data-all>📚 All words + quiz</button></div></details>`;
     const card = el.querySelector('.lvcard');
@@ -81,10 +81,10 @@
     function list(){
       stop();
       const shown = rows.map((r, k) => [r, k]).filter(([, k]) => part < 0 || k === part), ws = shown.flatMap(([r]) => r.flat());
-      el.innerHTML = `<div class="lvall"><div class="lvbar"><div><h3 class="colh" style="margin:0">📚 ${many ? 'All the words in this test' : 'All the words'}</h3><p class="note" style="margin:2px 0 0">${all.length} words${many ? ' from all 5 parts' : ''}. 🎧 = for the listening · 🌱 = new A2 word on the same topic.</p></div>
+      el.innerHTML = `<div class="lvall"><div class="lvbar"><div><h3 class="colh" style="margin:0">📚 ${many ? 'All the words and phrases in this test' : 'All the words and phrases'}</h3><p class="note" style="margin:2px 0 0">${all.length} words and phrases${many ? ' from all 5 parts' : ''}. 🎧 = words · 💬 = phrases and expressions.</p></div>
           <div class="lvbtns"><button type="button" class="btn" data-quiz>🎯 Word quiz (${Math.min(QUIZ, all.length)} questions)</button><button type="button" class="btn ghost" data-saveall="${esc(ws.join('|'))}"></button></div></div>
         ${many ? `<div class="lvfilter" role="group" aria-label="Choose a part">${['All parts', ...rows.map((r, k) => 'Part ' + (k + 1))].map((t, i) => `<button type="button" class="lvf${i - 1 === part ? ' on' : ''}" data-f="${i - 1}" aria-pressed="${i - 1 === part}">${t}</button>`).join('')}</div>` : ''}
-        ${shown.map(([[a, b], k]) => `${many ? `<h4 class="lvpart">Part ${k + 1}</h4>` : ''}${a.length ? `<h5>🎧 Words for the listening</h5><ul class="lvlist">${a.map(row).join('')}</ul>` : ''}${b.length ? `<h5>🌱 New A2 words</h5><ul class="lvlist">${b.map(row).join('')}</ul>` : ''}`).join('')}</div>`;
+        ${shown.map(([[a, b], k]) => `${many ? `<h4 class="lvpart">Part ${k + 1}</h4>` : ''}${a.length ? `<h5>🎧 Words</h5><ul class="lvlist">${a.map(row).join('')}</ul>` : ''}${b.length ? `<h5>💬 Phrases and expressions</h5><ul class="lvlist">${b.map(row).join('')}</ul>` : ''}`).join('')}</div>`;
       marks(el);
     }
     // quiz: words not answered correctly before come first; 3 kinds of question in turn
@@ -94,14 +94,15 @@
         const others = shuffle(all.filter(o => o !== w && get(o).vi !== x.vi)), same = others.filter(o => get(o).pos === x.pos), pick = [...new Set([...same, ...others])].slice(0, 3);
         return {w, x, kind, opts: shuffle([w, ...pick]), a: null}; });
       let i = 0;
-      const gap = x => { const at = x.ex.toLowerCase().indexOf(x.word.toLowerCase()); return at < 0 ? x.ex : x.ex.slice(0, at) + '_____' + x.ex.slice(at + x.word.length); };
+      const gap = x => { if(x.gap) return x.gap.reduce((t, g) => t.replace(g, '_____'), x.ex);
+        const at = x.ex.toLowerCase().indexOf(x.word.toLowerCase()); return at < 0 ? x.ex : x.ex.slice(0, at) + '_____' + x.ex.slice(at + x.word.length); };
       const ask = q => q.kind === 'def' ? 'Which word means: ' + q.x.def + '?' : q.kind === 'gap' ? gap(q.x) + ' (' + q.x.vi + ')' : 'Listen: what does the word mean?';
       const label = (q, o) => q.kind === 'say' ? get(o).vi : o;
       function draw(){
         const q = Q[i];
         el.innerHTML = `<div class="lvquiz"><div class="lvbar"><button type="button" class="btn ghost sm" data-list>← Word list</button><span class="note">Question ${i + 1} / ${Q.length} · ✓ ${Q.filter(z => z.a === z.w).length}</span></div>
           <div class="lvprog"><span style="width:${i / Q.length * 100}%"></span></div>
-          <div class="lvq">${q.kind === 'def' ? `<p class="note">Which word is it?</p><p class="lvask">${esc(q.x.def)}</p>` : q.kind === 'gap' ? `<p class="note">Choose the missing word.</p><p class="lvask">${esc(gap(q.x))}</p><p class="lvvi">🇻🇳 ${esc(q.x.vi)}</p>` : `<p class="note">Listen. What does the word mean?</p><p class="lvask"><button type="button" class="btn" data-h="${esc(q.w)}">🔊 Listen again</button></p>`}</div>
+          <div class="lvq">${q.kind === 'def' ? `<p class="note">Which word or phrase is it?</p><p class="lvask">${esc(q.x.def)}</p>` : q.kind === 'gap' ? `<p class="note">Choose the missing word or phrase.</p><p class="lvask">${esc(gap(q.x))}</p><p class="lvvi">🇻🇳 ${esc(q.x.vi)}</p>` : `<p class="note">Listen. What does the word mean?</p><p class="lvask"><button type="button" class="btn" data-h="${esc(q.w)}">🔊 Listen again</button></p>`}</div>
           <div class="lvopts">${q.opts.map(o => `<button type="button" class="lopt" data-o="${esc(o)}">${esc(label(q, o))}</button>`).join('')}</div><div class="lvfb" aria-live="polite"></div></div>`;
         if(q.kind === 'say') hear(q.w);
       }

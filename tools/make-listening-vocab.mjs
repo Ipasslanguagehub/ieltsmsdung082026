@@ -1,8 +1,9 @@
 // Builds listening-vocab.js: the vocabulary for every part of every Listening practice.
 // Usage: node tools/make-listening-vocab.mjs [--show]
-// Words come from tools/listening-vocab-words.txt. For each part it chooses
-//   1. "in"  = words the student hears or reads in this part, and
-//   2. "new" = new A2 words about the same topic that are NOT in the recording.
+// For each part it chooses
+//   1. words the student hears or reads in this part (tools/listening-vocab-words.txt), and
+//   2. 5 phrases, collocations or idioms used in the recording (tools/listening-vocab-phrases.txt). DD, 2026-12-25.
+// Practices without an audioscript have their phrases in tools/listening-vocab-noscript.json.
 // The words must never give the answers away (DD's rule):
 //   • gap fills: a word that is an answer anywhere in the test is never shown;
 //   • words from the sentence that proves an answer, or from its explanation, are not shown,
@@ -37,8 +38,8 @@ const W = fs.readFileSync(at('tools/listening-vocab-words.txt'), 'utf8').split('
 
 const ctx = {window: {}, document: {getElementById: () => null}}; vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(at('listening.js'), 'utf8'), ctx);
-// topics of the practices that have no audioscript, and corrections for parts where counting words picks the wrong topic
-const TOPICS = JSON.parse(fs.readFileSync(at('tools/listening-vocab-topics.json'), 'utf8'));
+// the 5 phrases of the practices that have no audioscript
+const NOSCRIPT = JSON.parse(fs.readFileSync(at('tools/listening-vocab-noscript.json'), 'utf8'));
 
 const list = ctx.window.LISTENING.map(p => {
   if (!p.file) return {id: p.id, parts: [{...p, noScript: true, script: [p.title, p.example, p.instructions, ...p.questions.map(q => (q.context || '') + ' . ' + (q.q || ''))].join(' . ')}]};
@@ -47,11 +48,22 @@ const list = ctx.window.LISTENING.map(p => {
 const optsOf = p => [...(p.bank || []), ...p.questions.flatMap(q => q.opts || [])].join(' . ');
 const df = {}; list.forEach(t => t.parts.forEach(p => { const s = norm(p.script) + ' . ' + norm(optsOf(p)); W.forEach(w => { if (w.re && w.re.test(s)) df[w.word] = (df[w.word] || 0) + 1; }); }));
 
-const usedNew = {}, out = {}, IN = 8, MIN = 11, NEW = 4, show = process.argv.includes('--show');
+// ---- phrases ----
+const P = fs.readFileSync(at('tools/listening-vocab-phrases.txt'), 'utf8').split('\n').filter(l => l && l[0] !== '#').map(l => {
+  const f = l.split('|'), basic = f[f.length - 1] === '2'; let [word, pos, vi, def, ex] = f;
+  // {...} in the example = the part that is missing in the quiz; two pairs of brackets = a phrase with something in the middle
+  const gap = [...ex.matchAll(/\{([^}]+)\}/g)].map(m => m[1]);
+  return {word, pos, vi, def, ex: ex.replace(/[{}]/g, ''), gap, basic, re: new RegExp('(?:^|[^a-z])(?:' + f.slice(5, basic ? -1 : undefined).join('|') + ')', 'i')};
+});
+{ const w = new Set(W.map(x => x.word)), s = new Set(); P.forEach(x => { if (w.has(x.word) || s.has(x.word)) throw new Error('twice in the lists: ' + x.word); s.add(x.word);
+  if (!x.gap.length && !x.ex.toLowerCase().includes(x.word.toLowerCase())) throw new Error('example without its phrase: ' + x.word); }); }
+
+const out = {}, IN = 8, PH = 5, show = process.argv.includes('--show'), short = [];
+const used = {};   // how often each phrase was chosen (the less used ones come first)
 for (const t of list) {
   const answers = ' ' + t.parts.flatMap(p => p.questions.flatMap(q => q.acc || [])).map(norm).join(' . ') + ' ';
   const seen = new Set();
-  out[t.id] = t.parts.map((p, k) => {
+  const part = t.parts.map(p => {
     const raw = String(p.script), full = norm(raw) + ' . ' + norm(p.intro) + ' . ' + norm(p.title), opts = norm(optsOf(p));
     // the proof of each answer is underlined in the audioscript
     const proof = norm((raw.match(/<u>[\s\S]*?<\/u>/g) || []).join(' . ')) + ' . ' + norm(p.questions.map(q => q.why || '').join(' . '));
@@ -59,23 +71,30 @@ for (const t of list) {
     const inOpts = W.filter(w => w.re && w.re.test(opts));   // all of them, so nothing shows which option is right
     const heard = W.filter(w => w.re && w.re.test(full) && ok(w) && !w.any.test(proof) && !inOpts.includes(w))
       .sort((a, b) => (seen.has(a.word) - seen.has(b.word)) || ((a.topic === 'plans') - (b.topic === 'plans')) || df[a.word] - df[b.word]).slice(0, Math.max(3, IN - inOpts.length));
-    const ins = [...inOpts, ...heard];
-    const all = full + ' . ' + opts, cnt = {};
-    W.forEach(w => { if (w.topic !== 'plans' && w.re && w.re.test(all)) cnt[w.topic] = (cnt[w.topic] || 0) + 1 + (w.re.test(norm(p.intro) + ' ' + norm(p.title) + ' ' + norm(p.heading)) ? 3 : 0); });
-    const topics = TOPICS[t.id + ':' + (p.n || 1)] || TOPICS[t.id] || Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, p.n === 1 || p.n === 4 ? 3 : 2).map(x => x[0]);
-    const want = Math.max(NEW, MIN - ins.length), news = [];
-    const pool = topics.concat('plans').map(tp => W.filter(w => w.topic === tp && ok(w) && !w.any.test(all) && !(w.re && w.re.test(all)) && !seen.has(w.word)).sort((a, b) => (usedNew[a.word] || 0) - (usedNew[b.word] || 0)));
-    for (let r = 0; news.length < want && r < 30; r++) { const q = pool[r % topics.length] || []; const w = q.shift(); if (w) news.push(w); else if (pool.slice(0, topics.length).every(x => !x.length)) { const z = pool[pool.length - 1].shift(); if (!z) break; news.push(z); } }
-    news.forEach(w => { usedNew[w.word] = (usedNew[w.word] || 0) + 1; });
-    [...ins, ...news].forEach(w => seen.add(w.word));
-    if (show) console.log(`${t.id}:${p.n || 1} [${topics}] ${norm(p.title || p.intro).slice(0, 60)}\n   IN ${inOpts.map(w => w.word.toUpperCase()).concat(heard.map(w => w.word)).join(', ')}\n   NEW ${news.map(w => w.word).join(', ')}`);
-    return [ins.map(w => w.word), news.map(w => w.word)];
+    const ins = [...inOpts, ...heard]; ins.forEach(w => seen.add(w.word));
+    // what people say in the recording: without the names, the instructions, the questions and the proof sentences
+    const talk = norm(raw.replace(/<strong>[\s\S]*?<\/strong>/g, ' ').replace(/<u>[\s\S]*?<\/u>/g, ' . ')).replace(/You will hear [^.?]*[.?]/gi, ' ').replace(/Now listen again\.?/gi, ' ');
+    const fixed = NOSCRIPT[t.id] || [];
+    const pool = p.noScript ? fixed.map(w => { const x = P.find(y => y.word === w); if (!x) throw new Error('no such phrase: ' + w); return x; })
+      : P.filter(x => x.re.test(talk) && !x.re.test(proof) && !answers.toLowerCase().includes(' ' + x.word.toLowerCase() + ' '));
+    return {p, ins, inOpts, pool, talk};
   });
+  // the part with the fewest phrases chooses first; a phrase is not repeated in the same test unless there is nothing else
+  const mine = new Set();
+  part.slice().sort((a, b) => a.pool.length - b.pool.length).forEach(x => {
+    x.ph = x.pool.slice().sort((a, b) => (mine.has(a.word) - mine.has(b.word)) || (a.basic - b.basic) || (used[a.word] || 0) - (used[b.word] || 0)).slice(0, PH);
+    if (x.p.noScript) x.ph = x.pool;
+    x.ph.forEach(y => { mine.add(y.word); used[y.word] = (used[y.word] || 0) + 1; });
+    if (x.ph.length !== PH) short.push(`${t.id}:${x.p.n || 1} (${x.ph.length})`);
+  });
+  out[t.id] = part.map(x => [x.ins.map(w => w.word), x.ph.map(y => y.word)]);
+  if (show) part.forEach(x => console.log(`${t.id}:${x.p.n || 1} ${norm(x.p.title || x.p.intro).slice(0, 60)}\n   WORDS ${x.ins.map(w => x.inOpts.includes(w) ? w.word.toUpperCase() : w.word).join(', ')}\n   PHRASES ${x.ph.map(y => y.word + (x.talk.match(y.re) ? ' <' + x.talk.match(y.re)[0].trim() + '>' : '')).join('; ')}`));
 }
-const used = new Set(Object.values(out).flat(2 + 1));
-const words = Object.fromEntries(W.filter(w => used.has(w.word)).map(w => [w.word, [w.pos, w.ipa, w.vi, w.def, w.ex]]));
-fs.writeFileSync(at('listening-vocab.js'), `// Vocabulary beside every Listening part. Made by tools/make-listening-vocab.mjs from tools/listening-vocab-words.txt – don't edit by hand.
-// words: word -> [part of speech, IPA, Vietnamese, meaning, example]; practices: id -> one [words in this listening, new A2 words] for each part.
+if (short.length) console.log('NOT 5 PHRASES: ' + short.join(', '));
+const inUse = new Set(Object.values(out).flat(3));
+const words = Object.fromEntries([...W.map(w => [w.word, [w.pos, w.ipa, w.vi, w.def, w.ex]]), ...P.map(x => [x.word, [x.pos, '', x.vi, x.def, x.ex, ...(x.gap.length ? [x.gap] : [])]])].filter(([w]) => inUse.has(w)));
+fs.writeFileSync(at('listening-vocab.js'), `// Vocabulary beside every Listening part. Made by tools/make-listening-vocab.mjs from tools/listening-vocab-words.txt and listening-vocab-phrases.txt – don't edit by hand.
+// words: word -> [part of speech, IPA, Vietnamese, meaning, example, (phrases) the words of the example that are the phrase]; practices: id -> one [words, 5 phrases] for each part.
 window.LISTENING_VOCAB = {"words": {
 ${Object.entries(words).map(([k, v]) => JSON.stringify(k) + ': ' + JSON.stringify(v)).join(',\n')}
 }, "practices": {
@@ -83,4 +102,4 @@ ${Object.entries(out).map(([k, v]) => JSON.stringify(k) + ': ' + JSON.stringify(
 }};
 `);
 const n = Object.values(out).flat().map(x => x[0].length + x[1].length);
-console.log(Object.keys(words).length + ' words, ' + n.length + ' parts, ' + Math.min(...n) + '–' + Math.max(...n) + ' words in a part; unused: ' + W.filter(w => !used.has(w.word)).map(w => w.word).join(', '));
+console.log(Object.keys(words).length + ' words, ' + n.length + ' parts, ' + Math.min(...n) + '–' + Math.max(...n) + ' words in a part; phrases not used: ' + P.filter(x => !used[x.word]).map(x => x.word).join(', '));

@@ -1,0 +1,370 @@
+# Phrases, collocations and idiomatic language for the vocabulary box in Listening (5 for each part; used by tools/make-listening-vocab.mjs).
+# phrase | kind | Vietnamese | simple English meaning | example ({...} = the part that is missing in the quiz, if it is not exactly the phrase) | pattern that finds it in the audioscripts (regular expression) | 2 = very basic, used only when needed
+can't wait to|idiom|háo hức, nóng lòng|to be very excited about something in the future|I can't wait to see you again.|(can't|cannot) wait\b
+sounds great|idiom|nghe tuyệt đấy|say this when you like someone's idea|A picnic by the lake sounds great!|sounds? (great|good|fun|lovely|nice|perfect|brilliant|interesting|amazing|like a good idea|like fun|delicious)|sounds really
+what a pity|idiom|tiếc quá|say this when you feel sorry about something|You can't come? What a pity!|(what|that's) a (pity|shame)|too bad
+take part in|collocation|tham gia vào|to do an activity with other people|Twenty students will take part in the race.|(take|took|taking|takes|taken) part
+find out|phrasal verb|tìm hiểu, biết được|to get information about something|I want to find out more about the course.|(find|finding|found|finds) (some \w+ )?out
+have a look|collocation|xem thử|to look at something for a short time|Can I have a look at your photos?|(have|had|having|take) a (quick |good )?look
+be good at|collocation|giỏi về|to do something well|You need to {be good at} maths for this job.|\b(good|great|brilliant|better|best) at (?!the|night|least)
+be able to|phrase|có thể, có khả năng|can do something|I won't {be able to} come on Friday.|able to
+make sure|collocation|đảm bảo, nhớ chắc chắn|to check that something is done or is right|Please make sure you lock the door.|(make|made|making) sure
+at the last minute|idiom|vào phút chót|just before it is too late|He bought the tickets at the last minute.|last[- ]minute
+on time|phrase|đúng giờ|not late and not early|The bus always comes on time.|\bon time\b
+in time|phrase|kịp giờ|early enough to do something|We got there in time for lunch.|\bin time\b
+in the end|phrase|cuối cùng thì|finally, after other things happened|It rained a lot, so in the end we stayed at home.|in the end\b
+at least|phrase|ít nhất|not less than; maybe more|You should sleep for at least eight hours.|at least
+at the moment|phrase|hiện tại, ngay lúc này|now|She's busy at the moment. Can you call later?|at the moment
+at first|phrase|lúc đầu|in the beginning|I was afraid of the water at first.|\bat first\b
+all the time|phrase|suốt, lúc nào cũng|again and again, or without stopping|My little brother talks all the time.|all the time
+as usual|phrase|như thường lệ|in the way that happens most of the time|Tom was late, as usual.|as usual
+as soon as possible|idiom|càng sớm càng tốt|very quickly, without waiting|Please call me as soon as possible.|as soon as
+get ready for|collocation|chuẩn bị cho|to prepare yourself for something|I need to {get ready for} school.|(get|getting|got|be|is|are|all) ready\b|ready (for|to)
+take photos|collocation|chụp ảnh|to use a camera to make pictures|You can't take photos in this museum.|(take|took|taking|taken|takes) (\w+ ){0,3}(photos?|pictures?|photographs?)\b
+take ages|idiom|mất rất nhiều thời gian|to need a very long time|It {takes ages} to learn a language well.|(take|took|takes|taking|for|spent|spend) (me |us |him |her )?ages|for ages
+give someone a lift|collocation|cho ai đi nhờ xe|to take someone somewhere in your car|My dad {gave me a lift} to school.|(give|gave|giving|given) \w+ (\w+ )?a lift
+get a discount|collocation|được giảm giá|to pay less than the usual price|Students can get a discount on tickets.|(get|got|a|any|\w+%|percent|per cent|student|big|special) (\w+ )?discounts?\b
+fill in a form|collocation|điền vào đơn|to write your information on a paper|You have to fill in a form to join the library.|fill(ing|ed)? (in|out)
+have dinner|collocation|ăn tối|to eat your evening meal|We usually have dinner at seven.|(have|had|having|has) (\w+ )?dinner|2
+have lunch|collocation|ăn trưa|to eat your meal in the middle of the day|Let's have lunch in the park.|(have|had|having|has) (\w+ )?(lunch|breakfast)|2
+go shopping|collocation|đi mua sắm|to visit shops and buy things|I often go shopping with my mum.|(go|went|going|goes|do|doing|did|the|some) (food |the )?shopping|2
+go swimming|collocation|đi bơi|to swim for fun or sport|Let's go swimming this afternoon.|(go|went|going|goes) (\w+ )?swimming|2
+go camping|collocation|đi cắm trại|to stay in a tent for a holiday|We go camping every summer.|(go|went|going|goes) camping
+go sightseeing|collocation|đi ngắm cảnh|to visit famous places as a tourist|On the first day we want to go sightseeing.|(go|went|going|goes|do|some) sightseeing
+go for a walk|collocation|đi dạo|to walk for fun|Shall we go for a walk by the river?|(for|a|long|nice) walk\b|(go|went|going) walking|walk(ed|ing)? (by|along|through|around|in) (the|a)
+go on a trip|collocation|đi một chuyến|to travel somewhere for a short time|Our class will go on a trip to the farm.|(go|went|going|goes) on (a|the|our|this|that|an) (\w+ )?(\w+ )?(trip|tour|journey)|(a|the|our|school|class|day|this|your) trip\b
+go on holiday|collocation|đi nghỉ|to travel to a place to relax|Where do you want to go on holiday this year?|(go|went|going|goes) (away )?on (\w+ )?(\w+ )?(\w+ )?holidays?
+go out|phrasal verb|đi chơi, ra ngoài|to leave home to do something fun|Do you want to go out tonight?|\b(go|going|went|goes) out\b
+spend time|collocation|dành thời gian|to use your time doing something|I like to spend time with my family.|(spend|spent|spending|spends) (\w+ ){0,4}(time|hours?|days?|weekend|week|holidays?|evening|afternoon|morning|months?)
+have a great time|collocation|có khoảng thời gian tuyệt vời|to enjoy yourself a lot|I hope you have a great time in Hue.|(have|had|having) (a|an|such a) (great|good|lovely|fantastic|wonderful|nice|amazing|brilliant|really good) (time|day|weekend|holiday|trip|evening)|have fun|had fun
+don't worry|idiom|đừng lo|say this to make someone feel better|Don't worry, we have a lot of time.|don't worry|no need to worry
+of course|idiom|tất nhiên rồi|used to say "yes" strongly|Of course you can use my phone.|of course\b|2
+no problem|idiom|không vấn đề gì|say this when you are happy to help|"Can you help me?" "Sure, no problem!"|no problem
+you're right|phrase|bạn nói đúng|say this when you agree with someone|You're right, it's too cold to swim.|(you're|that's|you are|he's|she's) (\w+ )?right\b
+why don't we|phrase|sao chúng ta không...|use this to give an idea|Why don't we go to the cinema?|why don't (we|you|i)|why not
+how about|phrase|...thì sao?|use this to give an idea|How about a pizza tonight?|(how|what) about
+shall we|phrase|chúng ta ... nhé?|use this to ask if others like your idea|Shall we meet outside the station?|shall (we|i)\b
+would rather|phrase|thích ... hơn|to like one thing more than another|I would rather stay at home tonight.|(would|'d) rather|rather
+I'd like to|phrase|tôi muốn...|a polite way to say what you want|I'd like to learn the guitar.|(i|he|she|we|they)('d| would) (really )?(like|love) to|2
+I'm afraid|idiom|tôi e là, tiếc là|a polite way to give bad news|I'm afraid we don't have your size.|i'm afraid\b(?! of)
+to be honest|idiom|thật lòng mà nói|used to say what you really think|To be honest, I didn't like the film.|to be honest|honestly
+in my opinion|phrase|theo ý kiến của tôi|used to say what you think|In my opinion, the book is better than the film.|in my opinion
+I don't mind|idiom|tôi thế nào cũng được|it is not a problem for me|Tea or coffee? I don't mind.|(don't|doesn't|didn't|wouldn't|won't|do you|never) mind
+I can't believe|idiom|tôi không thể tin được|used when something surprises you a lot|I can't believe it's already December!|(can't|couldn't|don't|didn't) believe
+change your mind|idiom|đổi ý|to make a different decision|I wanted tea, but I {changed my mind}.|(chang\w*) (\w+ )mind
+make a mistake|collocation|mắc lỗi|to do something wrong|Everyone can make a mistake sometimes.|(make|made|making) (\w+ )?(\w+ )?mistakes?
+do your homework|collocation|làm bài tập về nhà|to finish the work your teacher gave you|{Do your homework} before you watch TV.|(do|did|doing|done|finish|finished|got|have|my|your|the|with) (\w+ )?homework
+do sport|collocation|chơi thể thao|to play or practise a sport|I do sport three times a week.|(do|does|doing|did|play|playing) (\w+ )?(sports?|exercise)\b
+do the housework|collocation|làm việc nhà|to clean and wash things at home|We all do the housework on Saturdays.|housework|(do|doing|did) the (washing|cleaning|dishes)|wash(ing)? (up|the (dirty |dinner )?dishes)
+do well|collocation|làm tốt|to have a good result|I hope you do well in the exam.|(do|did|doing|does|done) (\w+ )?(well|great)\b|(played|play|plays|sings?|draws?) (\w+ )?well\b
+do a project|collocation|làm dự án|to do a long piece of school work|We have to do a project about animals.|(do|doing|did|the|our|my|a|this|your|school|science|history|geography) project\b
+do a course|collocation|học một khóa học|to study a subject for some weeks or months|She wants to do a course in photography.|(do|doing|did|does|take|taking|teach|painting|language|cooking|english|french|computer|photography|summer|interesting|other|evening) (\w+ )?courses?\b
+make friends|collocation|kết bạn|to get to know new people and like them|It's easy to make friends at this school.|(make|made|making) (\w+ )?friends
+make money|collocation|kiếm tiền|to get money by working or selling|He wants to make money with his photos.|(make|made|making|earn|earned|extra) (\w+ )?(\w+ )?money
+save money|collocation|tiết kiệm tiền|to spend less, or keep money for later|We cook at home to save money.|sav(e|ed|ing) (\w+ )?(\w+ )?(money|£|pounds)
+spend money on|collocation|tiêu tiền vào|to use your money to buy something|I don't spend money on games.|(spend|spent|spending|spends) (\w+ )?(\w+ )?(money|£)|money on
+cost a lot|collocation|tốn nhiều tiền|to be expensive|New phones cost a lot.|costs? (\w+ )?(a lot|too much|so much|more)|lots? of money|too much money|too expensive
+pay for|phrasal verb|trả tiền cho|to give money to buy something|My parents pay for my piano lessons.|(pay|paid|paying|pays) (\w+ )?(\w+ )?for
+be interested in|collocation|quan tâm đến, hứng thú với|to want to know more about something|{Are} you {interested in} history?|interested in
+be worried about|collocation|lo lắng về|to think something bad may happen|She {is worried about} the test tomorrow.|(worried|worry) (\w+ )?about
+be tired of|collocation|chán, mệt vì|to not want something any more because you had too much of it|I{'m tired of} this game. Let's play another one.|(tired|bored) (of|with)
+be late for|collocation|bị trễ|to arrive after the right time|Hurry up or we'll {be late for} class.|\blate (for|to (?!get|go|do|see|buy|start))
+be on holiday|collocation|đang đi nghỉ|to be away from work or school for fun|I'll {be on holiday} next week.|(is|was|be|were|'m|are|while|been|'re|who's|he's) on holiday
+be famous for|collocation|nổi tiếng vì|known by many people because of something|Italy {is famous for} its food.|famous for|become famous|famous
+be full of|collocation|đầy|to have a lot of something inside|The streets {were full of} people last night.|full of
+be away|phrase|đi vắng|to not be at home or at work|My parents {are away} until Sunday.|\b(be|is|are|was|were|i'm|he's|she's|they're|going) away\b
+be back|phrase|trở về, quay lại|to return to a place|I'll {be back} in ten minutes.|\b(be|is|are|was|come|came|coming|get|got|getting|go|went|going) back\b
+be free|phrase|rảnh|to have time because you are not busy|Will you {be free} on Saturday?|(are you|i'm|be|not|isn't|you're|she's|he's) free\b(?! time)
+free time|collocation|thời gian rảnh|time when you don't have to work|What do you do in your free time?|free time
+be careful|phrase|hãy cẩn thận|think about what you do so nothing bad happens|Be careful with that glass!|careful
+be sure|phrase|chắc chắn|to know that something is true or right|{Are} you {sure} the shop is open today?|not sure (it|that|you|he|she|they|we|i|the|there|if|about)\b|are you sure|to be sure
+be born|phrase|được sinh ra|to start your life|I {was born} in Hanoi.|\bborn\b
+get dressed|collocation|mặc quần áo|to put your clothes on|I get dressed after breakfast.|(get|got|getting) (dressed|changed)
+get lost|collocation|bị lạc|to not know where you are|It's easy to {get lost} in a big city.|(get|got|getting|be|were|was) lost
+get home|collocation|về đến nhà|to arrive at your house|What time do you get home from school?|(get|got|getting|gets|go|went|going|come|came|coming|arrive|arrived|back|walk|walked|drive|take \w+) home
+get the bus|collocation|đi xe buýt|to travel by bus|I get the bus to work.|(get|got|take|took|taking|catch|caught|getting|missed|miss|by|the) (the |a )?bus\b
+take the train|collocation|đi tàu hỏa|to travel by train|We can take the train to London.|(get|got|take|took|taking|catch|caught|getting|missed|miss|by|the|first|next) (the |a |my |our )?train\b
+get a ticket|collocation|mua vé|to buy a paper that lets you go in or travel|You can get a ticket at the station.|(get|got|buy|bought|booked?|have|collect|sell|selling|free|the|your|our|my|for) (\w+ )?(\w+ )?tickets?\b
+get to|phrasal verb|đến (nơi nào đó)|to arrive at a place|How do I get to the station?|how (do|can|did|will) (\w+ )?(get|got) (to|there)|(get|got|getting) (to (the|school|work|london|my|your)|there)\b
+get on with|phrasal verb|hòa thuận với|to be friendly with someone|I {get on with} all my classmates.|(get|got|getting|gets) on (\w+ )?with
+get a job|collocation|có việc làm|to start working for money|She wants to get a job in a hotel.|(get|got|find|found|new|a|summer|looking for a) (\w+ )?job\b
+get some rest|collocation|nghỉ ngơi một chút|to relax or sleep|You look tired. Go and get some rest.|(get|need|have|some|a) (some )?rest\b
+get wet|collocation|bị ướt|to have water on you or your clothes|Take an umbrella or you will get wet.|(get|got|getting|too|very|was|so) wet
+get a cold|collocation|bị cảm lạnh|to become a little ill, with a cough and a red nose|Wear a coat or you'll get a cold.|(get|got|catch|caught) a (bad )?cold\b
+feel ill|collocation|cảm thấy ốm|to be not well|If you {feel ill}, go home and rest.|(feel|felt|feeling|feels|was|is|being|be|were|you) (\w+ )?(ill|sick|unwell)\b
+see a doctor|collocation|đi khám bác sĩ|to visit someone who can help when you are ill|If the pain doesn't stop, see a doctor.|(see|saw|go to|went to|to|visit|the|a) (the |a )?doctor
+have a cold|collocation|bị cảm|to be a little ill, with a cough|I {have a cold}, so I'm staying in bed.|(have|had|has|'ve got|got) a (\w+ )?cold
+have a headache|collocation|bị đau đầu|to feel pain in your head|I have a headache from the loud music.|(a|bad|terrible) headache
+have an accident|collocation|gặp tai nạn|to be hurt or break something when something bad happens|Drive slowly or you'll have an accident.|(have|had|having|an) (\w+ )?accident
+have a party|collocation|tổ chức tiệc|to invite people to eat, dance and enjoy themselves|We're going to have a party on Friday.|(have|had|having|give|organis\w+) (a|the|our|my|his|her) (\w+ )?(\w+ )?party|(birthday|class|leaving) party
+have a problem with|collocation|gặp vấn đề với|when something is not right|I have a problem with my computer.|(problems?|trouble) with|(have|had|got|any|having|a) (\w+ )?(problems?)
+have a break|collocation|nghỉ giải lao|to stop working for a short time|Let's have a break and get some water.|(have|had|having|a|the|lunch|during|at|need) (\w+ )?break\b
+have a meeting|collocation|có cuộc họp|to talk about something with other people at work|We have a meeting every Monday.|(have|had|having|a|the|our|important) (\w+ )?meeting\b(?! (point|place))
+have a chat|collocation|trò chuyện|to talk in a friendly way|Come in and have a chat with us.|\bchat(ting|ted)?\b
+have an idea|collocation|có ý tưởng|to think of something you could do|I have an idea! Let's make a video.|(have|had|'ve got|got|any) (\w+ )?ideas?\b
+that's a good idea|idiom|ý kiến hay đấy|say this when you like a plan|Go by bike? That's a good idea!|(good|great|brilliant|excellent) idea
+have a lesson|collocation|có tiết học|to learn something from a teacher at a certain time|I have a lesson at ten o'clock.|(have|had|having|has|got) (a|an|my|our|your|the|\w+) (\w+ )?(lessons?|class)\b
+have time to|collocation|có thời gian để|to not be too busy to do something|I don't have time to cook today.|(have|had|got|'ve|much|enough|any|more|no|plenty of|lots of|of) (\w+ )?time (to|for)|got time|have time|enough time|plenty of time
+have to|phrase|phải|must; it is necessary|I have to clean my room.|(have|has|had|'ll have|got) to\b|2
+have the same|phrase|có cùng, giống nhau|to have something that is not different|My friend and I have the same birthday.|the same\b
+wait for|phrasal verb|đợi|to stay until someone comes or something happens|Please wait for me at the gate.|wait(ing|ed)? (\w+ )?for\b
+look for|phrasal verb|tìm kiếm|to try to find something|Can you help me look for my glasses?|(look|looking|looked|looks) for\b
+look at|phrasal verb|nhìn vào|to use your eyes to see something|Look at this lovely picture!|(look|looking|looked|looks) (\w+ )?at\b|2
+look up|phrasal verb|tra cứu|to find information in a book or online|You can look up the word in a dictionary.|(look|looking|looked) (it |them |\w+ )?up
+look good|collocation|trông đẹp, trông ổn|to seem nice|That blue shirt will look good on you.|(look|looks|looked|looking) (\w+ )?(good|great|nice|lovely|smart|beautiful|better|amazing|cool)\b
+think about|phrasal verb|suy nghĩ về|to use your mind to decide or remember|Think about your answer before you speak.|(think|thinking|thought|thinks) (about|of)\b
+think so|phrase|nghĩ vậy|to believe that something is true|"Is she at home?" "Yes, I think so."|think so\b
+I suppose so|idiom|chắc là vậy|say this when you agree but are not very sure|Can you come? Well, I suppose so.|suppose
+I'm not sure|phrase|tôi không chắc|say this when you don't know exactly|I'm not sure what time it starts.|not (\w+ )?sure
+you know what|idiom|bạn biết không|say this before you tell someone something new|You know what? I passed my test!|you know what|guess what
+let me see|idiom|để tôi xem|say this when you are thinking or checking|Let me see... the next bus is at five.|let('s| me) (just )?(see|check|think|look|have)
+come on|idiom|thôi nào, nhanh lên|say this to make someone hurry or do something|Come on, we're going to be late!|come on\b
+excuse me|idiom|xin lỗi (để hỏi)|say this politely to start talking to someone|Excuse me, where is the station?|excuse me
+thank you for|phrase|cảm ơn vì|say this to be polite when someone did something nice|Thank you for your help.|(thank you|thanks) (\w+ )?(\w+ )?for
+that's why|phrase|đó là lý do|used to give the reason|I missed the bus. That's why I'm late.|that's why|that's because
+instead of|phrase|thay vì|in place of something|I'll have water instead of juice.|instead of
+because of|phrase|bởi vì|used to give the reason for something|We stayed inside because of the rain.|because of
+as well|phrase|cũng, nữa|too; also|Can my brother come as well?|as well\b
+a lot of|phrase|nhiều|a large number|There were a lot of people at the show.|(lots|a lot|loads|plenty) of|2
+a couple of|phrase|một vài, hai|two, or not many|I'll be there in a couple of minutes.|couple of
+a bit|phrase|một chút|a little|I'm a bit hungry.|\ba bit\b
+much better|collocation|tốt hơn nhiều|a lot nicer or more healthy than before|This phone is much better than my old one.|(much|even|feeling|feel|a lot) better\b
+not as good as|phrase|không tốt bằng|worse than something else|The film was not as good as the book.|as (?!well|long|soon|much|usual|many|you|part)\w+ as\b
+the best|phrase|tốt nhất|better than all the others|This is the best cake in town.|(the|my|your) best\b|2
+most of|phrase|hầu hết|nearly all|Most of my friends live near me.|most (of|people|students)
+at the weekend|phrase|vào cuối tuần|on Saturday and Sunday|We visit our grandparents at the weekend.|(at|this|next|last|the|every|for the) weekends?\b
+half an hour|phrase|nửa tiếng|30 minutes|It takes half an hour to walk there.|half an hour|half[- ]hour
+quarter of an hour|phrase|mười lăm phút|15 minutes|Wait a quarter of an hour and then eat.|quarters? (of an hour|past|to)|2
+in total|phrase|tổng cộng|when you add everything together|There are 30 students in total.|in total|altogether
+in front of|phrase|ở phía trước|near the side that faces you|Don't stand in front of the TV.|(in|at the) front( of)?
+in the middle of|phrase|ở giữa|not at the start or the end, or not at the side|There's a small table in the middle of the room.|(in|the) middle( of)?
+next to|phrase|bên cạnh|at the side of something|Come and sit next to me.|\bnext to\b|next door|beside
+close to|phrase|gần|near|Our hotel is close to the beach.|(close|closer|near|nearer) to|\bnear(by)?\b|not far|too far
+on the corner|phrase|ở góc phố|at the place where two streets meet|There's a small shop on the corner.|on the corner
+at the end of|phrase|ở cuối|in the last part of something|We have a test at the end of the month.|(at|by|before|until) the end( of)?
+on the way|phrase|trên đường đi|while you are going somewhere|I bought some milk on the way home.|on (the|my|our|your|his|her) way
+on my own|phrase|một mình|alone, without other people|I like to travel on my own.|on (my|your|his|her|their|our) own|\balone\b|by (myself|yourself|himself|herself)
+over there|phrase|ở đằng kia|in that place, not near you|Can you see the man over there?|over there
+in the countryside|phrase|ở vùng quê|in a place with fields, away from the city|It's quiet in the countryside.|in the countryside
+in the city centre|phrase|ở trung tâm thành phố|in the middle part of a big town|All the big shops are in the city centre.|(city|town) cent(re|er)|\bin town\b
+turn left|collocation|rẽ trái|to change direction to the left side|Turn left at the bank.|(turn|on|the) (your |the )?(left|right)( hand)?\b(?! now)|2
+come round|phrasal verb|ghé qua nhà|to visit someone at home|You can come round after school.|(come|came|coming|go|going) (round|over)|(to|at) (my|your|our) (house|place|flat)\b
+come with me|phrase|đi cùng tôi|to go somewhere together with someone|Do you want to come with me to the shop?|(come|came|coming|go|went|going) with (me|you|us|him|her|them|my|your)\b
+come from|phrasal verb|đến từ|to be born or made in a place|Oranges come from hot countries.|(come|comes|came) from
+grow up|phrasal verb|lớn lên|to change from a child to an adult|I want to be a pilot when I grow up.|(grow|grew|growing|grown) up
+give up|phrasal verb|từ bỏ|to stop trying or doing something|Don't give up! You can do it.|(give|gave|giving|given) (\w+ )?up
+give back|phrasal verb|trả lại|to return something to someone|Please give back my book tomorrow.|(give|gave|giving|bring|brought|bringing) (\w+ )?(\w+ )?back
+put on|phrasal verb|mặc vào|to start wearing something|It's cold, so put on your coat.|(put|putting|puts) (it |them |my |your |some |a |the )?(\w+ )?on\b(?! the)
+take off|phrasal verb|cởi ra; cất cánh|to stop wearing something; (of a plane) to leave the ground|Please take off your shoes at the door.|(take|took|taking|takes) (\w+ )?off
+put away|phrasal verb|cất đi|to put something back in its place|Please put away your books.|(put|putting) (\w+ )?away
+tidy up|phrasal verb|dọn dẹp|to put things in the right places|Tidy up your room before dinner.|tidy(ing)? (\w+ )?|tidied
+wake up|phrasal verb|thức dậy|to stop sleeping|I wake up at six every day.|(wake|woke|waking|wakes) (\w+ )?up
+break down|phrasal verb|bị hỏng (xe, máy)|(of a car or machine) to stop working|Old cars often break down.|(break|broke|breaking|broken) down
+run out of|phrasal verb|hết, cạn|to have no more of something|We{'ve run out of} milk. Can you buy some?|(run|ran|running) out
+write down|phrasal verb|ghi lại|to put words on paper so you remember|Write down the new words.|(write|wrote|writing|written) (it |them |this |that |\w+ )?down
+sit down|phrasal verb|ngồi xuống|to move your body onto a chair|Please sit down and open your books.|(sit|sat|sitting) down
+talk about|phrasal verb|nói về|to speak with someone about a subject|Let's talk about your holiday.|(talk|talking|talked|talks) (\w+ )?about|2
+listen to|collocation|lắng nghe|to try to hear something|I listen to music on the bus.|(listen|listening|listened|listens) to
+laugh at|phrasal verb|cười (ai, điều gì)|to make a happy sound because something is funny|They always laugh at his jokes.|laugh(ing|ed|s)? at
+work hard|collocation|làm việc / học chăm chỉ|to put a lot of energy into your job or studies|You must work hard to pass this exam.|(work|works|worked|working|study|studied|studying) (\w+ )?(\w+ )?hard
+work as|collocation|làm nghề|to have a certain job|I'd like to work as a tour guide.|(work|works|worked|working) as\b
+work on|phrasal verb|làm (bài, dự án)|to spend time doing or improving something|I need to work on my history project.|(work|works|worked|working) on
+work together|collocation|cùng nhau làm|to do something with other people|If we work together, we'll finish quickly.|(work|working|study) (\w+ )?(\w+ )?(\w+ )?(\w+ )?together
+play the guitar|collocation|chơi đàn ghi-ta|to make music with a thing that has six strings|My uncle taught me to play the guitar.|(play|plays|played|playing) (the |\w+ )?(\w+ )?(guitar|piano|violin|drums|keyboard|music|instruments?)
+play a game|collocation|chơi trò chơi|to do something fun with rules|Do you want to play a game with us?|(play|plays|played|playing) (\w+ )?(\w+ )?games?\b|(computer|video|online) games?\b
+play football|collocation|chơi bóng đá|to do the sport where you kick a ball|The boys play football after school.|(play|plays|played|playing) (\w+ )?football|football (match|practice|team)
+win a prize|collocation|giành giải thưởng|to get something because you were the best|You can win a prize for the best photo.|(win|won|winning|wins|the|first|a|get|giving|give) (\w+ )?(\w+ )?prizes?\b
+watch TV|collocation|xem ti vi|to look at programmes on a screen|We watch TV after dinner.|(watch|watching|watched|watches|on) (\w+ )?(tv|television)\b
+see a film|collocation|xem phim|to watch a story on a big screen|Shall we see a film tonight?|(see|saw|seeing|seen|watch|watched|watching) (\w+ )?(\w+ )?(film|movie)s?\b
+tell a story|collocation|kể chuyện|to say what happened in a book or in your life|My grandma can tell a story very well.|(tell|told|telling|a|the|good|true|interesting|short|read) (\w+ )?(\w+ )?stor(y|ies)\b
+read a book|collocation|đọc sách|to look at a story on paper and understand it|I read a book every month.|(read|reading|reads) (\w+ )?(\w+ )?(books?|novels?)\b
+write a letter|collocation|viết thư|to put your words on paper and send them|I want to write a letter to my friend in Japan.|(write|wrote|writing|written) (\w+ )?(\w+ )?(letters?|to (him|her|me|you))\b
+send an email|collocation|gửi email|to write to someone with a computer or phone|Send an email to your teacher.|(send|sent|sending|an|by|write|get|my|your) (\w+ )?e?-?mails?\b|emailed
+make a phone call|collocation|gọi điện thoại|to speak to someone who is not with you|I need to make a phone call to my boss.|(phone|make|made|quick) (a )?calls?\b|(a|the|your|my) (phone )?call\b
+send a message|collocation|gửi tin nhắn|to write to someone's phone|Send a message when you arrive.|(send|sent|sending|text|got) (\w+ )?(\w+ )?(message|text)\b|texted
+leave a message|collocation|để lại lời nhắn|to say or write something for someone who isn't there|You can leave a message with my secretary.|(leave|left|leaving|take|get|got|a) (a )?message\b
+leave something at home|collocation|để quên đồ ở nhà|to forget to take a thing with you|Oh no! I {left my phone at home}.|(left|leave|forgot) (\w+ )(\w+ )?(\w+ )?(at home|at school|on the|in the|at the)
+miss the bus|collocation|lỡ xe buýt|to arrive too late to travel|Hurry or you will miss the bus.|(miss|missed|missing) (the|my|our|her|his) (\w+ )?(bus|train|flight|plane|coach)
+lose your keys|collocation|làm mất chìa khóa|to not know where the things for your door are|I {lost my keys} and couldn't open the door.|(lose|lost|losing) (my|your|his|her|the) (\w+ )?keys
+make a cake|collocation|làm bánh|to cook something sweet for a birthday or party|Let's make a cake for Grandma.|(make|made|making|bake|baked|cook|cooked|cooking|bring|brought|bringing|have|had|some|a|birthday) (\w+ )?(\w+ )?cakes?\b
+cook a meal|collocation|nấu một bữa ăn|to make food for lunch or dinner|He can cook a meal for ten people.|(cook|make|made|making|cooking|cooked) (\w+ )?(\w+ )?(meals?|dinner|lunch)\b
+order food|collocation|gọi món|to ask for what you want to eat|You can order food with this app.|order(ed|ing)? (some |our |your |the )?(food|dessert|something|drinks?|coffee|fish|steak|pizza|pasta)
+eat out|phrasal verb|ăn ngoài|to have a meal in a restaurant|We eat out once a month.|(eat|eating|ate) out
+fish and chips|phrase|cá và khoai tây chiên|a famous British meal|We ate fish and chips by the sea.|fish and chips
+fruit and vegetables|phrase|trái cây và rau củ|healthy food from plants|Eat fruit and vegetables every day.|fruit and vegetables|vegetables
+a cup of|phrase|một tách|the amount in a small thing you drink from|Would you like a cup of tea?|cups? of|glass of|for (a )?coffee|a coffee
+try something new|collocation|thử điều gì mới|to do a thing for the first time|On holiday I like to try something new.|(try|tried|trying) (\w+ )?(\w+ )?(new|different)\b|something (\w+ )?(\w+ )?(new|different)
+learn how to|collocation|học cách|to get the skill to do something|I want to learn how to cook.|(learn|learned|learnt|learning|learns) (how )?to\b
+teach yourself|collocation|tự học|to learn without a teacher|You can {teach yourself} to draw with online videos.|(teach|taught|teaching) (my|your|him|her)self
+help someone with|collocation|giúp ai việc gì|to do part of a job for another person|I always {help my dad with} the cooking.|help(ed|ing|s)? (out )?((me|you|him|her|us|them|my \w+|your \w+|his \w+) )?(\w+ )?with
+ask for help|collocation|nhờ giúp đỡ|to say that you need someone to do something for you|If it's too hard, ask for help.|ask(ed|ing)? (\w+ )?for (\w+ )?help|(can|could) you help|need (\w+ )?help
+give advice|collocation|cho lời khuyên|to tell someone what is best to do|My sister {gives} me good {advice}.|(give|gave|some|any|good|your|for|need|ask \w+ for) (\w+ )?advice
+agree with|collocation|đồng ý với|to think the same as someone|I agree with my dad about that.|(agree|agreed|agrees) with|i agree
+belong to|phrasal verb|thuộc về|to be someone's thing|Does this coat {belong to} you?|belongs?\b
+be made of|collocation|được làm bằng|to be built from something, like wood or gold|This table {is made of} wood.|made (of|from)
+wear a uniform|collocation|mặc đồng phục|to have special clothes for school or work|Do you have to wear a uniform?|(wear|wearing|wore|school|a|the) uniforms?
+in the right size|phrase|đúng cỡ|not too big and not too small for you|I like these shoes, but they don't have them {in the right size}.|(right|wrong|my|your|bigger|smaller|same|a|what|which|different|larger) size
+good value|collocation|đáng tiền|worth the money you pay|Three books for £10 is good value.|good value|good price
+special offer|collocation|ưu đãi đặc biệt|a lower price for a short time|There's a special offer on pizza today.|special (offer|price)|\boffers?\b
+near the sea|phrase|gần biển|not far from the beach|They live in a house near the sea.|(by|near|next to) the (sea|seaside|beach|coast)
+in the open air|idiom|ngoài trời|outside, not in a building|They play music in the open air.|open[- ]air
+have bad weather|collocation|gặp thời tiết xấu|when it is rainy, windy or cold|We always have bad weather in January.|(bad|awful|terrible|horrible|wet|cold|rainy) weather|weather('s| was| is| will be) (\w+ )?(bad|awful|terrible|horrible)|weather (wasn't|isn't) (\w+ )?(good|nice|great)
+heavy traffic|collocation|giao thông đông đúc|a lot of cars on the road|We were late because of heavy traffic.|(heavy|bad|terrible|a lot of|so much|much|the|lots of) (\w+ )?traffic\b(?! light)
+drive a car|collocation|lái ô tô|to control something with four wheels on the road|I want to learn to drive a car.|(drive|drove|driving|drives) (\w+ )?(\w+ )?car
+park the car|collocation|đỗ xe|to leave something you drive in a place|Where can I park the car?|park(ed|ing)? (the|my|our|your|his|her) (\w+ )?car
+ride a bike|collocation|đi xe đạp|to sit on something with two wheels and move|She can ride a bike without hands.|(ride|rode|riding|rides|on|by) (my |a |your |his |her |the |our )?(\w+ )?(bikes?|bicycles?)
+by public transport|phrase|bằng phương tiện công cộng|on buses and trains|It's cheaper to travel by public transport.|public transport
+by car|phrase|bằng ô tô|not on foot or by bus; with something you drive|It takes an hour by car.|by (car|taxi)\b
+stay at home|collocation|ở nhà|to not go out|I want to stay at home and read tonight.|(stay|stayed|staying|be|was|sit|spent) (\w+ )?(\w+ )?(at )?home
+stay in a hotel|collocation|ở khách sạn|to sleep in a room you pay for when you travel|We'll stay in a hotel for two nights.|(stay|stayed|staying) (\w+ )?(in|at) (\w+ )?(\w+ )?(hotels?|guest[- ]?houses?|campsite|farm|flats?)
+share a room|collocation|ở chung phòng|to sleep in the same place as another person|I share a room with my sister.|shar(e|ing) (a |the )?(room|flat)
+stay up late|collocation|thức khuya|to go to bed after the usual time|I can stay up late on Fridays.|(stay|stayed|staying) up|(go|went|going) to bed late|up late
+go to sleep|collocation|đi ngủ|to close your eyes and rest at night|I go to sleep at ten.|(go|went|going|get|got|to|fall|fell) (to )?(sleep|asleep)\b
+take a rest|collocation|nghỉ ngơi|to stop and relax|We walked for an hour, then sat down to take a rest.|(take|took|have|had|need) (a )?(short |little )?rest\b
+have a baby|collocation|sinh em bé|to become a mother or father|My aunt is going to have a baby.|(have|had|having|has) a baby
+fall over|phrasal verb|bị ngã|to go down to the ground by accident|Be careful not to fall over on the ice.|(fall|fell|fallen|falling) (over|down|off)
+break your leg|collocation|gãy chân|to hurt the bone you need for walking|He {broke his leg} when he was skiing.|(break|broke|broken|hurt) (\w+ )?(leg|arm|foot|back|knee|finger|hand|ankle)
+take medicine|collocation|uống thuốc|to have something that helps you when you are ill|Take medicine only when you need it.|(take|took|taking|some|get|your|my) (\w+ )?medicine
+answer the phone|collocation|nghe điện thoại|to speak when someone calls you|Can you answer the phone, please?|answer(ed|ing)? (\w+ )?(phone|call)
+be in a hurry|idiom|đang vội|to need to do things quickly|I can't talk now. I{'m in a hurry}.|in a hurry
+be on a diet|collocation|đang ăn kiêng|to eat less to be healthy|He{'s on a diet}, so he isn't eating cake.|on a diet
+once a week|phrase|một lần một tuần|one time every seven days|I have a piano lesson once a week.|(once|twice|three times|times) an? (day|week|month|year)
+every day|phrase|mỗi ngày|on Monday, Tuesday, Wednesday and all the others|I drink milk every day.|(every|each) day\b
+years old|phrase|(bao nhiêu) tuổi|used to say someone's age|My sister is ten years old.|years? old
+as a present|phrase|làm quà|given to someone on a special day|I got this watch as a present.|as (a|his|her|my) (\w+ )?(present|gift)|(birthday|leaving|christmas|free) (present|gift)s?
+happy birthday|idiom|chúc mừng sinh nhật|say this to someone on the day they become a year older|Happy birthday! Here's a card for you.|happy birthday|(my|your|his|her) (\w+ )?birthday
+be a member of|collocation|là thành viên của|to belong to a club or group|She {is a member of} the school chess club.|\bmembers? of\b|(become|be|are|a) (\w+ )?members?\b
+join a club|collocation|tham gia câu lạc bộ|to become part of a group with the same hobby|I want to join a club to meet new people.|join(ed|ing|s)? (\w+ )?(\w+ )?(clubs?|group|team)
+have a day off|collocation|có một ngày nghỉ|to not go to work or school one time|I have a day off on Friday.|(day|days|week|time|morning|afternoon) off
+after work|phrase|sau giờ làm|when you finish your job for the day|We play tennis after work.|(after|before|from|finish) work\b
+finish work|collocation|tan làm|to stop your job for the day|My dad can finish work at five.|(finish|finished|finishes|finishing) (work|school|lessons|early|late|at|my|your|the|it|our)\b
+do the shopping|collocation|đi mua đồ (ăn)|to buy food and things for the house|My parents do the shopping on Sundays.|(do|doing|did|the) (the |some |food |\w+ )?shopping\b
+try hard|collocation|cố gắng nhiều|to do your best|If you try hard, you will learn quickly.|(try|tried|trying) (\w+ )?hard|tried and tried
+make a noise|collocation|gây ồn|to be loud|Don't make a noise. The baby is sleeping.|(mak\w+|made) (\w+ )?(\w+ )?noise
+one of my favourite|phrase|một trong những ... yêu thích của tôi|a thing that I like more than most others|This is one of my favourite songs.|favou?rites?
+be fun|collocation|vui|to be something you enjoy|A day at the zoo will {be fun}.|\bfun\b
+get bored|collocation|thấy chán|to start to feel that nothing is interesting|I get bored when it rains all day.|(get|got|getting|was|be|is|were|feel|i'm) (\w+ )?bored
+make someone laugh|collocation|làm ai cười|to be so funny that people smile|His jokes always {make me laugh}.|(made|make|makes|making) \w+ (all )?laugh
+write your name|collocation|viết tên của bạn|to put on paper what people call you|{Write your name} at the top of the page.|(write|put|add|give|leave|giving|wrote) (\w+ )?(\w+ )?names?\b
+ask a question|collocation|đặt câu hỏi|to say something because you want an answer|You can ask a question after the talk.|(ask|asked|asking|any|have) (\w+ )?(\w+ )?questions?
+give information|collocation|cung cấp thông tin|to tell people facts|The website {gives information} about prices.|(give|get|need|more|any|for|some) (\w+ )?(\w+ )?information
+meet up|phrasal verb|gặp nhau|to come to the same place to see each other|Let's meet up at the café at six.|meet up|(meet|met|meeting) (you|us|me|up|outside|at|in|on|her|him|them|there|some \w+|by|my \w+)\b
+bring a friend|collocation|dẫn theo một người bạn|to come together with someone you like|You can bring a friend to the party.|(bring|brought|bringing) (\w+ )?(friends?|sister|brother|parents|family|cousin|someone)
+choose between|collocation|chọn giữa|to decide which of two things you want|I can't choose between the red and the blue one.|(choose|chose|choosing|chosen) (between|from)
+be open|phrase|mở cửa|(of a shop, etc.) when you can go in|The museum {is open} until six.|\b(is|are|be|'s|stays?) (\w+ )?open\b|open (until|from|at|every|\d+)|\bopens (at|on|from)\b
+be in a play|collocation|diễn trong một vở kịch|to act in a story in a theatre|My sister {was in a play} at school last week.|(in|the|a|school|this|our) (a )?plays?\b
+at the same time|phrase|cùng lúc|when two things happen together|I can't cook and talk at the same time.|at the same time
+an hour and a half|phrase|một tiếng rưỡi|90 minutes|The film lasts {an hour and a half}.|hours? and a half
+board game|collocation|trò chơi trên bàn cờ|something like chess that you play on a table|Let's play a {board game} after dinner.|board games?
+like best|collocation|thích nhất|to enjoy more than all the others|Which colour do you {like best}?|(like|liked|love) (the )?best
+on the website|phrase|trên trang web|on a page on the internet|You can find our address {on the website}.|on (the|our|their|my|this) website
+a long way from|phrase|xa ...|not near a place|Our school is {a long way from} my house.|(a )?long way|far (away )?from
+move into|phrasal verb|chuyển vào (nơi ở mới)|to start living or working in a new place|We {moved into} our new flat in May.|(move|moved|moving|moves) (back )?(in|into|to)\b
+at night|phrase|vào ban đêm|when it is dark and people sleep|It is very quiet here {at night}.|\bat night\b|late at night
+last night|phrase|tối qua|on the evening before today|I watched a good film {last night}.|last night
+be busy|phrase|bận rộn|to have a lot of things to do|I can't come. I{'m busy} tonight.|\bbusy\b(?! (street|road|place|month|city))
+fashion show|collocation|buổi trình diễn thời trang|an event where people wear new clothes for others to see|Her dress was in the {fashion show}.|(fashion|costume) shows?
+keep warm|collocation|giữ ấm|to stop yourself from getting cold|Wear a scarf to {keep warm}.|(keep|keeps|stay) (\w+ )?(\w+ )?warm
+get mixed up|collocation|bị nhầm lẫn|to think one thing is another thing|I always {get} their names {mixed up}.|mixed up
+on a team|phrase|trong một đội|playing a sport or game together with others|She plays {on a} basketball {team}.|(on|in|for|join) (a|the|our|my|your|his|her) (\w+ )?(\w+ )?team\b
+go outside|collocation|đi ra ngoài trời|to leave a building|It's sunny. Let's {go outside}!|(go|went|going|be|wait|waiting|sit|eat|play) outside
+make a list|collocation|lập danh sách|to write names or things one under another|{Make a list} before you go to the shop.|(make|made|making) (a|the) list|a list of
+how was|phrase|... thế nào?|use this to ask if someone enjoyed something|{How was} your trip to Da Nang?|how('s| was| were) (your|the|school|it|work|her|his|\w+[?,])
+take something home|collocation|mang cái gì về nhà|to have a thing with you when you go back to your house|You can {take} your books {home} today.|(take|took|taking) (\w+ )?(\w+ )?(\w+ )?home
+would like more details|phrase|muốn biết thêm chi tiết|to want to know more facts|If you {would like more details}, send me an email.|details\b
+at the back of|phrase|ở phía sau, ở cuối|in the part that is furthest from the front|I always sit {at the back of} the bus.|(at|in|on) the back\b
+let me know|idiom|cho tôi biết nhé|say this when you want someone to tell you something later|{Let me know} what time you will arrive.|let (me|us|you|him|her) know
+notice board|collocation|bảng thông báo|a place on a wall where people put information|I saw it on the school {notice board}.|notice ?boards?
+find time|collocation|sắp xếp được thời gian|to be able to do something when you are busy|I can't {find time} to read these days.|find (the )?time|find a time
+great news|collocation|tin tuyệt vời|information that makes you very happy|I've got {great news}! I passed the exam!|(good|great|bad|some|any) news\b
+on stage|phrase|trên sân khấu|in front of people at a show|She sings {on stage} every week.|on (the )?stage
+a kind of|phrase|một loại ...|one type of something|Badminton is {a kind of} sport.|(kinds?|types?|sorts?|different types) of\b
+come first|collocation|về nhất|to win a race or competition|I hope I {come first} in the race!|(come|came|comes) (in )?(first|second|third|last)\b
+sign up|phrasal verb|đăng ký|to write your name on a list to do something|You can {sign up} for the trip today.|(sign|signed|signing) (\w+ )?(up|for)
+meeting point|collocation|điểm hẹn, điểm tập trung|a place where people come together|The {meeting point} is in front of the museum.|meeting (point|place)s?
+as you know|phrase|như bạn đã biết|say this before something that people already know|{As you know}, we have a test tomorrow.|as you (all )?(all |already )?know|you all know
+at the start of|phrase|lúc bắt đầu|in the first part of something|We always sing {at the start of} the lesson.|(at|from|before) the (start|beginning)( of)?
+the second half|collocation|nửa sau, hiệp hai|the last 50% of a game or show|They scored two goals in {the second half}.|(first|second) half
+on the first floor|phrase|ở tầng một (trên tầng trệt)|in the rooms one level up from the street|My office is {on the first floor}.|on the (first|second|third|fourth|ground|top) floor
+it was kind of you|idiom|bạn thật tốt bụng|say this to thank someone for being nice|{It was kind of you} to carry my bag.|kind of (you|him|her)
+on the other side|phrase|ở phía bên kia|across from where you are|The shops are {on the other side} of the road.|the other side
+be asleep|phrase|đang ngủ|to not be awake|Be quiet! The baby {is asleep}.|asleep
+know a lot about|collocation|biết nhiều về|to have much information about something|My dad {knows a lot about} cars.|(know|knows|knew) (a lot |much |lots |more )about
+play tennis|collocation|chơi quần vợt|to do the sport with rackets and a small yellow ball|I {play tennis} with my cousin.|(play|plays|played|playing) (table )?tennis
+so far|phrase|cho đến bây giờ|until now|I've read ten pages {so far}.|\bso far\b|until now
+next month|phrase|tháng sau|in the four weeks after this one ends|We're moving house {next month}.|next month\b
+ask someone to|collocation|nhờ, bảo ai làm gì|to tell a person that you would like them to do something|I'll {ask} my brother {to} help us.|(ask|asked|asking) (\w+ )(\w+ )?to\b
+want someone to|collocation|muốn ai làm gì|to wish that another person would do something|My parents {want me to} study law.|(want|wants|wanted|need|needs|like) (me|you|him|her|us|them|my \w+|his \w+|her \w+) to\b
+used to|phrase|đã từng|did something often in the past, but not now|I {used to} play the piano.|used to\b
+too much|phrase|quá nhiều|more than you want or need|I ate {too much} at the party.|too (much|many)\b
+that's all right|idiom|không sao đâu|say this when something is not a problem|"Sorry I'm late." "{That's all right}."|(that's|it's|it'll be|be) (ok|okay|all right|alright|fine)\b
+welcome to|phrase|chào mừng đến với|say this to people who arrive at a place|{Welcome to} our school!|welcome (to|aboard|back)
+all day|phrase|cả ngày|from morning to evening|It rained {all day}, so we stayed inside.|\ball day\b|the whole day
+what's the matter|idiom|có chuyện gì vậy?|ask this when someone looks sad or ill|You look sad. {What's the matter}?|what('s| is| was) (the matter|wrong|the problem|happened)|what happened|what's wrong
+hope so|phrase|hy vọng vậy|to want something to be true|"Will it be sunny?" "I {hope so}!"|hope so\b
+best friend|collocation|bạn thân nhất|the friend you like the most|My {best friend} lives next door.|best friends?
+not yet|phrase|vẫn chưa|not until now, but maybe later|"Have you finished?" "{Not yet}."|not yet|(haven't|hasn't) [^.?!]{0,30}yet
+in the world|phrase|trên thế giới|of all places everywhere|This is the tallest building {in the world}.|(in|around|round) the world
+in the future|phrase|trong tương lai|in the time that will come|I want to be a doctor {in the future}.|in the future|the future
+come to an end|idiom|kết thúc|to finish|All good things {come to an end}.|(come|came|comes) to an end
+during the holidays|phrase|trong kỳ nghỉ|at the time when there is no school|I worked in a shop {during the holidays}.|during (the|my|this|your|our) (\w+ )?holidays?
+not ... either|phrase|cũng không|used to say that a second negative thing is true too|I {don't} like fish and my sister {doesn't} like it {either}.|either[.,?!]
+with some friends|phrase|cùng vài người bạn|together with people you know and like|I went to the beach {with some friends}.|with (a|some|my|your|his|her|the|two|other) (\w+ )?(friends?|family|classmates)\b
+in the winter|phrase|vào mùa đông|during the coldest part of the year|We often go skiing {in the winter}.|(in|last|this|next) (the )?winter\b
+be mad about|idiom|mê mẩn, cuồng|to like something very, very much|My brother {is mad about} football.|\bmad\b|crazy about|really into
+from the past|phrase|từ quá khứ|from a time long ago|The museum has things {from the past}.|(from|in) the past
+like it a lot|collocation|rất thích nó|to enjoy something very much|I saw that film and I {liked it a lot}.|(like|liked|love|loved|likes|enjoy|enjoyed) (\w+ )?(\w+ )?(a lot|very much|so much)
+bring something to|collocation|mang gì đó đến|to take a thing with you when you go to a place|You can {bring} a cake {to} the party.|(bring|brought|bringing) (\w+ ){1,5}to\b|bring (some|something|anything|your|a)\b
+last time|phrase|lần trước|on the day this happened before|We lost {last time}, but we won today.|last time
+be a success|collocation|thành công|to go very well|The party {was a} big {success}.|a (\w+ )?success|successful
+have trouble with|collocation|gặp khó khăn với|to find something difficult|I {have trouble with} spelling.|(have|had|having) (\w+ )?trouble
+full price|collocation|giá đầy đủ|all of the usual cost, with nothing taken off|Adults must pay the {full price}.|(full|normal|usual) price
+last year|phrase|năm ngoái|in the twelve months before this year|We moved to Hanoi {last year}.|last year\b
+lucky you|idiom|bạn sướng thế!|say this when something good happens to a friend|"I'm going to Paris!" "{Lucky you}!"|lucky (you|him|her|sophie|me)
+say it again|collocation|nói lại lần nữa|to repeat something|Sorry, can you {say it again}?|(say|said) (it|that) again
+in fact|phrase|thực ra|used to add a true and often surprising thing|I know her well. {In fact}, we're cousins!|in fact\b
+be pleased to|collocation|vui lòng, rất vui được|to be happy that you can do something|I'll {be pleased to} help you.|(pleased|happy|glad) to\b
+the age of|phrase|độ tuổi|how old someone is|She learned to swim at {the age of} four.|\bages? of\b|(my|your|her|his|same|early) age\b|\baged\b
+send a postcard|collocation|gửi bưu thiếp|to write a card with a picture to someone when you travel|{Send} me {a postcard} from Italy!|(send|sent|sending) (\w+ )?(\w+ )?(\w+ )?(postcards?|this one|one)\b
+things to do|collocation|những việc để làm|jobs or activities that you can do|There are lots of {things to do} in the city.|(things?|something|anything|nothing|lots|a lot) (\w+ )?to (do|see)\b
+write a story|collocation|viết một câu chuyện|to put your ideas on paper for people to read|We have to {write a story} for homework.|(write|wrote|writing|written) (\w+ )?(\w+ )?(story|stories|books?|about|articles?|pages)\b|(story|book) about
+last week|phrase|tuần trước|in the seven days before this week|I saw her {last week}.|last week\b
+next week|phrase|tuần sau|in the seven days after this week|The test is {next week}.|next week\b
+go to bed|collocation|đi ngủ|to lie down to sleep at night|What time do you {go to bed}?|(go|went|going|get|got) (back )?to bed
+get up|phrasal verb|thức dậy, đứng dậy|to leave your bed or stand up|Farmers {get up} very early.|(get|got|getting|gets) up\b
+put back|phrasal verb|để lại chỗ cũ|to return something to its place|{Put} the milk {back} in the fridge.|put (\w+ )?(\w+ )?back
+after school|phrase|sau giờ học|when lessons finish for the day|I play football {after school}.|(after|before) (school|class|lessons?)\b
+after lunch|phrase|sau bữa trưa|when you have finished your meal in the middle of the day|We had a rest {after lunch}.|(after|before) (lunch|dinner|breakfast)
+look tired|collocation|trông mệt mỏi|to seem to need some sleep|You {look tired}. Go to bed early tonight.|(look|looks|looked) (\w+ )?tired
+start at|collocation|bắt đầu lúc|to begin at a certain time|Lessons {start at} eight o'clock.|(start|starts|started|begin|begins|starting|open|opens) (at|on|in|from)\b
+decide to|collocation|quyết định làm gì|to choose what you are going to do|We {decided to} take a taxi.|(decide|decided|decides|deciding) (not )?(to|on)\b
+during the lesson|phrase|trong giờ học|from the start to the end of a class|Don't use your phone {during the lesson}.|during\b
+next time|phrase|lần sau|when this happens again|{Next time}, I'll bring my camera.|next time
+better than|phrase|tốt hơn ...|nicer or more useful than another thing|This phone is {better than} my old one.|(better|worse|more \w+|cheaper|faster|bigger|easier|longer|older|quicker|taller|healthier) than\b
+than usual|phrase|hơn bình thường|different from what happens most days|I got up earlier {than usual}.|than usual
+be lucky|phrase|may mắn|to have good things happen to you|You {were lucky} to get a ticket!|\blucky\b
+hurry up|idiom|nhanh lên|say this to make someone be faster|{Hurry up}! The bus is coming.|hurry( up)?\b
+last summer|phrase|mùa hè năm ngoái|in the hot season one year ago|We went to Da Nang {last summer}.|(last|this|next|in the|for the) summer\b
+share with|phrasal verb|dùng chung, chia sẻ với|to use or have something together with another person|I {share} a room {with} my sister.|\bshar(e|ed|es|ing)\b
+something to eat|phrase|cái gì đó để ăn|some food|I'm hungry. Let's get {something to eat}.|(something|things?|anything|nothing) (\w+ )?to (eat|drink)
+all night|phrase|cả đêm|from evening until morning|The baby cried {all night}.|\ball night
+the best one|phrase|cái tốt nhất|the thing that is nicer than all the others|I tried five cakes and this is {the best one}.|the (best|biggest|cheapest|oldest|fastest|busiest|longest|coldest|hottest|earliest|youngest)\b
+how much|phrase|bao nhiêu (tiền)|use this to ask about a price|{How much} is this T-shirt?|how much\b
+how long|phrase|bao lâu|use this to ask about time|{How long} does the journey take?|how long\b
+I'm sure|phrase|tôi chắc chắn|say this when you believe something strongly|{I'm sure} you'll pass the test.|i'm (?!not)(\w+ )?sure\b
+need to|phrase|cần phải|to have to do something|You {need to} drink more water.|needs? to\b|2
+too late|phrase|quá muộn|after the right time|It's {too late} to call her now.|too late|never too early
+for a week|phrase|trong một tuần|during seven days|We stayed there {for a week}.|for (a|one|two|three|a few|ten|five|the whole|a whole|\d+) (\w+ )?(weeks?|days?|months?|hours?|minutes|nights|years?)\b
+have a chance to|collocation|có cơ hội|to be able to do something at that time|You'll {have a chance to} meet the actors.|chance|opportunity|possibility
+collect things|collocation|sưu tầm đồ|to keep many of the same kind of object as a hobby|My dad likes to {collect things} like old coins.|collects? (things|money|\w+s)\b
+get fit|collocation|có thân hình khỏe mạnh, cân đối|to make your body strong and healthy|I run every day to {get fit}.|(get|getting|keep|be|you're) fit\b
+the night before|phrase|đêm hôm trước|in the evening of the day that comes earlier|I packed my bag {the night before}.|the (night|day|week|year) before
+sing a song|collocation|hát một bài|to make music with your voice|Let's {sing a song} for Grandma.|(sing|sang|singing) (\w+ )?(\w+ )?songs?\b
+up to|phrase|lên đến, tối đa|not more than a number|The bus can carry {up to} 50 people.|up to (\w+ )?(\d+|one|two|three|four|five|six|ten|twenty)\b
+so many|phrase|rất nhiều|a very large number of|There are {so many} people here!|so (many|much)\b
+ask for|phrasal verb|xin, hỏi xin|to say that you would like to have something|He {asked for} a glass of water.|(ask|asked|asking) (\w+ )?for\b
+gift shop|collocation|cửa hàng quà lưu niệm|a place where tourists buy small things|I bought this pen in the museum {gift shop}.|gift shop
+what if|phrase|nếu ... thì sao?|used to ask about something bad that may happen|{What if} it rains tomorrow?|what if\b
+I guess|phrase|tôi đoán là|used when you think something is true but are not sure|{I guess} he is still at work.|i('m| am)? guess(ing)?\b
+we'll see|phrase|để xem đã|used when you do not want to decide now|"Can we get a dog?" "{We'll see}."|we'll see(?= ?[.,!?]|$| now)
+a lot to see|collocation|nhiều thứ để xem|many interesting things for visitors to look at|There is {a lot to see} in London.|a lot to see
