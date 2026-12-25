@@ -95,6 +95,14 @@ dialog::backdrop{background:rgba(20,18,40,.55)}
 .vrow{display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
 .vrow .small{display:block;font-size:13px;opacity:.8}
 .vcell .vplay{margin:2px 0}
+/* homework for chosen students */
+.whotag{display:inline-block;background:var(--tint);color:var(--blue);border-radius:999px;padding:0 9px;font:700 13px Nunito,sans-serif;white-space:nowrap;vertical-align:middle}
+.whobox{margin-top:8px}.wholist{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 14px;max-height:300px;overflow:auto;margin-top:6px}
+/* a student's details: press a name in a report */
+.fold{background:light-dark(#fff8e6,#2a2418);border:2px dashed light-dark(#e0b84a,#7a6630);border-radius:16px;padding:0 14px;margin:12px 0}
+.fold>summary{cursor:pointer;padding:10px 0;font:600 16px Fredoka,sans-serif}.fold[open]{padding-bottom:12px}
+.hwpart{margin:8px 0}.missrec{margin:6px 0 12px;padding:8px 12px;border-left:4px solid #e0a100}.missrec ul{margin:4px 0;padding-left:20px}
+.sthw{margin:4px 0 10px;padding-left:20px}
 dialog.det{max-width:860px;width:94vw;max-height:88vh;overflow:auto}
 .ans{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0 4px}
 .ans th,.ans td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
@@ -108,10 +116,11 @@ dialog.det{max-width:860px;width:94vw;max-height:88vh;overflow:auto}
 .qbar{display:inline-block;height:10px;border-radius:6px;background:var(--green);vertical-align:middle;margin-right:6px}
 .qbar.bad{background:var(--coral)}
 .wrong{font-size:14px;color:var(--soft)}
-/* 💬 feedback, ✨ AI feedback on recordings, RECORD AGAIN, Do your homework now */
+/* 💬 feedback, ✨ AI feedback on recordings, RECORD AGAIN, Do it now */
 .tag-hwnow{display:inline-block;background:#ffd84d;color:#3a2a00;font:600 12px Fredoka,sans-serif;border-radius:7px;padding:1px 7px;margin-top:2px;white-space:nowrap}
 .tag-recagain,.recagain-t{color:#c0392b;font-weight:700}
 .rep tr.grp td{background:light-dark(#fff7dc,#2f2b1a);text-align:left;font:600 14px Fredoka,sans-serif}
+.rep td.hwcell{background:light-dark(#fff8d6,#3a3520)}.rep td.hwcell .tag-hwnow{margin:0;font-size:13px}
 .rep td.fbtodo{background:light-dark(#fff1b8,#3a3520)}.rep td.recagain{background:light-dark(#ffe0dc,#3a1d22);color:#c0392b;font-weight:700}.rep td.fbok{background:light-dark(#d9f2e1,#1d3a2a)}
 .rep th.fbcol{background:light-dark(#ffd0a8,#4a3520) !important}
 .reccard{border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin:12px 0;background:var(--card)}
@@ -193,6 +202,9 @@ table.fbt{border-collapse:collapse;width:100%;font-size:14.5px}.fbt td,.fbt th{b
           <label class="f">Deadline<input id="fDue" type="datetime-local" required></label>
         </div>
         <label class="f" style="margin-top:12px">Note for students (optional)<textarea id="fNote" rows="2" placeholder="e.g. Do Exercise 1 and 2 before Friday's lesson."></textarea></label>
+        <div class="pick" id="whoBox"><h3><span>👥 Who gets it?</span></h3>
+          <div class="opts" role="radiogroup" aria-label="Who gets this homework?"><label class="opt"><input type="radio" name="who" value="all" checked>👥 The whole class</label><label class="opt"><input type="radio" name="who" value="some">👤 Only chosen students</label></div>
+          <div class="whobox" id="whoSome" hidden><p class="note" style="margin:0">Tick the students who should do it. The other students do not see this homework. <b id="whoN"></b></p><div class="wholist" id="whoList"></div></div></div>
         <h3 style="margin:16px 0 0">Exercises <span class="badge" id="pickCount">0 selected</span></h3>
         <div id="picker"></div>
         <div class="pick" id="offBox"><h3><span>📝 Offline exercises <span class="note" style="font-weight:400">(not on the website)</span></span></h3>
@@ -267,7 +279,8 @@ table.fbt{border-collapse:collapse;width:100%;font-size:14.5px}.fbt td,.fbt th{b
       <div class="sumrow" id="repSum"></div>
       <div class="tbl-wrap" id="repWrap"><table class="rep" id="repTable"></table></div>
       <p class="note" id="repOld" hidden>ℹ To see each student's answers, put the new <b>sheet-script.gs (version 7)</b> into your Google Sheet and deploy a <b>New version</b>. Results done before that show the score only.</p>
-      <p class="note">💬 <b>Feedback</b> columns (one for each speaking exercise, right after the names): <b>✍️ To do</b> = recordings waiting for your feedback – click it to listen, get ✨ AI feedback and write yours; <b>✓ Given</b> = done; <b class="tag-recagain">RECORD AGAIN</b> = you asked the student to record it again. From 12 hours before the deadline, students who haven't finished get a yellow <span class="tag-hwnow">Do your homework now</span> (they see it too) and move to the top; students asked to RECORD AGAIN come next, then everyone else.</p>
+      <p class="note">💬 <b>Feedback</b> columns (one for each speaking exercise, right after the names): <b>✍️ To give feedback</b> = recordings waiting for your feedback – click it to listen, get ✨ AI feedback and write yours; <b>✓ Feedback given</b> = done; <b class="tag-recagain">RECORD AGAIN</b> = you asked the student to record it again. From 12 hours before the deadline, every exercise a student has not done yet shows a yellow <span class="tag-hwnow">Do it now</span> in its own cell, and those students move to the top; students asked to RECORD AGAIN come next, then everyone else.</p>
+      <p class="note">👤 <b>Click a name</b> to see everything about one student: the newest speaking homework comes first (recordings, feedback, and answers whose recording never arrived), older homework is in a 📁 folder. Scroll inside the list; the top bar and the names stay in place.</p>
       <p class="note">👆 <b>Click a score</b> to see the student's answers (✓ right / ✗ wrong) for every try. Each cell = the student's best score · number of tries · <span class="late">⏰</span> = first done after the deadline. Students appear when they have logged in on the lesson site with this class code (and saved a word or done an exercise).</p>
       <div class="qa" id="repQs"></div>
     </div>
@@ -294,14 +307,15 @@ window.ROLL_SPEAK_CONFIG = {aiUrl: "https://ielts082026.dothithanhdung.workers.d
 <script src="speaking-samples.js"></script>
 <script src="speaking-cards.js"></script>
 <script src="vocab-lessons.js"></script>
-<script src="assign.js"></script>
+<script src="assign.js?v=2"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let tpass = sessionStorage.getItem('t_pass') || '', list = [], editing = null, report = null;
 const OLD = 'The Google Sheet that the Worker uses still has an OLD script (it does not know about assignments). Put the new sheet-script.gs (version 7) into THAT sheet and deploy a New version – or update SHEET_URL in Cloudflare to the link of the sheet that has version 7.';
-const api = body => Assign.call({...body, tpass}).catch(e => { if(e.message === 'OLD_SCRIPT') throw new Error(OLD); throw e; });
+// Assign.split: homework for chosen students gets  only: [usernames]  (null = the whole class)
+const api = body => Assign.call({...body, tpass}).then(j => { if(Array.isArray(j.assignments)) j.assignments = j.assignments.map(Assign.split); if(j.assignment) j.assignment = Assign.split(j.assignment); return j; }).catch(e => { if(e.message === 'OLD_SCRIPT') throw new Error(OLD); throw e; });
 const fmt = d => d ? new Date(d).toLocaleString('en-GB', {weekday:'short', day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'}) : '–';
 const local = d => { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0,16); };
 
@@ -309,7 +323,8 @@ const local = d => { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getT
 async function tryLogin(p){
   tpass = p; $('loginErr').textContent = 'Checking…';
   try{ const j = await api({type:'asg_all'}); list = j.assignments || []; setFb(j.feedback, j.version); sessionStorage.setItem('t_pass', p);
-    $('loginBox').hidden = true; $('app').hidden = false; $('logout').hidden = false; $('loginErr').textContent = ''; drawList(); }
+    $('loginBox').hidden = true; $('app').hidden = false; $('logout').hidden = false; $('loginErr').textContent = ''; drawList();
+    needStudents().then(() => { drawList(); if(!$('vEdit').hidden) drawWho(); }); }
   catch(e){ $('loginErr').innerHTML = esc(/password|OLD script/i.test(e.message) ? '❌ ' + e.message : '❌ Could not connect: ' + e.message) + secretHelp(e); sessionStorage.removeItem('t_pass'); }
 }
 $('loginForm').onsubmit = e => { e.preventDefault(); tryLogin($('tpass').value); };
@@ -330,6 +345,12 @@ const uname = n => String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').rep
 async function sha256(t){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join(''); }
 const accErr = e => /bad type/.test(e.message) ? OLD_ACC : e.message;
 let students = [];
+// the class list, loaded once (names for homework given to chosen students)
+let stuLoading = null;
+const needStudents = () => students.length ? Promise.resolve() : stuLoading = stuLoading || api({type:'acc_list'}).then(j => { if(Array.isArray(j.students)) students = j.students; }).catch(() => {}).then(() => { stuLoading = null; });
+const nameOfUser = u => (students.find(x => x.user === u) || {name: u}).name;
+const whoNames = a => a.only.map(nameOfUser).sort((x, y) => x.localeCompare(y, 'vi'));
+const whoTag = a => a.only ? ` <span class="whotag" title="${esc(whoNames(a).join(', '))}">👤 ${a.only.length} student${a.only.length === 1 ? '' : 's'}</span>` : '';
 async function loadStudents(){
   $('stMsg').textContent = 'Loading…';
   try{
@@ -416,9 +437,10 @@ function drawList(){
   // newest homework on top: for each class the one that started last (plus any not started yet); all the others go in a 📁 folder, newest first
   const byStart = (a, b) => new Date(b.start) - new Date(a.start), top = new Set(), seen = new Set();
   L.filter(a => status(a) === 'future').forEach(a => top.add(a));
-  L.filter(a => status(a) !== 'future').sort(byStart).forEach(a => { if(!seen.has(a.cls)){ seen.add(a.cls); top.add(a); } });
+  // (homework for chosen students that is newer than the newest whole-class homework stays on top too)
+  L.filter(a => status(a) !== 'future').sort(byStart).forEach(a => { if(!seen.has(a.cls)){ top.add(a); if(!a.only) seen.add(a.cls); } });
   const card = a => { const st = status(a);
-    return `<div class="acard ${st}"><h3>${esc(a.title)} <span class="badge">${st==='now'?'Open':st==='future'?'Not started yet':'Finished'}</span></h3>
+    return `<div class="acard ${st}"><h3>${esc(a.title)} <span class="badge">${st==='now'?'Open':st==='future'?'Not started yet':'Finished'}</span>${whoTag(a)}</h3>
       <p class="meta">Class ${esc(a.cls)} · ${fmt(a.start)} → <b>${fmt(a.due)}</b> · ${a.items.length} exercise${a.items.length>1?'s':''}</p>
       ${a.note ? `<p style="margin:0 0 8px">${esc(a.note)}</p>` : ''}
       <div class="row"><button class="btn sm" type="button" data-rep="${esc(a.id)}">📊 Report</button><button class="btn ghost sm" type="button" data-edit="${esc(a.id)}">✏️ Edit</button><button class="btn ghost sm" type="button" data-copy="${esc(a.id)}">⧉ Copy</button><button class="btn ghost sm" type="button" data-del="${esc(a.id)}">🗑 Delete</button></div></div>`; };
@@ -442,7 +464,7 @@ const CAT = Assign.catalogue();
 function drawPicker(sel){
   const groups = [...new Set(CAT.map(c => c.group))];
   const G = givenMap();
-  $('picker').innerHTML = `<p class="givennote"><span class="gtag">✓ 12 Dec</span> = already given in another assignment (the date it started). Point at it to see which one. You can still tick it.</p>` + groups.map(g => {
+  $('picker').innerHTML = `<p class="givennote"><span class="gtag">✓ 12 Dec</span> = already given in another assignment (the date it started). Point at it to see which one. 👤 = only some students got it. You can still tick it.</p>` + groups.map(g => {
     const items = CAT.filter(c => c.group === g);
     let body;
     if(g === 'Grammar'){
@@ -481,9 +503,20 @@ function givenMap(){
   return m;
 }
 const dshort = d => d ? new Date(d).toLocaleDateString('en-GB', {day:'numeric', month:'short'}) : '?';
-const gTitle = g => 'Already given:\n' + g.map(x => `• ${x.a.title} – class ${x.a.cls}, ${dshort(x.a.start)}`).join('\n');
-const gTag = g => g && g.length ? ` <span class="gtag" title="${esc(gTitle(g))}">✓ ${dshort(g[0].a.start)}${g.length > 1 ? ' ×' + g.length : ''}</span>` : '';
+const gTitle = g => 'Already given:\n' + g.map(x => `• ${x.a.title} – class ${x.a.cls}${x.a.only ? ' (only ' + whoNames(x.a).join(', ') + ')' : ''}, ${dshort(x.a.start)}`).join('\n');
+const gTag = g => g && g.length ? ` <span class="gtag" title="${esc(gTitle(g))}">✓${g.every(x => x.a.only) ? ' 👤' : ''} ${dshort(g[0].a.start)}${g.length > 1 ? ' ×' + g.length : ''}</span>` : '';
 let dirty = false;
+// ---- who gets it: the whole class, or only the ticked students ----
+let whoSel = new Set();
+function drawWho(){
+  const on = document.querySelector('input[name=who]:checked').value === 'some'; $('whoSome').hidden = !on;
+  $('whoList').innerHTML = students.length ? students.slice().sort((a, b) => a.name.localeCompare(b.name, 'vi')).map(x => `<label class="qopt"><input type="checkbox" value="${esc(x.user)}" ${whoSel.has(x.user) ? 'checked' : ''}><span>${esc(x.name)}</span></label>`).join('')
+    : '<span class="note">Could not load the class list. Open 👥 Students, press ↻ Refresh, then come back.</span>';
+  whoCount();
+}
+const whoPicked = () => [...$('whoList').querySelectorAll('input:checked')].map(x => x.value);
+function whoCount(){ $('whoN').textContent = whoPicked().length + ' ticked'; }
+$('whoBox').addEventListener('change', e => { dirty = true; if(e.target.name === 'who'){ whoSel = new Set(whoPicked().concat([...whoSel])); drawWho(); } else { e.target.checked ? whoSel.add(e.target.value) : whoSel.delete(e.target.value); whoCount(); } });
 // offline exercises: each line of the box = one item "task:<code>:<text>" (the code keeps the ticks when you edit the text of other lines)
 let taskIds = {};
 function tasks(){
@@ -531,6 +564,7 @@ function openEdit(a){
   const now = new Date(), due = new Date(now.getTime() + 7*86400000); due.setHours(21, 0, 0, 0);
   $('fTitle').value = a ? a.title : ''; $('fCls').value = a ? a.cls : '082026';
   $('fStart').value = local(a && a.start ? a.start : now); $('fDue').value = local(a && a.due ? a.due : due);
+  whoSel = new Set(a && a.only || []); document.querySelector(`input[name=who][value=${a && a.only ? 'some' : 'all'}]`).checked = true; drawWho(); needStudents().then(drawWho);
   $('fNote').value = a ? a.note : ''; msg(''); dirty = false;
   const own = a ? a.items.filter(Assign.isTask) : [];
   taskIds = {}; own.forEach(i => taskIds[Assign.taskText(i)] = i); $('fTasks').value = own.map(Assign.taskText).join('\n');
@@ -545,26 +579,29 @@ $('aform').onsubmit = async e => {
   const empty = [...$('picker').querySelectorAll('.opts input:checked')].find(i => { const p = qpanel(i.value); return p && !p.querySelector('[data-q]:checked'); });
   if(empty){ msg('❌ ' + empty.parentNode.textContent.trim() + ': tick at least one question, or untick the topic.', 'bad'); return; }
   if(!items.length){ msg('❌ Tick at least one exercise or type an offline exercise first.', 'bad'); return; }
+  const only = document.querySelector('input[name=who]:checked').value === 'some' ? whoPicked() : null;
+  if(only && !only.length){ msg('❌ Tick at least one student in “Who gets it?”, or choose The whole class.', 'bad'); return; }
   const start = new Date($('fStart').value), due = new Date($('fDue').value);
   if(isNaN(start) || isNaN(due)){ msg('❌ Choose a start and a deadline.', 'bad'); return; }
   if(due <= start){ msg('❌ The deadline must be after the start.', 'bad'); return; }
   $('saveBtn').disabled = true; msg('Saving…');
   try{
-    const r = await api({type:'asg_save', assignment:{id: editing, title: $('fTitle').value.trim(), cls: $('fCls').value.trim(), start: start.toISOString(), due: due.toISOString(), note: $('fNote').value.trim(), items}});
+    const r = await api({type:'asg_save', assignment:{id: editing, title: $('fTitle').value.trim(), cls: $('fCls').value.trim(), start: start.toISOString(), due: due.toISOString(), note: $('fNote').value.trim(), items: Assign.join(items, only)}});
     dirty = false; msg('✅ Saved', 'good');
     await reloadList();
     if(!list.some(a => a.id === r.id)){ msg('⚠ Saved, but it does not come back in the list – check the Assignments tab in the Google Sheet.', 'bad'); $('saveBtn').disabled = false; return; }
     view('list');
-    toast(start <= new Date() ? '✅ Saved – students can see it now' : '✅ Saved – students will see it from ' + fmt(start));
+    toast(start <= new Date() ? `✅ Saved – ${only ? 'the chosen students' : 'students'} can see it now` : `✅ Saved – ${only ? 'the chosen students' : 'students'} will see it from ` + fmt(start));
   }catch(err){ msg('❌ Not saved: ' + err.message, 'bad'); $('saveHelp').innerHTML = secretHelp(err); }
   $('saveBtn').disabled = false;
 };
 
 // ---------- report ----------
 async function openReport(id){
-  view('report'); $('repTitle').textContent = '📊 Report'; $('repMeta').textContent = 'Loading…'; $('repSum').innerHTML = ''; $('repTable').innerHTML = '';
+  stuRep = null; view('report'); $('repTitle').textContent = '📊 Report'; $('repMeta').textContent = 'Loading…'; $('repSum').innerHTML = ''; $('repTable').innerHTML = '';
   try{ report = await api({type:'asg_report', id}).catch(e => { if(/^ALL:/.test(id) && /not found/.test(e.message)) throw new Error('🗂 All practice needs the new sheet script (version 12). Paste the newest sheet-script.gs into Apps Script and deploy a New version.'); throw e; });
     if(/^ALL:/.test(id)) report.assignment.title = 'All practice';
+    if(report.assignment.only) await needStudents();
     setFb(report.feedback, report.version, report.assignment.cls); drawReport(); }catch(e){ $('repMeta').textContent = '❌ ' + e.message; }
   $('repReload').onclick = () => openReport(id);
 }
@@ -572,6 +609,7 @@ $('repBack').onclick = () => view('list');
 function table(){
   const a = report.assignment, due = a.due ? new Date(a.due) : null;
   const names = {}; report.students.concat(report.results.map(r => r.name)).forEach(n => { const k = n.trim().toLowerCase().replace(/\s+/g,' '); if(!names[k]) names[k] = n.trim(); });
+  if(a.only){ const keep = new Set(a.only.map(u => normName(nameOfUser(u)))); Object.keys(names).forEach(k => { if(!keep.has(k)) delete names[k]; }); }   // homework for chosen students: only their rows
   const rows = Object.entries(names).sort((x,y) => x[1].localeCompare(y[1])).map(([k, name]) => {
     const cells = a.items.map(item => {
       const rs = report.results.filter(r => r.item === item && r.name.trim().toLowerCase().replace(/\s+/g,' ') === k);
@@ -586,25 +624,27 @@ function table(){
 }
 function drawReport(){
   const a = report.assignment, rows = table(), n = a.items.length;
-  $('repTitle').textContent = '📊 ' + a.title;
+  $('repTitle').innerHTML = '📊 ' + esc(a.title) + whoTag(a);
   $('repMeta').textContent = /^ALL:/.test(a.id) ? `Class ${a.cls} · everything students practised, assigned or not (newest recording for each question) · ${n} exercise${n>1?'s':''}`
     : `Class ${a.cls} · ${fmt(a.start)} → deadline ${fmt(a.due)} · ${n} exercise${n>1?'s':''} · practice done before you assigned it counts too`;
   const all = rows.filter(r => r.done === n).length, some = rows.filter(r => r.done && r.done < n).length, none = rows.filter(r => !r.done).length;
   const pcts = rows.flatMap(r => r.cells.filter((c,ci) => c && !Assign.isTask(a.items[ci])).map(c => c.best.score / c.best.total));
   // 💬 Feedback columns (speaking exercises) come right after the names
-  const fbItems = a.items.filter(isSpeakItem);
+  const fbItems = a.items.filter(isSpeakItem), soon = !!a.due && Date.now() >= new Date(a.due) - 12 * 3600e3;
   rows.forEach(r => { r.fb = fbItems.map(i => fbState(r.k, i, a)); r.redo = r.fb.some(x => x && !x.todo && x.redo);
-    r.miss = !!(a.due && Date.now() >= new Date(a.due) - 12 * 3600e3 && r.done < n); r.g = r.miss ? 0 : r.redo ? 1 : 2; });
+    // from 12 hours before the deadline every exercise not done yet says "Do it now" in its own cell (a recording without a score counts as work done)
+    r.blank = r.cells.map((c, ci) => soon && !c && !(report.voices || []).some(v => v.item === a.items[ci] && normName(v.name) === r.k));
+    r.miss = r.blank.some(Boolean); r.g = r.miss ? 0 : r.redo ? 1 : 2; });
   const waiting = rows.reduce((t, r) => t + r.fb.reduce((u, x) => u + (x ? x.todo : 0), 0), 0);
   $('repSum').innerHTML = `<span class="sum"><b>${rows.length}</b>students</span><span class="sum"><b>${all}</b>finished everything</span><span class="sum"><b>${some}</b>started</span><span class="sum"><b>${none}</b>not started</span><span class="sum"><b>${pcts.length ? Math.round(pcts.reduce((x,y)=>x+y,0)/pcts.length*100) + '%' : '–'}</b>average score</span>${fbItems.length ? `<span class="sum"><b>${waiting}</b>recording${waiting === 1 ? '' : 's'} waiting for feedback</span>` : ''}`;
   const cls = c => !c ? 'c-none' : c.best.score === c.best.total ? 'c-full' : c.best.score/c.best.total >= .5 ? 'c-part' : 'c-low';
   const fbCell = (r, i, x) => !x ? '<td class="c-none" title="No recording yet">–</td>'
-    : `<td class="${x.todo ? 'fbtodo' : x.redo ? 'recagain' : 'fbok'}"><button type="button" class="cellbtn" data-recs="${esc(r.k)}" data-item="${esc(i)}">${x.todo ? `<b>✍️ ${x.todo === x.n ? 'To do' : x.todo + ' to do'}</b>` : x.redo ? '<b>RECORD AGAIN</b>' : '<b>✓ Given</b>'}<span class="small">${x.n} recording${x.n > 1 ? 's' : ''}</span></button></td>`;
+    : `<td class="${x.todo ? 'fbtodo' : x.redo ? 'recagain' : 'fbok'}"><button type="button" class="cellbtn" data-recs="${esc(r.k)}" data-item="${esc(i)}">${x.todo ? `<b>✍️ To give feedback${x.todo === x.n ? '' : ` (${x.todo})`}</b>` : x.redo ? '<b>RECORD AGAIN</b>' : '<b>✓ Feedback given</b>'}<span class="small">${x.n} recording${x.n > 1 ? 's' : ''}</span></button></td>`;
   const order = rows.slice().sort((x, y) => x.g - y.g);   // stable: alphabetical inside each group
-  const GH = [['tag-hwnow', '⏰ Do your homework now'], ['tag-recagain', 'RECORD AGAIN'], ['', 'Everyone else']], cols = fbItems.length + n + 2;
+  const GH = [['tag-hwnow', 'Do it now'], ['tag-recagain', 'RECORD AGAIN'], ['', 'Everyone else']], cols = fbItems.length + n + 2;
   const groupRow = g => { const k = order.filter(x => x.g === g).length; return k && order.some(x => x.g !== g) ? `<tr class="grp"><td colspan="${cols}"><span class="${GH[g][0]}">${GH[g][1]}</span> <span class="note">(${k})</span></td></tr>` : ''; };
   $('repTable').innerHTML = `<thead><tr><th>Student</th>${fbItems.map(i => `<th class="fbcol">💬 Feedback<br><span class="small">${esc(Assign.info(i).label)}</span></th>`).join('')}${a.items.map(i => `<th>${esc(Assign.info(i).label)}</th>`).join('')}<th>Done</th></tr></thead><tbody>${
-    order.length ? order.map((r, ri) => `${ri === 0 || order[ri-1].g !== r.g ? groupRow(r.g) : ''}<tr><td>${esc(r.name)}${r.miss ? '<br><span class="tag-hwnow">⏰ Do your homework now</span>' : ''}</td>${fbItems.map((i, fi) => fbCell(r, i, r.fb[fi])).join('')}${r.cells.map((c,ci) => `<td class="${cls(c)}">${c && Assign.isTask(a.items[ci]) ? `<b>✓ done</b>${c.late ? ' <span class="late" title="ticked after the deadline">⏰</span>' : ''}<span class="small">${new Date(c.first.t).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</span>` : c ? `<button type="button" class="cellbtn" data-who="${esc(r.k)}" data-item="${esc(a.items[ci])}"><b>${c.best.score}/${c.best.total}</b>${c.late ? ' <span class="late" title="first done after the deadline">⏰</span>' : ''}<span class="small">${c.tries} tr${c.tries>1?'ies':'y'} · ${new Date(c.first.t).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</span><span class="see">${(report.voices || []).some(v => v.item === a.items[ci] && normName(v.name) === r.k) ? '🎙 ' : ''}${c.best.answers || c.tries > 1 ? 'see answers ›' : ''}</span></button>` : '–'}</td>`).join('')}<td><b>${r.done}/${n}</b></td></tr>`).join('')
+    order.length ? order.map((r, ri) => `${ri === 0 || order[ri-1].g !== r.g ? groupRow(r.g) : ''}<tr><td><button type="button" class="linkish" data-stu="${esc(r.k)}" title="Everything about ${esc(r.name)}, speaking homework first">${esc(r.name)}</button></td>${fbItems.map((i, fi) => fbCell(r, i, r.fb[fi])).join('')}${r.cells.map((c,ci) => r.blank[ci] ? `<td class="hwcell" title="Not done yet: ${esc(Assign.info(a.items[ci]).label)}"><span class="tag-hwnow">Do it now</span></td>` : `<td class="${cls(c)}">${c && Assign.isTask(a.items[ci]) ? `<b>✓ done</b>${c.late ? ' <span class="late" title="ticked after the deadline">⏰</span>' : ''}<span class="small">${new Date(c.first.t).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</span>` : c ? `<button type="button" class="cellbtn" data-who="${esc(r.k)}" data-item="${esc(a.items[ci])}"><b>${c.best.score}/${c.best.total}</b>${c.late ? ' <span class="late" title="first done after the deadline">⏰</span>' : ''}<span class="small">${c.tries} tr${c.tries>1?'ies':'y'} · ${new Date(c.first.t).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</span><span class="see">${(report.voices || []).some(v => v.item === a.items[ci] && normName(v.name) === r.k) ? '🎙 ' : ''}${c.best.answers || c.tries > 1 ? 'see answers ›' : ''}</span></button>` : '–'}</td>`).join('')}<td><b>${r.done}/${n}</b></td></tr>`).join('')
     : `<tr><td colspan="${cols}" style="text-align:center;padding:20px">No students yet.</td></tr>`}</tbody>`;
   drawQs();
   $('repOld').hidden = !report.results.length || report.results.some(r => r.answers);
@@ -649,7 +689,7 @@ function fitReport(){
 $('repFit').addEventListener('click', () => { localStorage.setItem('repFit', localStorage.getItem('repFit') === '1' ? '0' : '1'); fitReport(); });
 addEventListener('resize', () => { if(!$('vReport').hidden) fitReport(); });
 new MutationObserver(() => fitReport()).observe($('repTable'), {childList:true});
-$('repTable').addEventListener('click', e => { const b = e.target.closest('.cellbtn'); if(!b) return; if(b.dataset.recs) openRecs(b.dataset.recs, b.dataset.item); else openDetail(b.dataset.who, b.dataset.item); });
+$('repTable').addEventListener('click', e => { const s = e.target.closest('[data-stu]'); if(s){ openStu(s.dataset.stu); return; } const b = e.target.closest('.cellbtn'); if(!b) return; if(b.dataset.recs) openRecs(b.dataset.recs, b.dataset.item); else openDetail(b.dataset.who, b.dataset.item); });
 $('detClose').onclick = () => $('detDlg').close();
 $('detDlg').addEventListener('close', () => { curDlg = null; });
 $('detDlg').addEventListener('click', e => { if(e.target === $('detDlg')) $('detDlg').close(); });
@@ -718,13 +758,16 @@ const recLink = v => { const m = String(v.item).match(/^speak:p2:([\w-]+)/), t =
   const n = t ? SPEAK_QS(2, t.text).indexOf(String(v.text || '').split('\n')[0].trim()) + 1 : 0;
   return n ? `speaking.html#p2/${t.id}/${n}` : Assign.info(v.item).link || 'index.html'; };
 const recAbout = v => '🎙️ ' + recLabel(v) + (v.text ? ' – “' + String(v.text).slice(0, 70) + '”' : v.q ? ' – Q' + v.q : '');
+// the same recording can be listed under "Hometown" (All practice) or "Hometown · Q1, 3" (homework with chosen questions): feedback counts for both
+const aboutKey = t => String(t || '').replace(/ · (Q|cards? )[\d, ]+(?= – |$)/, ''), isAbout = (f, v) => aboutKey(f.about) === aboutKey(recAbout(v));
 const after = (f, v) => !f.t || !v.t || f.t >= v.t;   // written after this recording (a new recording needs new feedback)
+const recWaiting = (F, v, a) => !F.some(f => (isAbout(f, v) && after(f, v)) || (a && f.about === a.title));   // still no feedback on this recording
 // fbState(student key, item, assignment) → null (no recording) or {n, todo, redo}
 function fbState(k, item, a){
   const V = (report.voices || []).filter(v => v.item === item && normName(v.name) === k); if(!V.length) return null;
   const F = fbAll().filter(f => (f.kind === 'student' || f.kind === 'redo') && normName(f.name) === k && normC(f.cls) === normC(a.cls));
-  const todo = V.filter(v => !F.some(f => (f.about === recAbout(v) && after(f, v)) || f.about === a.title));
-  return {n: V.length, todo: todo.length, redo: F.some(f => f.kind === 'redo' && V.some(v => f.about === recAbout(v) && after(f, v)))};
+  const todo = V.filter(v => recWaiting(F, v, a));
+  return {n: V.length, todo: todo.length, redo: F.some(f => f.kind === 'redo' && V.some(v => isAbout(f, v) && after(f, v)))};
 }
 // all recordings of one student for one exercise, each with AI feedback + your feedback
 function openRecs(k, item){
@@ -735,6 +778,67 @@ function openRecs(k, item){
   if(!$('detDlg').open) $('detDlg').showModal();
 }
 const redraw = () => { if(report && !$('vReport').hidden) drawReport(); if(curDlg){ const y = $('detDlg').scrollTop; curDlg(); $('detDlg').scrollTop = y; } };
+
+// ---------- 👤 one student: press a name in a report. Speaking homework first (newest open, older in a 📁 folder), then everything else ----------
+var stuRep = null;   // "All practice" of the class: every result and recording, assigned or not
+const foldOpen = new Set();
+async function openStu(k){
+  const cls = report.assignment.cls, title = (table().find(r => r.k === k) || {}).name || k;
+  $('detTitle').textContent = title; $('detBody').innerHTML = '<p class="note">Loading…</p>'; curDlg = null;
+  if(!$('detDlg').open) $('detDlg').showModal();
+  const from = report;
+  try{
+    if(/^ALL:/.test(report.assignment.id)) stuRep = report;
+    if(!stuRep){ const [all, j] = await Promise.all([api({type:'asg_report', id:'ALL:' + cls}), api({type:'asg_all'}), needStudents()]); if(report !== from) return; stuRep = all; list = j.assignments || []; setFb(j.feedback, j.version); }
+    else await needStudents();
+  }catch(e){ if($('detTitle').textContent === title) $('detBody').innerHTML = `<p class="err">❌ ${esc(/not found/.test(e.message) ? 'This needs the new sheet script (version 12).' : e.message)}</p>`; return; }
+  if(!$('detDlg').open || $('detTitle').textContent !== title) return;   // closed, or another student was opened
+  curDlg = () => { $('detBody').innerHTML = stuHTML(k, title, cls); }; curDlg(); $('detDlg').scrollTop = 0;
+}
+const firstLine = t => normT(String(t || '').split('\n')[0]);
+const speakQs = item => { const m = Assign.baseOf(item).match(/^speak:p([12]):([\w-]+)/), t = m && (window['SPEAK_P' + m[1]] || []).find(x => x.id === m[2]); return t ? SPEAK_QS(+m[1], t.text) : []; };
+// does this recording belong to this homework exercise? (a whole topic, chosen questions "~0.2", or one cue card ":c7")
+function voiceFits(v, item){
+  if(v.item === item) return true;
+  if(Assign.isCard(item)) return v.item === topicOf(item) && +v.q === cardIx(item) + 1;
+  const qs = Assign.qsOf(item); if(topicOf(v.item) !== Assign.baseOf(item)) return false;
+  if(!qs) return true;
+  const Q = speakQs(item).map(firstLine), n = Assign.isCard(v.item) ? cardIx(v.item) : Q.indexOf(firstLine(v.text)); return n < 0 || qs.includes(n);
+}
+// Part 1: the questions this student has answered, and the ones whose recording never arrived; a cue card: "Practise the test" done without a recording
+function speakAns(res, V, item){
+  const rs = res.filter(r => r.item === Assign.baseOf(item)), Q = speakQs(item);
+  if(Assign.isCard(item)){ const r = rs.find(x => (x.answers || []).some(y => /Practise the test/.test(y.a))); return {miss: r && !V.some(v => voiceFits(v, item)) ? [{n: cardIx(item) + 1, q: Q[cardIx(item)] || '', t: r.t, a: ''}] : []}; }
+  if(!/^speak:p1:/.test(item) || !Q.length) return {miss: []};
+  const want = Assign.qsOf(item) || Q.map((q, i) => i), K = Q.map(firstLine), got = {};
+  rs.slice().sort((x, y) => String(x.t).localeCompare(String(y.t))).forEach(r => (r.answers || []).forEach(x => { const i = K.indexOf(firstLine(x.s)); if(i >= 0 && want.includes(i)) got[i] = {n: i + 1, q: Q[i], t: r.t, a: x.a || ''}; }));
+  const A = Object.values(got);
+  return {n: A.length, of: want.length, miss: A.filter(x => !V.some(v => topicOf(v.item) === Assign.baseOf(item) && (v.text ? firstLine(v.text) === K[x.n - 1] : +v.q === x.n)))};
+}
+function stuHTML(k, name, cls){
+  const V = (stuRep.voices || []).filter(v => normName(v.name) === k).sort((a, b) => String(b.t).localeCompare(String(a.t))), res = stuRep.results.filter(r => normName(r.name) === k);
+  const user = (students.find(x => normName(x.name) === k) || {}).user, F = fbAll().filter(f => (f.kind === 'student' || f.kind === 'redo') && normName(f.name) === k && normC(f.cls) === normC(cls));
+  const mine = list.filter(a => normC(a.cls) === normC(cls) && status(a) !== 'future' && (!a.only || a.only.includes(user))).sort((a, b) => new Date(b.start) - new Date(a.start));   // newest first
+  const cut = L => { const i = L.findIndex(x => !(x.a || x).only) + 1 || L.length; return [L.slice(0, i), L.slice(i)]; };   // the newest class homework + any newer homework for chosen students | older
+  const best = item => { const rs = res.filter(r => Assign.isTask(item) ? r.item === item : r.item === Assign.baseOf(item)); return rs.length ? rs.reduce((b, x) => x.score / x.total > b.score / b.total ? x : b) : null; };
+  const pill = (b, t) => `<span class="pill ${b ? 'lv-' + (b.score >= b.total ? 'excellent' : b.score / b.total >= .5 ? 'ok' : 'work') : ''}">${b ? b.score + '/' + b.total : t}</span>`;
+  const fold = (id, title, w, body) => { const f = k + '|' + id; return `<details class="fold" data-fold="${esc(f)}" ${foldOpen.has(f) ? 'open' : ''}><summary>📁 ${title}${w ? ` <span class="tag-hwnow">✍️ ${w} to give feedback</span>` : ''}</summary>${body}</details>`; };
+  // each recording is shown once: under the newest homework it belongs to
+  const used = new Map(), due = a => a.due ? ` <span class="note">· due ${fmt(a.due)}</span>` : '';
+  const S = mine.map(a => ({a, parts: a.items.filter(isSpeakItem).map(item => { const all = V.filter(v => voiceFits(v, item)), own = all.filter(v => !used.has(v)); own.forEach(v => used.set(v, a)); return {item, own, before: all.length > own.length}; })})).filter(x => x.parts.length);
+  const hw = ({a, parts}) => `<h4 style="margin:14px 0 4px">${esc(a.title)}${whoTag(a)}${due(a)}</h4>${parts.map(({item, own, before}) => { const b = best(item), s = speakAns(res, V, item);
+    return `<div class="hwpart">${s.of ? pill(s.n ? {score: s.n, total: s.of} : null, own.length || before ? 'Started' : 'Not done') : pill(b, own.length || before ? 'Started' : 'Not done')} ${esc(Assign.info(item).label)}${s.n ? ` <span class="note">· ${s.n} of ${s.of} questions answered</span>` : ''}${before ? ' <span class="note">· recordings are under the newer homework above</span>' : own.length ? '' : ' <span class="note">· no recording yet</span>'}</div>
+      ${s.miss.length && !before ? `<div class="note missrec"><b>⚠ Answered, but no recording arrived:</b><ul>${s.miss.map(x => `<li><b>${Assign.isCard(item) ? 'Card ' : 'Q'}${x.n}</b> ${esc(x.q)} · ${fday(x.t)}${x.a && !/^\((spoken|recording)/.test(x.a) ? `<br>Computer heard: “${esc(x.a.slice(0, 400))}”` : ''}</li>`).join('')}</ul>Ask the student to record ${s.miss.length > 1 ? 'them' : 'it'} again.</div>` : ''}${own.map(v => recCard(v)).join('')}`; }).join('')}`;
+  const [spNew, spOld] = cut(S), rest = V.filter(v => !used.has(v) && isSpeakItem(v.item)), late = spOld.flatMap(x => x.parts.flatMap(p => p.own)).concat(rest).filter(v => recWaiting(F, v, used.get(v))).length;
+  const part = a => `<b>${esc(a.title)}</b>${whoTag(a)}${due(a)}<ul class="sthw">${[...a.items.filter(isSpeakItem), ...a.items.filter(i => !isSpeakItem(i))].map(i => { const b = best(i); return `<li>${Assign.isTask(i) ? `<span class="pill ${b ? 'lv-excellent' : ''}">${b ? '✓ done' : 'Not done'}</span>` : pill(b, 'Not done')} ${esc(Assign.info(i).label)}</li>`; }).join('')}</ul>`;
+  const [hwNew, hwOld] = cut(mine);
+  return `<h3 style="margin:14px 0 0">🎤 Speaking homework</h3>${spNew.length ? spNew.map(hw).join('') : '<p class="note">No speaking homework for this student yet.</p>'}
+    ${spOld.length || rest.length ? fold('sp', spOld.length ? `Older speaking homework (${spOld.length})${rest.length ? ' and other recordings' : ''}` : `Other recordings (${rest.length})`, late,
+      spOld.map(hw).join('') + (rest.length ? `<h4 style="margin:16px 0 4px">Other recordings (not in any homework)</h4>${rest.map(v => recCard(v)).join('')}` : '')) : ''}
+    <h3 style="margin:22px 0 4px">💬 Feedback</h3>${F.length ? F.slice(0, 3).map(f => fbCard(f, true)).join('') + (F.length > 3 ? fold('fb', `Older feedback (${F.length - 3})`, 0, F.slice(3).map(f => fbCard(f, true)).join('')) : '') : '<p class="note">No feedback yet.</p>'}
+    <h3 style="margin:22px 0 4px">📝 All parts of the homework</h3>${mine.length ? hwNew.map(part).join('') + (hwOld.length ? fold('hw', `Older homework (${hwOld.length})`, 0, hwOld.map(part).join('')) : '') : '<p class="note">No homework for this student yet.</p>'}`;
+}
+$('detBody').addEventListener('toggle', e => { const f = e.target.dataset && e.target.dataset.fold; if(f) e.target.open ? foldOpen.add(f) : foldOpen.delete(f); }, true);
 
 // ---------- one recording card ----------
 const R = {ai: {}, drafts: {}, blob: {}};
@@ -753,9 +857,9 @@ function aiHTML(v){
     ${a.transcript ? `<details><summary>What the AI heard</summary><p>${esc(a.transcript)}</p></details>` : ''}${a.old ? `<p class="note">${esc(a.old)}</p>` : ''}`;
 }
 function recCard(v){
-  const about = recAbout(v), k = normName(v.name), cls = report.assignment.cls;
-  const mine = fbAll().filter(f => f.kind === 'student' && normName(f.name) === k && f.about === about);
-  const asked = fbAll().filter(f => f.kind === 'redo' && normName(f.name) === k && f.about === about && after(f, v))[0];
+  const k = normName(v.name);
+  const mine = fbAll().filter(f => f.kind === 'student' && normName(f.name) === k && isAbout(f, v));
+  const asked = fbAll().filter(f => f.kind === 'redo' && normName(f.name) === k && isAbout(f, v) && after(f, v))[0];
   const dr = R.drafts[v.id] || {}, lv = dr.level != null ? dr.level : (mine[0] || {}).level || '';
   const first = v.name.trim().split(/\s+/).pop();
   return `<div class="reccard" data-rc="${esc(v.id)}"><div class="rc-head"><b>${esc(recLabel(v))}</b> <span class="note">· ${esc(fmt(v.t))}</span>${v.text ? `<div class="note">${esc(v.text)}</div>` : ''}</div>
@@ -772,7 +876,7 @@ function recCard(v){
 // keep what you type when the card is drawn again
 document.addEventListener('input', e => { const f = e.target.closest && e.target.closest('.fRec'); if(f && e.target.name === 'good') (R.drafts[f.dataset.id] = R.drafts[f.dataset.id] || {}).good = e.target.value; });
 document.addEventListener('change', e => { const f = e.target.closest && e.target.closest('.fRec'); if(f && e.target.type === 'radio') (R.drafts[f.dataset.id] = R.drafts[f.dataset.id] || {}).level = e.target.value; });
-const voiceOf = id => (report && report.voices || []).find(v => v.id === id);
+const voiceOf = id => (report && report.voices || []).concat(stuRep && stuRep.voices || []).find(v => v.id === id);
 async function saveFb(fb){
   if(sheetV < 11) throw new Error(OLD_FB);
   const j = await api({type:'asg_save', fb});
@@ -926,7 +1030,7 @@ function drawFb(){
   const areas = {}; Object.values(latest).forEach(f => (f.areas || []).forEach(a => areas[a] = (areas[a] || 0) + 1));
   const A = Object.entries(areas).sort((a,b) => b[1] - a[1]);
   const plans = all.filter(f => f.kind === 'plan'), msgs = all.filter(f => f.kind === 'class'), redos = all.filter(f => f.kind === 'redo');
-  $('fbBody').innerHTML = `<p class="note">Write feedback to one student or the whole class. Students see it on their home page under <b>💬 Feedback from your teacher</b>, and you see when they have read it. Feedback on a recording is written in the report: press <b>✍️ To do</b> in a 💬 Feedback column.</p>
+  $('fbBody').innerHTML = `<p class="note">Write feedback to one student or the whole class. Students see it on their home page under <b>💬 Feedback from your teacher</b>, and you see when they have read it. Feedback on a recording is written in the report: press <b>✍️ To give feedback</b> in a 💬 Feedback column, or press a student's name.</p>
    <div class="card" id="fbForm" style="box-shadow:none;border:2px solid var(--line)"><h3 style="margin-top:0">${ed ? '✏️ Edit feedback' : '✍️ Write feedback'}</h3>${form}</div>
    <h3 style="margin-top:22px">📊 Class overview</h3>
    <div class="row"><span class="note">Show feedback about:</span><select id="fbFilter"><option value="">Everything (newest for each student)</option>${abouts.map(a => `<option ${a === F.filter ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select></div>

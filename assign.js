@@ -81,14 +81,21 @@
 
   // ---------- load ----------
   let fbList = null;   // teacher feedback for the student who is signed in (see loadFb below)
-  let state = (() => { try{ return JSON.parse(localStorage.getItem(CACHE)||'null'); }catch(e){ return null; } })() || {assignments: [], results: []};
+  // Homework for chosen students only: the assignment has one extra item "only:<username>,<username>" (no such item = the whole class).
+  // split(): takes that item out → {...assignment, items, only: [usernames] or null}; join(): puts it back when the teacher saves.
+  const ONLY = /^only:/;
+  const split = a => { const m = (a.items || []).find(i => ONLY.test(i)); return {...a, items: (a.items || []).filter(i => !ONLY.test(i)), only: m ? m.slice(5).split(',').filter(Boolean) : a.only || null}; };
+  const join = (items, only) => only ? items.concat('only:' + only.join(',')) : items;
+  const userOf = st => st.user || String(st.name).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const forMe = (list, st) => (list || []).map(split).filter(a => !a.only || (st && a.only.includes(userOf(st))));
+  let state = (() => { try{ const s = JSON.parse(localStorage.getItem(CACHE)||'null'); return s && {...s, assignments: forMe(s.assignments, student())}; }catch(e){ return null; } })() || {assignments: [], results: []};
   let loaded = null, lastError = '', everLoaded = false;
   function load(){
     const st = student(); if(!st) return Promise.resolve(state);
     if(state.who && state.who !== st.name + '|' + st.cls){ state = {assignments: [], results: []}; fbList = null; render(); }   // another student signed in here
     loadFb();   // the teacher's feedback (home page only)
     loaded = call({type:'asg_list', name: st.name, cls: st.cls}).then(j => {
-      state = {assignments: j.assignments || [], results: j.results || [], who: st.name + '|' + st.cls}; everLoaded = true; lastError = '';
+      state = {assignments: forMe(j.assignments, st), results: j.results || [], who: st.name + '|' + st.cls}; everLoaded = true; lastError = '';
       try{ localStorage.setItem(CACHE, JSON.stringify(state)); }catch(e){}
       render(); return state;
     }).catch(e => { lastError = e.message; render(true); return state; });
@@ -226,10 +233,10 @@
     }
     const sorted = list.slice().sort((a,b) => new Date(a.due||8e15) - new Date(b.due||8e15));
     const urgent = sorted.filter(hwNow);
-    // newest assigned (latest start) is shown; all older ones go in a folder, newest first
+    // newest assigned (latest start) is shown; all older ones go in a folder, newest first (homework only for chosen students never hides the newest class homework)
     const t = a => new Date(a.start || a.created || a.due || 0).getTime() || 0;
     const byNew = list.slice().sort((a,b) => t(b) - t(a) || new Date(b.due||0) - new Date(a.due||0));
-    const latest = byNew[0], older = byNew.slice(1);
+    const k = byNew.findIndex(a => !a.only) + 1 || byNew.length, latest = byNew.slice(0, k), older = byNew.slice(k);
     const card = a => {
       const done = a.items.filter(isDone).length, late = a.due && new Date(a.due) < Date.now();
       return `<div class="asg${done===a.items.length?' asg-done':''}${late?' asg-late':''}${hwNow(a)?' asg-now':''}">${hwNow(a) ? '<span class="tag-hwnow">⏰ Do your homework now</span>' : ''}<div class="asg-top"><b>${esc(a.title)}</b>
@@ -243,7 +250,7 @@
     const folder = older.length ? `<details class="asg-older" data-k="__older"${openGrp.has('__older')?' open':''}><summary><span class="asg-older-t">📁 Older homework (${older.length})</span>${
         notDone ? `<span class="asg-older-n${oldUrgent ? ' hot' : ''}">${oldUrgent ? '⏰ ' : ''}${notDone} not finished</span>` : '<span class="asg-older-n ok">✓ all done</span>'}<span class="asg-older-hint">Tap to ${openGrp.has('__older') ? 'close' : 'see them all'}</span></summary>
       <div class="asg-list">${older.map(card).join('')}</div></details>` : '';
-    box.innerHTML = fb + `<h2 class="colh">📌 My assignments</h2>${urgent.length ? `<div class="hwnow-bar">⏰ <b>Do your homework now!</b> ${urgent.length > 1 ? urgent.length + ' assignments are' : '“' + esc(urgent[0].title) + '” is'} not finished and the deadline is ${urgent.some(a => new Date(a.due) < Date.now()) ? 'over' : 'soon'}.${oldUrgent ? ` <span class="hwnow-old">${oldUrgent === urgent.length ? 'Open' : 'Some are in'} 📁 Older homework below.</span>` : ''}</div>` : ''}<div class="asg-list">${card(latest)}</div>${folder}`;
+    box.innerHTML = fb + `<h2 class="colh">📌 My assignments</h2>${urgent.length ? `<div class="hwnow-bar">⏰ <b>Do your homework now!</b> ${urgent.length > 1 ? urgent.length + ' assignments are' : '“' + esc(urgent[0].title) + '” is'} not finished and the deadline is ${urgent.some(a => new Date(a.due) < Date.now()) ? 'over' : 'soon'}.${oldUrgent ? ` <span class="hwnow-old">${oldUrgent === urgent.length ? 'Open' : 'Some are in'} 📁 Older homework below.</span>` : ''}</div>` : ''}<div class="asg-list">${latest.map(card).join('')}</div>${folder}`;
   }
 
   // ---------- tick an offline exercise as done (sent to the teacher's report as 1/1) ----------
@@ -271,7 +278,7 @@
     }catch(e){}
   })();
 
-  window.Assign = {load, ready, isCard, has: item => assignedIds().has(item), chosen, baseOf, qsOf, isTask, taskText, report, catalogue, info, call, wants, recStart, voice, get state(){ return state; }};
+  window.Assign = {split, join, load, ready, isCard, has: item => assignedIds().has(item), chosen, baseOf, qsOf, isTask, taskText, report, catalogue, info, call, wants, recStart, voice, get state(){ return state; }};
   document.addEventListener('DOMContentLoaded', () => { render(); load(); });
   // back to this tab (maybe after working on another device): get the latest scores
   let lastLoad = Date.now();
