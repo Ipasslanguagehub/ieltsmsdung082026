@@ -281,7 +281,7 @@ table.fbt{border-collapse:collapse;width:100%;font-size:14.5px}.fbt td,.fbt th{b
       <p class="note" id="repOld" hidden>ℹ To see each student's answers, put the new <b>sheet-script.gs (version 7)</b> into your Google Sheet and deploy a <b>New version</b>. Results done before that show the score only.</p>
       <p class="note">💬 <b>Feedback</b> columns (one for each speaking exercise, right after the names): <b>✍️ To give feedback</b> = recordings waiting for your feedback – click it to listen, get ✨ AI feedback and write yours; <b>✓ Feedback given</b> = done; <b class="tag-recagain">RECORD AGAIN</b> = you asked the student to record it again. From 12 hours before the deadline, every exercise a student has not done yet shows a yellow <span class="tag-hwnow">Do it now</span> in its own cell, and those students move to the top; students asked to RECORD AGAIN come next, then everyone else.</p>
       <p class="note">👤 <b>Click a name</b> to see everything about one student: the newest speaking homework comes first (recordings, feedback, and answers whose recording never arrived), older homework is in a 📁 folder. Scroll inside the list; the top bar and the names stay in place.</p>
-      <p class="note">👆 <b>Click a score</b> to see the student's answers (✓ right / ✗ wrong) for every try. Each cell = the student's best score · number of tries · <span class="late">⏰</span> = first done after the deadline. Students appear when they have logged in on the lesson site with this class code (and saved a word or done an exercise).</p>
+      <p class="note">👆 <b>Click a score</b> to see the student's answers (✓ right / ✗ wrong) for every try. <b>Tasks done</b> (last column) counts every exercise, for example 3/5; a speaking exercise counts when all its questions are answered. Each cell = the student's best score · number of tries · <span class="late">⏰</span> = first done after the deadline. Students appear when they have logged in on the lesson site with this class code (and saved a word or done an exercise).</p>
       <div class="qa" id="repQs"></div>
     </div>
     <dialog class="det" id="detDlg"><div class="row" style="justify-content:space-between"><h2 style="margin:0" id="detTitle"></h2><button class="btn ghost sm" type="button" id="detClose">✕ Close</button></div><div id="detBody"></div></dialog>
@@ -606,6 +606,14 @@ async function openReport(id){
   $('repReload').onclick = () => openReport(id);
 }
 $('repBack').onclick = () => view('list');
+// "Tasks done" counts every exercise of the homework: Speaking when all its questions (or the 3 parts of a cue card) are finished, any other exercise when it has a result
+function partDone(item, c, k){
+  if(!/^speak:/.test(item) || c.best.score >= c.best.total) return true;
+  if(!/^speak:p1:/.test(item)) return false;
+  // chosen questions: practice done before the homework is scored out of the whole topic, so count the chosen questions themselves
+  const s = speakAns(report.results.filter(r => r.item === item && normName(r.name) === k).map(r => ({...r, item: Assign.baseOf(item)})), [], item);
+  return !!s.of && s.n >= s.of;
+}
 function table(){
   const a = report.assignment, due = a.due ? new Date(a.due) : null;
   const names = {}; report.students.concat(report.results.map(r => r.name)).forEach(n => { const k = n.trim().toLowerCase().replace(/\s+/g,' '); if(!names[k]) names[k] = n.trim(); });
@@ -618,7 +626,7 @@ function table(){
       const first = rs.reduce((b,x) => new Date(x.t) < new Date(b.t) ? x : b);
       return {best, tries: rs.length, late: due && new Date(first.t) > due, first};
     });
-    return {name, k, cells, done: cells.filter((c, i) => c && (!Assign.isCard(a.items[i]) || c.best.score >= c.best.total)).length};
+    return {name, k, cells, done: cells.filter((c, i) => c && partDone(a.items[i], c, k)).length};
   });
   return rows;
 }
@@ -643,7 +651,7 @@ function drawReport(){
   const order = rows.slice().sort((x, y) => x.g - y.g);   // stable: alphabetical inside each group
   const GH = [['tag-hwnow', 'Do it now'], ['tag-recagain', 'RECORD AGAIN'], ['', 'Everyone else']], cols = fbItems.length + n + 2;
   const groupRow = g => { const k = order.filter(x => x.g === g).length; return k && order.some(x => x.g !== g) ? `<tr class="grp"><td colspan="${cols}"><span class="${GH[g][0]}">${GH[g][1]}</span> <span class="note">(${k})</span></td></tr>` : ''; };
-  $('repTable').innerHTML = `<thead><tr><th>Student</th>${fbItems.map(i => `<th class="fbcol">💬 Feedback<br><span class="small">${esc(Assign.info(i).label)}</span></th>`).join('')}${a.items.map(i => `<th>${esc(Assign.info(i).label)}</th>`).join('')}<th>Done</th></tr></thead><tbody>${
+  $('repTable').innerHTML = `<thead><tr><th>Student</th>${fbItems.map(i => `<th class="fbcol">💬 Feedback<br><span class="small">${esc(Assign.info(i).label)}</span></th>`).join('')}${a.items.map(i => `<th>${esc(Assign.info(i).label)}</th>`).join('')}<th>Tasks done</th></tr></thead><tbody>${
     order.length ? order.map((r, ri) => `${ri === 0 || order[ri-1].g !== r.g ? groupRow(r.g) : ''}<tr><td><button type="button" class="linkish" data-stu="${esc(r.k)}" title="Everything about ${esc(r.name)}, speaking homework first">${esc(r.name)}</button></td>${fbItems.map((i, fi) => fbCell(r, i, r.fb[fi])).join('')}${r.cells.map((c,ci) => r.blank[ci] ? `<td class="hwcell" title="Not done yet: ${esc(Assign.info(a.items[ci]).label)}"><span class="tag-hwnow">Do it now</span></td>` : `<td class="${cls(c)}">${c && Assign.isTask(a.items[ci]) ? `<b>✓ done</b>${c.late ? ' <span class="late" title="ticked after the deadline">⏰</span>' : ''}<span class="small">${new Date(c.first.t).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</span>` : c ? `<button type="button" class="cellbtn" data-who="${esc(r.k)}" data-item="${esc(a.items[ci])}"><b>${c.best.score}/${c.best.total}</b>${c.late ? ' <span class="late" title="first done after the deadline">⏰</span>' : ''}<span class="small">${c.tries} tr${c.tries>1?'ies':'y'} · ${new Date(c.first.t).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</span><span class="see">${(report.voices || []).some(v => v.item === a.items[ci] && normName(v.name) === r.k) ? '🎙 ' : ''}${c.best.answers || c.tries > 1 ? 'see answers ›' : ''}</span></button>` : '–'}</td>`).join('')}<td><b>${r.done}/${n}</b></td></tr>`).join('')
     : `<tr><td colspan="${cols}" style="text-align:center;padding:20px">No students yet.</td></tr>`}</tbody>`;
   drawQs();
@@ -717,7 +725,7 @@ function drawQs(){
 $('csv').onclick = () => {
   if(!report) return;
   const a = report.assignment, rows = table(), q = v => '"' + String(v).replace(/"/g,'""') + '"';
-  const lines = [['Student', ...a.items.map(i => Assign.info(i).label), 'Done'].map(q).join(',')]
+  const lines = [['Student', ...a.items.map(i => Assign.info(i).label), 'Tasks done'].map(q).join(',')]
     .concat(rows.map(r => [r.name, ...r.cells.map((c,ci) => c ? `${Assign.isTask(a.items[ci]) ? 'done' : c.best.score + '/' + c.best.total}${c.late?' (late)':''}` : ''), `${r.done}/${a.items.length}`].map(q).join(',')));
   const blob = new Blob(['﻿' + lines.join('\n')], {type:'text/csv'}), url = URL.createObjectURL(blob);
   const link = document.createElement('a'); link.href = url; link.download = a.title.replace(/[^\w\- ]+/g,'') + ' – report.csv'; link.click(); URL.revokeObjectURL(url);
