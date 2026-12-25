@@ -20,6 +20,15 @@
     a.addEventListener('error', fall); a.play().catch(e => { if(e && e.name !== 'AbortError') fall(); });
   }
 
+  // ---------- 🇻🇳 the Vietnamese meaning stays hidden until the student clicks the flag (read the explanation and example first) ----------
+  const flag = x => `<button type="button" class="lvflag" data-vi="${esc(x.vi)}" aria-expanded="false" title="Show the Vietnamese meaning" aria-label="Show the Vietnamese meaning">🇻🇳</button>`;
+  function onFlag(e){
+    const b = e.target.closest('[data-vi]'); if(!b) return false;
+    const on = b.getAttribute('aria-expanded') !== 'true', t = (on ? 'Hide' : 'Show') + ' the Vietnamese meaning';
+    b.setAttribute('aria-expanded', on); b.title = t; on ? b.removeAttribute('aria-label') : b.setAttribute('aria-label', t);
+    b.innerHTML = '🇻🇳' + (on ? ` <span class="lvvi" lang="vi">${esc(b.dataset.vi)}</span>` : ''); return true;
+  }
+
   // ---------- ★ My words (the student's word bank; MyWords is in index.html) ----------
   const saved = w => !!(window.MyWords && MyWords.has(w));
   function save(words, topic){ return window.MyWords ? MyWords.add(words.map(get).filter(Boolean).map(x => ({word: x.word, vi: x.vi, note: x.def, example: x.ex, topic: 'Listening · ' + topic}))) : false; }
@@ -40,7 +49,7 @@
     const [ins, phrases] = part, all = ins.concat(phrases), open = new Set(); let cur = -1;
     const chips = (ws, from) => `<div class="lvchips">${ws.map((w, i) => `<button type="button" class="lvchip" data-i="${from + i}" data-w="${esc(w)}" aria-expanded="false">${esc(w)}</button>`).join('')}</div>`;
     el.innerHTML = `<details class="lvoc"${window.innerWidth > 860 ? ' open' : ''}><summary>📚 Vocabulary <span class="note">· ${ins.length ? ins.length + ' words + ' : ''}${phrases.length} phrases</span></summary>
-      <p class="note lvtip">Click a word or phrase to learn it.</p>
+      <p class="note lvtip">Click a word or phrase to learn it. Read the explanation and the example first. Still not sure? Click 🇻🇳.</p>
       ${ins.length ? `<h4>🎧 Words</h4>${chips(ins, 0)}` : ''}
       ${phrases.length ? `<h4>💬 Phrases and expressions</h4>${chips(phrases, ins.length)}` : ''}
       <div class="lvcard" aria-live="polite" hidden></div>
@@ -51,14 +60,15 @@
       el.querySelectorAll('.lvchip').forEach(c => { const n = +c.dataset.i; c.classList.toggle('seen', open.has(n)); c.classList.toggle('on', n === cur); c.setAttribute('aria-expanded', n === cur); });
       card.hidden = false;
       card.innerHTML = `<div class="lvhead"><b class="lvw">${esc(w)}</b> <span class="lvipa">${esc(x.ipa)}</span> <i class="note">${esc(x.pos)}</i> <button type="button" class="btn ghost sm" data-hear title="Listen to the word" aria-label="Listen to ${esc(w)}">🔊</button></div>
-        <p class="lvvi">🇻🇳 ${esc(x.vi)}</p><p>${esc(x.def)}</p>
+        <p>${esc(x.def)}</p>
         <p class="lvex">“${esc(x.ex)}” <button type="button" class="btn ghost sm" data-hearx title="Listen to the example" aria-label="Listen to the example">🔊</button></p>
+        <p>${flag(x)}</p>
         <div class="lvnav">${saveBtn(w)}<span><button type="button" class="btn ghost sm" data-go="-1" aria-label="Previous word">‹</button> <span class="note">${cur + 1} / ${all.length}</span> <button type="button" class="btn ghost sm" data-go="1" aria-label="Next word">›</button></span></div>`;
       o.pause(); hear(w);
       card.scrollIntoView({block: 'nearest', behavior: 'smooth'});
     };
     el.onclick = e => {
-      if(onSave(e, el, p.title)) return;
+      if(onFlag(e) || onSave(e, el, p.title)) return;
       const c = e.target.closest('.lvchip'), g = e.target.closest('[data-go]');
       if(c) show(+c.dataset.i); else if(g) show(cur + +g.dataset.go);
       else if(e.target.closest('[data-hear]')){ o.pause(); hear(all[cur]); } else if(e.target.closest('[data-hearx]')){ o.pause(); hear(all[cur], true); }
@@ -76,12 +86,12 @@
     const seen = new Set(), rows = parts.map(([a, b]) => [a, b].map(ws => ws.filter(w => !seen.has(w) && seen.add(w)))), all = [...seen], many = parts.length > 1;
     let part = -1;
     const row = w => { const x = get(w); return `<li class="lvrow"><button type="button" class="btn ghost sm" data-h="${esc(w)}" aria-label="Listen to ${esc(w)}">🔊</button>
-      <div><b class="lvw">${esc(w)}</b> <span class="lvipa">${esc(x.ipa)}</span> <i class="note">${esc(x.pos)}</i> · <span class="lvvi">${esc(x.vi)}</span><br>${esc(x.def)}<br><span class="lvex">“${esc(x.ex)}” <button type="button" class="lvmini" data-hx="${esc(w)}" aria-label="Listen to the example">🔊</button></span></div>
+      <div><b class="lvw">${esc(w)}</b> <span class="lvipa">${esc(x.ipa)}</span> <i class="note">${esc(x.pos)}</i><br>${esc(x.def)}<br><span class="lvex">“${esc(x.ex)}” <button type="button" class="lvmini" data-hx="${esc(w)}" aria-label="Listen to the example">🔊</button></span><br>${flag(x)}</div>
       <button type="button" class="btn ghost sm lvsave" data-short="1" data-save="${esc(w)}"></button></li>`; };
     function list(){
       stop();
       const shown = rows.map((r, k) => [r, k]).filter(([, k]) => part < 0 || k === part), ws = shown.flatMap(([r]) => r.flat());
-      el.innerHTML = `<div class="lvall"><div class="lvbar"><div><h3 class="colh" style="margin:0">📚 ${many ? 'All the words and phrases in this test' : 'All the words and phrases'}</h3><p class="note" style="margin:2px 0 0">${all.length} words and phrases${many ? ' from all 5 parts' : ''}. 🎧 = words · 💬 = phrases and expressions.</p></div>
+      el.innerHTML = `<div class="lvall"><div class="lvbar"><div><h3 class="colh" style="margin:0">📚 ${many ? 'All the words and phrases in this test' : 'All the words and phrases'}</h3><p class="note" style="margin:2px 0 0">${all.length} words and phrases${many ? ' from all 5 parts' : ''}. 🎧 = words · 💬 = phrases and expressions · 🇻🇳 = click to see the Vietnamese meaning.</p></div>
           <div class="lvbtns"><button type="button" class="btn" data-quiz>🎯 Word quiz (${Math.min(QUIZ, all.length)} questions)</button><button type="button" class="btn ghost" data-saveall="${esc(ws.join('|'))}"></button></div></div>
         ${many ? `<div class="lvfilter" role="group" aria-label="Choose a part">${['All parts', ...rows.map((r, k) => 'Part ' + (k + 1))].map((t, i) => `<button type="button" class="lvf${i - 1 === part ? ' on' : ''}" data-f="${i - 1}" aria-pressed="${i - 1 === part}">${t}</button>`).join('')}</div>` : ''}
         ${shown.map(([[a, b], k]) => `${many ? `<h4 class="lvpart">Part ${k + 1}</h4>` : ''}${a.length ? `<h5>🎧 Words</h5><ul class="lvlist">${a.map(row).join('')}</ul>` : ''}${b.length ? `<h5>💬 Phrases and expressions</h5><ul class="lvlist">${b.map(row).join('')}</ul>` : ''}`).join('')}</div>`;
@@ -91,25 +101,25 @@
     function quiz(){
       stop(); const L = learned(p.id), ws = shuffle(all.filter(w => !L.has(w))).concat(shuffle(all.filter(w => L.has(w)))).slice(0, QUIZ);
       const Q = shuffle(ws).map((w, i) => { const x = get(w), kind = ['def', 'gap', 'say'][i % 3];
-        const others = shuffle(all.filter(o => o !== w && get(o).vi !== x.vi)), same = others.filter(o => get(o).pos === x.pos), pick = [...new Set([...same, ...others])].slice(0, 3);
+        const others = shuffle(all.filter(o => o !== w && get(o).vi !== x.vi && get(o).def !== x.def)), same = others.filter(o => get(o).pos === x.pos), pick = [...new Set([...same, ...others])].slice(0, 3);
         return {w, x, kind, opts: shuffle([w, ...pick]), a: null}; });
       let i = 0;
       const gap = x => { if(x.gap) return x.gap.reduce((t, g) => t.replace(g, '_____'), x.ex);
         const at = x.ex.toLowerCase().indexOf(x.word.toLowerCase()); return at < 0 ? x.ex : x.ex.slice(0, at) + '_____' + x.ex.slice(at + x.word.length); };
-      const ask = q => q.kind === 'def' ? 'Which word means: ' + q.x.def + '?' : q.kind === 'gap' ? gap(q.x) + ' (' + q.x.vi + ')' : 'Listen: what does the word mean?';
-      const label = (q, o) => q.kind === 'say' ? get(o).vi : o;
+      const ask = q => q.kind === 'def' ? 'Which word means: ' + q.x.def + '?' : q.kind === 'gap' ? gap(q.x) : 'Listen: what does the word mean?';
+      const label = (q, o) => q.kind === 'say' ? get(o).def : o;
       function draw(){
         const q = Q[i];
         el.innerHTML = `<div class="lvquiz"><div class="lvbar"><button type="button" class="btn ghost sm" data-list>← Word list</button><span class="note">Question ${i + 1} / ${Q.length} · ✓ ${Q.filter(z => z.a === z.w).length}</span></div>
           <div class="lvprog"><span style="width:${i / Q.length * 100}%"></span></div>
-          <div class="lvq">${q.kind === 'def' ? `<p class="note">Which word or phrase is it?</p><p class="lvask">${esc(q.x.def)}</p>` : q.kind === 'gap' ? `<p class="note">Choose the missing word or phrase.</p><p class="lvask">${esc(gap(q.x))}</p><p class="lvvi">🇻🇳 ${esc(q.x.vi)}</p>` : `<p class="note">Listen. What does the word mean?</p><p class="lvask"><button type="button" class="btn" data-h="${esc(q.w)}">🔊 Listen again</button></p>`}</div>
+          <div class="lvq">${q.kind === 'def' ? `<p class="note">Which word or phrase is it?</p><p class="lvask">${esc(q.x.def)}</p>` : q.kind === 'gap' ? `<p class="note">Choose the missing word or phrase.</p><p class="lvask">${esc(gap(q.x))}</p><p>${flag(q.x)}</p>` : `<p class="note">Listen. What does the word mean?</p><p class="lvask"><button type="button" class="btn" data-h="${esc(q.w)}">🔊 Listen again</button></p>`}</div>
           <div class="lvopts">${q.opts.map(o => `<button type="button" class="lopt" data-o="${esc(o)}">${esc(label(q, o))}</button>`).join('')}</div><div class="lvfb" aria-live="polite"></div></div>`;
         if(q.kind === 'say') hear(q.w);
       }
       function answer(o){
         const q = Q[i]; if(q.a !== null) return; q.a = o; const ok = o === q.w;
         el.querySelectorAll('.lopt').forEach(b => { b.disabled = true; if(b.dataset.o === q.w) b.classList.add('lvok'); else if(b.dataset.o === o) b.classList.add('lvno'); });
-        el.querySelector('.lvfb').innerHTML = `<p>${ok ? '✅ <b>Correct!</b>' : '❌ <b>Not quite.</b>'} <b class="lvw">${esc(q.w)}</b> <span class="lvipa">${esc(q.x.ipa)}</span> = ${esc(q.x.vi)}<br><span class="lvex">“${esc(q.x.ex)}”</span></p><button type="button" class="btn" data-next>${i + 1 < Q.length ? 'Next ›' : 'See my score'}</button>`;
+        el.querySelector('.lvfb').innerHTML = `<p>${ok ? '✅ <b>Correct!</b>' : '❌ <b>Not quite.</b>'} <b class="lvw">${esc(q.w)}</b> <span class="lvipa">${esc(q.x.ipa)}</span> = ${esc(q.x.def)}<br><span class="lvex">“${esc(q.x.ex)}”</span><br>${flag(q.x)}</p><button type="button" class="btn" data-next>${i + 1 < Q.length ? 'Next ›' : 'See my score'}</button>`;
         if(ok) L.add(q.w); else L.delete(q.w);
         try{ localStorage.setItem(KEY + p.id, JSON.stringify([...L])); }catch(e){}
         if(q.kind !== 'say') hear(q.w); el.querySelector('[data-next]').focus({preventScroll: true});
@@ -126,7 +136,7 @@
       draw();
     }
     el.onclick = e => {
-      if(onSave(e, el, p.title)) return;
+      if(onFlag(e) || onSave(e, el, p.title)) return;
       const t = s => e.target.closest(s); let b;
       if(b = t('[data-h]')) hear(b.dataset.h); else if(b = t('[data-hx]')) hear(b.dataset.hx, true);
       else if(b = t('[data-f]')){ part = +b.dataset.f; list(); }
