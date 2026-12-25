@@ -2,1322 +2,1322 @@
 # ## test.part, then one line for each phrase: phrase|Vietnamese meaning (|how it sounds, only if the automatic note is wrong)
 # After a change run: python3 tools/make-listening-dictation.py  (needs: pip install cmudict)
 ## 1.1
-I'd love to|Mình rất muốn
-got lots of|có nhiều
-I'd prefer to|mình thích ... hơn
-looks like|trông giống như
-What about playing|Hay là chơi ... nhé?
+She was looking at one online|Cô ấy đang xem một cái trên mạng
+Did she get that one|Cô ấy có mua cái đó không?
+go upstairs and look at it|lên lầu xem nó
+I'd prefer to go by bus|mình thích đi xe buýt hơn
+so I'll think about that|nên mình sẽ nghĩ về việc đó
 ## 1.2
-once a week|mỗi tuần một lần
-at ten to four|lúc bốn giờ kém mười
-have a break|nghỉ giải lao
-would like to|muốn
-next to the art room|cạnh phòng mỹ thuật
+there will be classes once a week|sẽ có lớp học mỗi tuần một lần
+you can have a break before|các em có thể nghỉ giải lao trước khi
+starts at twenty past four and ends|bắt đầu lúc bốn giờ hai mươi và kết thúc
+Here's some information about|Đây là một số thông tin về
+won't be open then|lúc đó sẽ không mở
 ## 1.3
-find out about it|biết về nó
+Where did you find out about it|Bạn biết về nó ở đâu?
 there was an ad for it|có quảng cáo về nó
-too busy studying|quá bận học
-an hour and a half|một tiếng rưỡi
-the bit I enjoy most|phần mình thích nhất
+which is strange because it's not|điều đó lạ vì nó không
+for an hour and a half|trong một tiếng rưỡi
+the bit I enjoy most is|phần mình thích nhất là
 ## 1.4
-had already bought that|đã mua cái đó rồi
-flight was cancelled|chuyến bay bị hủy
-didn't seem to improve|dường như không tiến bộ
-part of a novel|một phần của cuốn tiểu thuyết
+had already bought that and|đã mua cái đó và một ... rồi
+could I ask you about|em hỏi thầy về ... được không ạ?
+I didn't seem to improve|mình dường như không tiến bộ
 Neither did I|Mình cũng không
+Let's ask Dad to turn down|Bảo bố vặn nhỏ ... đi
 ## 1.5
-I'm surprised about|mình ngạc nhiên về
-take care of|chăm sóc
-show tourists round|dẫn khách du lịch đi tham quan
-He'll be good at that|Cậu ấy sẽ giỏi việc đó
-all over the world|khắp thế giới
+I'd like to fly them for my job|con muốn lái chúng để làm nghề
+take care of people's teeth|chăm sóc răng cho mọi người
+show tourists round different towns|dẫn khách du lịch đi quanh các thành phố khác nhau
+what he wants to do|điều anh ấy muốn làm
+about an actor for English last week|về một diễn viên cho môn tiếng Anh tuần trước
 ## 2.1
-eat it all last night|ăn hết nó tối qua
-has moved into|đã chuyển vào
-talk for long|nói chuyện lâu
-were driving back from|đang lái xe về từ
-put it on the desk|đặt nó lên bàn
+There's some pizza left|Còn lại một ít pizza
+What are they like|Họ là người thế nào?
+the one who's a chef|người làm đầu bếp
+we were driving back from holiday|lúc đó nhà mình đang lái xe về sau kỳ nghỉ
+did I put it on the desk afterwards|sau đó mình có để nó trên bàn không nhỉ?
 ## 2.2
-look after animals|chăm sóc động vật
-at ten forty-five|lúc 10 giờ 45
-find out more about him|tìm hiểu thêm về nó
-can live to be|có thể sống đến
+what people do to look after animals|những gì mọi người làm để chăm sóc động vật
+because they move so much|vì chúng cử động quá nhiều
+so you can find out more about him|để các em tìm hiểu thêm về nó
+can live to be sixty years old|có thể sống đến sáu mươi tuổi
 At the end of the day|Vào cuối ngày
 ## 2.3
-too windy to swim|gió quá nên không bơi được
-worried about it|lo lắng về nó
-come with us|đi cùng chúng tôi
-it's a pity|thật tiếc
+worried about it|lo lắng về việc đó
+I soon found out how exciting it is|cháu sớm nhận ra nó thú vị thế nào
+that he couldn't come with us|vì em ấy không thể đi cùng
+didn't have anywhere to buy|không có chỗ nào để mua
 had a good time|đã có khoảng thời gian vui vẻ
 ## 2.4
-picking me up|đón mình
-at the moment|lúc này
-a big notice about it|một thông báo lớn về nó
-I don't mind that|Con không ngại chuyện đó
-I've got to show|Cô phải chỉ cho
+aunt's picking me up today|dì mình hôm nay đón mình
+at school at the moment|đang ở trường lúc này
+Has anyone in our class been to|Đã có ai trong lớp mình đến ... chưa?
+I'd love to hear him|Mình rất muốn nghe chú ấy nói
+would you like me to take these|thầy có muốn em mang những ... này không ạ?
 ## 2.5
-really interested in|rất thích
+one that was made in the last|(bộ phim) được làm trong ... vừa qua
 took some photos of them|đã chụp vài tấm ảnh của họ
-gave them all to|đã cho hết chúng cho
-always in a play|luôn đóng kịch
-an exhibition of|một buổi triển lãm về
+Is she still interested in|Bạn ấy còn thích ... không?
+She gave them all to her|Bạn ấy đã cho hết chúng cho
+He's always in a play at school|Bạn ấy lúc nào cũng đóng kịch ở trường
 ## 3.1
-it's on just after|nó chiếu ngay sau
-a bit later|muộn hơn một chút
-a minute ago|một phút trước
-walked all the way home|đi bộ suốt quãng đường về nhà
-That doesn't matter|Chuyện đó không sao
+We can have dinner earlier than usual|Chúng ta có thể ăn tối sớm hơn thường lệ
+You did tell me about|Con đúng là đã kể với mẹ về
+Shall I leave it in the kitchen|Con để nó trong bếp nhé?
+It took an hour|Mất một tiếng đồng hồ
+That doesn't matter because it'll be|Không sao đâu, vì trời sẽ
 ## 3.2
-at half past two|lúc hai giờ rưỡi
-every ten minutes|mười phút một lần
-a member of|thành viên của
-need a coat|cần áo khoác
-bring a snack|mang đồ ăn nhẹ
+that we're going to|mà chúng mình sẽ đi xem
+we went to. This one's in|chúng mình đã đi. Trận này ở
+so it's better for us to get|nên chúng mình bắt chuyến ... thì tốt hơn
+That's not bad, is it|Giá đó không tệ, phải không?
+so don't wear just a jacket|nên đừng chỉ mặc áo khoác mỏng
 ## 3.3
-live next door to us|sống cạnh nhà chúng mình
-I didn't mind|mình không ngại
-get some information about|lấy thông tin về
-lots of interesting things|nhiều thứ thú vị
-over fifty years old|hơn năm mươi tuổi
+or was it a class trip|hay đó là chuyến đi của lớp?
+who live next door to us|sống cạnh nhà mình
+but I didn't mind|nhưng mình không thấy phiền
+To get some information about|Để lấy một ít thông tin về
+There are lots of interesting things to do|Có rất nhiều điều thú vị để làm
 ## 3.4
-I needed my mum to|Mình đã cần mẹ
-hadn't practised enough|chưa luyện tập đủ
-in the main square|ở quảng trường chính
-put everything away|cất hết mọi thứ
-has just got a job|vừa mới có việc làm
+to explain it to me|giải thích nó cho mình
+hadn't practised enough|đã không luyện tập đủ
+could you ask her to get|bạn nhờ cô ấy mua ... được không?
+have time to put everything away|có thời gian để cất mọi thứ
+and has just got a job|và vừa mới có việc làm
 ## 3.5
-a long way from|cách xa
-crowds of people|đám đông người
-wasn't too small|không quá nhỏ
-the latest equipment|thiết bị mới nhất
-There wasn't enough space|Không có đủ chỗ
+the rest of the school|phần còn lại của trường
+It wasn't too small or anything|Nó không quá nhỏ hay gì cả
+used the ones on the second floor|dùng những phòng ở tầng hai
+There wasn't enough space for|Không có đủ chỗ cho
+liked it and said|thích nó và nói rằng
 ## 4.1
-more expensive than|đắt hơn
-taught me how to|đã dạy mình cách
-wanted to go camping|muốn đi cắm trại
-as soon as we get to|ngay khi chúng mình đến
-give me a lift|cho con đi nhờ xe
+but it was only|nhưng nó chỉ có giá
+taught me how to fish|đã dạy mình câu cá
+Did you have a good holiday|Bạn có kỳ nghỉ vui không?
+as soon as we get to school|ngay khi chúng mình đến trường
+asked Mum to give me a lift|nhờ mẹ chở mình đi
 ## 4.2
-you're interested in|mà con quan tâm
-you've got to enter|con phải đăng ký
-You don't have to|Con không cần phải
-Write down the address|Ghi địa chỉ lại nhé
-comes second|về nhì
+that you're interested in|mà bạn quan tâm
+but you've got to enter by|nhưng bạn phải đăng ký trước
+You don't have to send any|Bạn không cần phải gửi bất kỳ
+it might be a good idea to|có lẽ bạn nên
+And the best news is about|Và tin tốt nhất là về
 ## 4.3
-I'm glad it's at the end of|Mình mừng là nó vào cuối
-going to wear|sẽ mặc
-in front of everyone|trước mặt mọi người
-might take a long time|có thể mất nhiều thời gian
-won't have time to|sẽ không có thời gian để
+it's at the end of|nó vào cuối
+I'm a bit worried about|Mình hơi lo về
+in front of everyone like in|trước mặt mọi người như ở
+I've got to help make sure|mình phải giúp để chắc chắn rằng
+that might take a long time|việc đó có thể mất nhiều thời gian
 ## 4.4
-thought about walking|đã nghĩ đến việc đi bộ
-Which rooms have you been in|Bạn đã vào những phòng nào
+where all the jackets and things are|nơi để áo khoác và mấy thứ khác
 could hardly say a word|hầu như không nói được từ nào
-Whenever I have free time|Bất cứ khi nào mình rảnh
-how pleased I am that|tôi vui thế nào vì
+after a couple of weeks everyone gave up|sau vài tuần mọi người đều bỏ cuộc
+I brush and feed the horses|mình chải lông và cho ngựa ăn
+let me say how pleased I am that|để tôi nói tôi vui thế nào vì
 ## 4.5
-put all the pictures|để hết các tấm ảnh
-sent her a postcard|đã gửi cho dì ấy một tấm bưu thiếp
-writing down what she's doing|ghi lại những việc mình làm
-look up words in this|tra từ trong cái này
-hasn't got enough cups|không có đủ cốc
+I bought this for you in|Mình mua cái này cho bạn ở
+sent her a postcard of|gửi cho cô ấy tấm bưu thiếp hình
+So she can put this on her|Để chị ấy treo cái này lên
+and hasn't got enough cups|và không có đủ cốc
+It's actually a present for me|Thật ra nó là món quà cho mình
 ## 5.1
-invite them to|mời họ đến
-a bit small for me now|giờ hơi nhỏ với anh
-I won't be back from|Bố sẽ chưa về từ
-There are lots of|Có nhiều
-I've just seen one|mình vừa mới thấy một cái
+to invite them to your|để mời họ đến ... của bạn
+that are a bit small for me now|giờ hơi chật với mình
+There isn't a bus stop near her house|Không có trạm xe buýt gần nhà bạn ấy
+And there's another new one about|Và có một phim mới khác về
+I've just seen one with|Mình vừa thấy một cái có
 ## 5.2
-I hope you're feeling better|Mình mong bạn thấy khỏe hơn
-much easier than|dễ hơn nhiều so với
-I've already started mine|Mình đã bắt đầu bài của mình rồi
-write some more|viết thêm một ít
-One last thing|Một điều cuối cùng
+you weren't at school today|hôm nay bạn không đi học
+when we had to write|khi chúng mình phải viết
+I've already started mine and I've|Mình đã bắt đầu bài của mình và đã
+draw a map or anything like that|vẽ bản đồ hay gì đó tương tự
+we've got to give it to the teacher|chúng mình phải nộp nó cho cô giáo
 ## 5.3
-find out about buying|tìm hiểu về việc mua
-made of wood|làm bằng gỗ
-are new to the sport|mới chơi môn này
-there's a free gift|có quà tặng miễn phí
-a pair of gloves|một đôi găng tay
+I'd like to find out about buying|Em muốn tìm hiểu về việc mua
+What colour would you like|Em thích màu gì?
+it says there's a free gift|nó ghi là có quà tặng miễn phí
+give you a pair of gloves|tặng em một đôi găng tay
+the store isn't open on|cửa hàng không mở cửa vào
 ## 5.4
-decided to eat more|quyết định ăn nhiều ... hơn
-asked the group leader loads of|đã hỏi trưởng nhóm rất nhiều
-lent me their board|cho mình mượn ván của họ
-coming out of it|chảy ra từ nó
-trying to say something|đang cố nói điều gì đó
+decided to eat more salads|quyết định ăn nhiều rau trộn hơn
+found out everything I wanted to know|tìm ra mọi thứ mình muốn biết
+lent me their board and showed me|cho mình mượn ván và chỉ cho mình
+there's water coming out of it|có nước chảy ra từ đó
+getting the dirt out of her fur|gỡ bụi bẩn ra khỏi lông nó
 ## 5.5
-are you doing anything special|bạn có làm gì đặc biệt không
-I've got to remember to|Mình phải nhớ
-I don't need to|Mình không cần
-the rest of it|phần còn lại của nó
-did some shopping for her|đã mua sắm giúp bà ấy
+bought him a T-shirt as a present|mua cho anh ấy cái áo thun làm quà
+Did you get an email about that|Bạn có nhận được email về việc đó không?
+do the rest of it at home|làm nốt phần còn lại ở nhà
+wants me to do some work in her|muốn mình làm vài việc trong ... của bà
+going to a meeting or something|đi họp hay gì đó
 ## 6.1
-coming down the stairs|đang xuống cầu thang
-instead of one big one|thay vì một cái to
-the same as last year|giống như năm ngoái
-Has he always had that job|Chú ấy luôn làm việc đó à?
+and you nearly fell, didn't you|và bạn suýt ngã, phải không?
+want to invite a lot of my friends|muốn mời nhiều bạn của mình
+agreed to do the same as last year|đồng ý làm giống như năm ngoái
+Has he always had that job|Ông ấy luôn làm công việc đó à?
 had to be home by|phải về nhà trước
 ## 6.2
+want to tell you about the next|muốn nói với các em về ... sắp tới
 the rest is for transport|phần còn lại là tiền đi lại
-to miss a school day|bỏ lỡ một ngày học
-at the latest|muộn nhất là
-share with a friend|dùng chung với bạn
-carry on with|tiếp tục với
+We don't want you to miss|Chúng tôi không muốn các em nghỉ
+at the latest because|muộn nhất, vì
+before I carry on with|trước khi tôi tiếp tục
 ## 6.3
 How are you going to get there|Bạn sẽ đến đó bằng cách nào?
-a lot of students|nhiều học sinh
+There are a lot of students in|Có rất nhiều học sinh ở
 don't know if I'll like it|không biết mình có thích nó không
 We'll find out on our first day|Chúng ta sẽ biết vào ngày đầu tiên
-show us how to use|chỉ cho chúng ta cách dùng
+There'll be a quiz about it|Sẽ có một bài đố về nó
 ## 6.4
-can't leave any later|không thể khởi hành muộn hơn
-can't have it back until|không được lấy lại nó cho đến
-a bit hard and uncomfortable|hơi cứng và không thoải mái
-You'll never guess|Bạn sẽ không bao giờ đoán được
-looks like that guy|trông giống anh chàng đó
+took it and put it in her drawer|lấy nó và cất vào ngăn kéo của cô
+can't have it back until|không được lấy lại cho đến
+The leather's a bit hard and|Da hơi cứng và
+I'm so mad at her|Mình giận bạn ấy lắm
+only became a teacher when he was|chỉ trở thành giáo viên khi thầy
 ## 6.5
-lots of good information|nhiều thông tin hay
-any more good books|thêm quyển sách hay nào nữa
-made me laugh a lot|làm cháu cười rất nhiều
-wasn't bored reading it at all|không hề thấy chán khi đọc nó
-the first bit was best|phần đầu là hay nhất
+lots of good information I can use|nhiều thông tin hay mình có thể dùng
+Have you read any more good books|Bạn có đọc thêm cuốn nào hay không?
+made me laugh a lot|làm mình cười rất nhiều
+wasn't bored reading it at all|đọc nó không thấy chán chút nào
+but the rest was good too|nhưng phần còn lại cũng hay
 ## 7.1
 What a lot of luggage|Nhiều hành lý quá!
-make an appointment|đặt lịch hẹn
-get your change|lấy tiền thừa cho bạn
-before it's too late|trước khi quá muộn
-look after the cat|chăm con mèo
+make an appointment to see|đặt lịch hẹn gặp
+I'll get your change|Tôi sẽ lấy tiền thừa cho anh
+I was thinking of going to|Mình đang định đi đến
+go on holiday and leave a fish alone|đi nghỉ và để cá ở nhà một mình
 ## 7.2
-First of all|Trước hết
-from half past eight|từ tám giờ rưỡi
-up to ten|tối đa mười
-at one time|cùng một lúc
-fill in a form|điền vào mẫu đơn
+some important information that you need|một số thông tin quan trọng mà các bạn cần
+First of all, the hours the library is|Trước hết, giờ thư viện
+take things out of the library|mượn đồ từ thư viện
+only six books at one time|chỉ sáu cuốn sách một lần
+fill in a form and give it in|điền vào mẫu đơn và nộp nó
 ## 7.3
-thinking of going to|đang nghĩ đến việc đi
-What else is on|Còn phim gì đang chiếu nữa?
-fall in love|yêu nhau
+Some of us are thinking of going|Vài người bọn mình đang định đi
+haven't decided yet|vẫn chưa quyết định
+What else is on|Còn chiếu gì khác không?
 Are there any other choices|Có lựa chọn nào khác không?
-pick you up|đón bạn
+pick you up on our way there|đón bạn trên đường đến đó
 ## 7.4
-spent the whole meal|dành cả bữa ăn
-was blocked with traffic|bị tắc đường
-at the last moment|vào phút chót
-throw them out|vứt chúng đi
-pay her a visit|đến thăm bà ấy
+I couldn't do anything about it|Tôi không thể làm gì được
+usually it's a ten-minute journey|bình thường đi chỉ mất mười phút
+were offered a change at the last moment|được đề nghị đổi vào phút chót
+But there aren't any carrots|Nhưng không có củ cà rốt nào
+I need to pay her a visit|Tôi cần đến thăm bà
 ## 7.5
-getting ready for|chuẩn bị cho
-sun, sea and sand|nắng, biển và cát
-Sleeping out in a field|Ngủ ngoài đồng
-a tour of four|chuyến tham quan bốn
-but not anymore|nhưng không còn nữa
+she said I could use her tent|bạn ấy nói mình có thể dùng lều của bạn ấy
+Sleeping out in a field|Ngủ ngoài trời trên cánh đồng
+and he broke his leg|và anh ấy bị gãy chân
+That was the plan, but not anymore|Kế hoạch là vậy, nhưng giờ thì không nữa
+be away on his boat|đi vắng trên thuyền của anh ấy
 ## 8.1
-When was the last time|Lần cuối là khi nào
-I'd prefer to do|mình thích làm ... hơn
-before we go home|trước khi chúng ta về nhà
-I was up all night|Mình đã thức cả đêm
-paid for a late book|trả tiền phạt sách trễ hạn
+came here as an exchange student|đến đây với tư cách học sinh trao đổi
+I'd prefer to do something else|mình thích làm việc khác hơn
+I was up all night studying|Mình thức cả đêm để học
+it's only a half-hour speaking exam|nó chỉ là bài thi nói nửa tiếng
+I had it at the library|Mình vẫn còn nó ở thư viện
 ## 8.2
-a few months ago|cách đây vài tháng
-about the same level|trình độ gần như nhau
-write and draw on|viết và vẽ lên
-applied immediately|nộp đơn ngay lập tức
-came to an end|kết thúc
+I'd like to tell you about|tôi muốn kể cho các bạn về
+years old and about the same level|tuổi và trình độ ngang nhau
+that I could write and draw on|mà tôi có thể viết và vẽ lên đó
+saw an advert for the job in|thấy quảng cáo việc làm đó vào
+the job came to an end in|công việc kết thúc vào
 ## 8.3
-there wasn't enough time|không có đủ thời gian
-either full or too expensive|hoặc hết phòng hoặc quá đắt
-even cheaper than|thậm chí còn rẻ hơn
-one of the oldest|một trong những ... lâu đời nhất
-have you decided where|bạn đã quyết định nơi ... chưa
+by the sea and the countryside around it|bên bờ biển và vùng quê xung quanh nó
+either full or too expensive|hoặc là hết phòng hoặc là quá đắt
+What did you think of|Bạn nghĩ gì về
+It's one of the oldest universities in|Đó là một trong những trường đại học lâu đời nhất ở
+where you want to go|nơi bạn muốn học
 ## 8.4
-as good as|tốt như
-more like a sister to me|giống chị gái của mình hơn
-in fashion now|đang là mốt
-take your boots off|cởi ủng ra
-want something to eat|muốn ăn gì đó
+but it could be even better|nhưng nó có thể còn tốt hơn nữa
+your next project to be as good as|dự án tiếp theo của em tốt như
+she's more like a sister to me than|cô ấy giống như chị của mình hơn là
+You could wear it every day|Bạn có thể mặc nó hằng ngày
+more smartly when I'm at work|lịch sự hơn khi đi làm
 ## 8.5
-throw them away|vứt chúng đi
-left it at home|để quên nó ở nhà
-in the end|cuối cùng thì
-kept it as a souvenir|giữ nó làm kỷ niệm
-things like that|những thứ như thế
+before I throw them away|trước khi mình vứt chúng đi
+because he'd left it at home|vì bố đã để quên nó ở nhà
+went there a lot before it closed|hay đến đó trước khi nó đóng cửa
+she kept it as a souvenir|mẹ giữ nó làm kỷ niệm
+water and things like that|nước và những thứ tương tự
 ## 9.1
-put on an extra train|bố trí thêm một chuyến tàu
-I thought I'd bring|Mình định mang
-having my hair cut|đi cắt tóc
-How about going out for|Hay là ra ngoài ăn ... nhé?
-went for a job|đi xin việc
+They've put on an extra train|Họ đã thêm một chuyến tàu
+I'm having my hair cut|Mình đi cắt tóc
+How about going out for|Hay là ra ngoài ăn
+There isn't enough for two|Không đủ cho hai người
+it'll only take a minute to get|chỉ mất một phút để lấy
 ## 9.2
-some information about|một số thông tin về
-more expensive|đắt hơn
-share with three other|ở chung với ba ... khác
-move back in|dọn trở lại vào
-half past six in the morning|sáu giờ rưỡi sáng
+some information about university|một số thông tin về trường đại học
+is a different number of weeks|có số tuần khác nhau
+are available from the|có sẵn từ
+move back in on|chuyển vào lại ngày
+quiet time at night in|giờ yên lặng ban đêm ở
 ## 9.3
-can't make it|không đến được
+can't make it|không đi được
 have to be back by|phải về trước
-things around the house|việc nhà
-big enough for|đủ rộng cho
-That way|Làm như vậy
+do some things around the house|làm vài việc trong nhà
+You're not all in one tent, are you|Không phải tất cả ở chung một lều chứ?
+and each is big enough for|và mỗi (ngăn) đủ rộng cho
 ## 9.4
-don't go with|không hợp với
-in my coat pocket|trong túi áo khoác của tôi
-mixed them up already|đã trộn chúng rồi
-What was it like|Nó thế nào?
-wouldn't start|không nổ máy
+we've got them in all sizes|chúng tôi có đủ các cỡ
+What was in it|Trong đó có gì?
+I've mixed them up already|Mình đã trộn chúng lên rồi
+but it wasn't as difficult as|nhưng nó không khó bằng
+was out and I had to wait in|đi vắng và tôi phải đợi trong
 ## 9.5
-something to do for everyone|hoạt động cho tất cả mọi người
-a bit much for me|hơi quá sức với mình
-take some time out|nghỉ một lát
-got upset|đã buồn bực
-a break from each other|thời gian nghỉ không ở cạnh nhau
+There'll be something to do for everyone|Ai cũng sẽ có việc để làm
+is a bit much for me|hơi quá sức với em
+take some time out and just watch him|nghỉ một lát và chỉ xem nó thôi
+want to try out his new boots|muốn dùng thử đôi giày mới
+need a break from each other|cần xa nhau một thời gian
 ## 10.1
-still at school|vẫn còn đi học
-a tin of tomato soup|một hộp súp cà chua
-Lucky you|Bạn may quá!
-nothing like that|không phải như thế
-What a pity|Tiếc quá
+because he's still at school|vì em ấy vẫn còn đi học
+here's a tin of tomato soup|đây là một hộp súp cà chua
+going to cook us a meal|sẽ nấu cho chúng ta một bữa
+Isn't it easier to email him|Gửi email cho bạn ấy chẳng dễ hơn sao?
+So did I. What a pity we can't|Mình cũng vậy. Tiếc là chúng ta không thể
 ## 10.2
 after only a few months|chỉ sau vài tháng
 from an early age|từ khi còn nhỏ
-made a lot of money|kiếm được nhiều tiền
-in a village called|ở một ngôi làng tên là
-at home|ở nhà
+soon made a lot of money from his|sớm kiếm được nhiều tiền từ ... của ông
+and helped him with his inventions|và giúp ông với các phát minh
+but he married again in|nhưng ông tái hôn vào
 ## 10.3
-I didn't see you there|mình không thấy bạn ở đó
-was going to go with|đã định đi với
-once on Friday afternoon|một lần vào chiều thứ Sáu
+but I didn't see you there|nhưng mình không thấy bạn ở đó
+going to go with a friend|định đi với một người bạn
+and then again on|và rồi lại (đi) vào
 didn't like it, either|cũng không thích nó
-All from plastic|Tất cả đều từ nhựa
+some earrings and a necklace for it|một đôi hoa tai và vòng cổ cho nó
 ## 10.4
-ran in front of me|chạy ngay trước mặt mình
-fell out of your pocket|rơi ra khỏi túi bạn
-too hungry for a salad|quá đói nên ăn salad không đủ
-moved to a new house|đã chuyển đến nhà mới
-at that hour|vào giờ đó
+when a dog ran in front of me|thì một con chó chạy ngay trước mặt mình
+You took your coat off in here|Anh đã cởi áo khoác ở đây
+they fell out of your pocket|chúng rơi ra khỏi túi của anh
+I'd like a glass of|Mình muốn một ly
+on the road at that hour|trên đường vào giờ đó
 ## 10.5
 told them to come around|bảo họ đến vào khoảng
-something sweet after|món ngọt sau
-don't need to buy any|không cần mua
-nice and cold|mát lạnh
-going to cook|sẽ nấu
+It's good to have a healthy option|Có món tốt cho sức khỏe thì hay
+but you don't need to buy any|nhưng bạn không cần mua
+ice so it's nice and cold|đá để cho nó mát lạnh
+but on a hot day|nhưng vào ngày nóng
 ## 11.1
-What about asking|Hay là nhờ ...?
-half an hour to get to|nửa tiếng để đến
-If you let me choose|Nếu bạn để mình chọn
-there aren't many around|quanh đây không có nhiều
-I can't afford|Tôi không đủ tiền mua
+What about asking your parents to|Hay là nhờ bố mẹ bạn
+you've got half an hour to get to|bạn có nửa tiếng để đến
+Let's jump on a bus|Mình nhảy lên xe buýt đi
+there aren't many around at this|không có nhiều (xe) vào ... này
+So what about driving after all|Vậy rốt cuộc mình lái xe đi nhé?
 ## 11.2
-give you some details|cho các bạn biết vài chi tiết
-be away until|đi vắng cho đến
-has come down|đã giảm xuống
-pay for your own lunch|tự trả tiền bữa trưa
-is included in the price|đã bao gồm trong giá
+and showing interest in|và quan tâm đến
+The price has come down|Giá đã giảm
+you'll need to pay for your own lunch|bạn sẽ phải tự trả tiền ăn trưa
+and drinks aren't, either|và đồ uống cũng không
+is included in the price of|được bao gồm trong giá của
 ## 11.3
-harder than I expected|khó hơn mình nghĩ
-there's no spare time left|không còn thời gian rảnh
-working on a project|đang làm một dự án
-interested in selling|muốn bán
-think about it for a few days|suy nghĩ về nó vài ngày
+harder than I expected but I've|khó hơn mình nghĩ nhưng mình
+working on a project together|cùng làm một dự án
+only us and Pete at the moment|lúc này chỉ có bọn mình và Pete
+I'm interested in selling something|Mình thích bán một thứ gì đó
+should think about it for a few days|nên nghĩ về nó vài ngày
 ## 11.4
-what's going on|chuyện gì đang diễn ra
-fell into the water|ngã xuống nước
-keep us going all day|giúp chúng ta đủ sức cả ngày
-tried on one or two|đã thử một hai cái
-goes really well in|rất hợp với
+hard to follow what's going on|khó theo dõi chuyện gì đang diễn ra
+didn't catch anything either|cũng không câu được con nào
+something to keep us going all day|thứ gì đó để đủ sức cả ngày
+I tried on one or two|Mình đã thử một hai cái
+they didn't have anything I liked|họ không có gì mình thích
 ## 11.5
-help with the washing-up|giúp rửa bát
-keep you busy|làm bạn bận rộn
-looking after the animals|chăm sóc động vật
-empty their bins|đổ thùng rác của họ
-at her local newspaper|ở tờ báo địa phương
+have to help with the washing-up|phải giúp rửa bát
+fruit and looking after the animals|trái cây và chăm sóc động vật
+going to work at his uncle's hotel|sẽ làm ở khách sạn của chú bạn ấy
+back at the language school|quay lại trường ngoại ngữ
+he'll be working as a receptionist|bạn ấy sẽ làm lễ tân
 ## 12.1
-You had them on|Bạn đã đeo nó
+You had them on Saturday at the beach|Thứ Bảy ở bãi biển bạn đã đeo nó
 haven't heard anything about|chưa nghe gì về
-the guy with the dark hair|anh chàng tóc sẫm màu
-cut up those vegetables|cắt chỗ rau đó
-at quarter to four|lúc bốn giờ kém mười lăm
+I've already put them in|Mình đã bỏ chúng vào ... rồi
+when they come out of|khi chúng được lấy ra khỏi
+but the buses are running about|nhưng xe buýt đang chạy (muộn) khoảng
 ## 12.2
-Welcome aboard|Chào mừng quý khách lên tàu
-is built on a number of|được xây trên một số
-Between the islands|Giữa các hòn đảo
-most of them are|hầu hết chúng
-go past the fish market|đi ngang qua chợ cá
+let me tell you a few things about|để tôi kể vài điều về
+is built on a number of islands in|được xây trên một số hòn đảo ở
+going to travel along|sẽ đi dọc theo
+and most of them are very|và hầu hết chúng rất
+be seated and we will begin our tour|hãy ngồi xuống và chúng ta sẽ bắt đầu chuyến tham quan
 ## 12.3
-while you are at university|trong khi bạn học đại học
-in the city centre|ở trung tâm thành phố
-What else is there|Còn gì nữa không?
-the price includes meals|giá đã gồm bữa ăn
+and visit some other places|và đi xem vài chỗ khác
+in an apartment building in|trong một tòa nhà chung cư ở
+But I'm not sure about it|Nhưng mình không chắc về nó
+But on each floor|Nhưng ở mỗi tầng
 do if you don't like them|làm gì nếu bạn không thích họ
 ## 12.4
-I'm so tired of|Mình quá chán
-paid a lot of money for nothing|tốn nhiều tiền chẳng được gì
-a couple of evenings|một vài buổi tối
-On the other side of town|Ở phía bên kia thành phố
+I'm so tired of all this rain|Mình chán mưa lắm rồi
+at least it won't be wet|ít ra trời sẽ không mưa
+clean it in an hour|giặt nó trong một tiếng
+a couple of evenings in the week|vài buổi tối trong tuần
 become a member of|trở thành thành viên của
 ## 12.5
-keep them nice and warm|giữ cho chúng ấm áp
-he needs a new one|ông ấy cần một cái mới
+I've bought everyone a gift|mình đã mua quà cho mọi người
 What did you get your mum|Bạn mua gì cho mẹ?
+because it's her birthday tomorrow|vì ngày mai là sinh nhật mẹ
 Everyone else in my family|Mọi người khác trong nhà mình
-he's football mad|cậu ấy mê bóng đá
+and lots of things in it|và nhiều thứ trong đó
 ## 13.1
-at quarter to six|lúc sáu giờ kém mười lăm
+Can't you leave earlier|Bạn không về sớm hơn được à?
 Just inside the main entrance|Ngay bên trong lối vào chính
-an advertisement for|một quảng cáo về
+saw an advertisement for|thấy một quảng cáo về
 But it's a bit old|Nhưng nó hơi cũ
-the day after that|ngày sau hôm đó
+Why don't you try again|Sao bạn không thử lại?
 ## 13.2
-We offer evening classes in|Chúng tôi có các lớp buổi tối môn
-in the middle of|vào giữa
-more than one language|nhiều hơn một ngôn ngữ
-as well as for|cũng như cho
-three times a week|ba lần một tuần
+some basic information about our evening|một số thông tin cơ bản về ... buổi tối
+are in the afternoons or evenings|vào buổi chiều hoặc buổi tối
+end in the middle of|kết thúc vào giữa
+as well as for more advanced|cũng như cho (học viên) trình độ cao hơn
+should bring a notebook and|nên mang một cuốn vở và
 ## 13.3
-fun to work with|làm việc cùng rất vui
-almost never saw anyone else|hầu như chẳng gặp ai khác
-When customers come in|Khi khách hàng vào
-have to wait for|phải đợi
-getting the cars ready|chuẩn bị xe
+almost never saw anyone else|gần như không bao giờ gặp ai khác
+I expect it's a big change|Chắc đó là thay đổi lớn
+There are six of us in|Có sáu người chúng tôi trong
+don't make as much money now|bây giờ không kiếm được nhiều tiền bằng
+soon I'll be earning more than I was|chẳng bao lâu tôi sẽ kiếm nhiều hơn trước
 ## 13.4
-on my own|một mình
-didn't notice|không để ý
-it looks like rain|trông có vẻ sắp mưa
-for a long time|lâu rồi
-are over here|ở đằng này
+had a lovely afternoon on my own|đã có buổi chiều thật vui một mình
+said how much I enjoyed it|nói rằng tôi thích nó đến mức nào
+until I had looked for it|cho đến khi tôi tìm nó
+haven't had a curry for a long time|lâu rồi chưa ăn cà ri
+The bigger ones are over here|Những cái lớn hơn ở đằng này
 ## 13.5
-do something for|làm gì đó cho
-Let's keep that for|Hãy để dành việc đó cho
-looking around|tham quan quanh
-show us around|dẫn chúng ta đi tham quan
-at all the seafood for sale|tất cả hải sản bày bán
+Let's keep that for Saturday|Để dành việc đó cho thứ Bảy
+So what about looking around the old|Vậy đi tham quan ... cổ nhé?
+someone to show us around and tell us|người dẫn chúng ta đi xem và kể cho chúng ta
+I'd love to look at all the seafood|anh rất muốn xem tất cả hải sản
+And then on Friday we can|Rồi vào thứ Sáu chúng ta có thể
 ## 14.1
-two hours at least|ít nhất hai tiếng
-will fill me up|sẽ làm mình no
-Let's go with your first idea|Cứ theo ý đầu tiên của bạn
-You can't miss it|Bạn sẽ thấy ngay thôi
-That's rather expensive|Hơi đắt đấy
+We need two hours at least|Chúng ta cần ít nhất hai tiếng
+be finished in half an hour|xong trong nửa tiếng
+shall we take on our picnic|chúng ta mang ... đi dã ngoại nhé?
+Why not get her a book|Sao không mua cho cô ấy một cuốn sách?
+I get my left and right mixed up|Mình hay nhầm trái với phải
 ## 14.2
-look around the city|tham quan thành phố
-gets very bad after|trở nên rất tệ sau
-not as good as|không tốt bằng
-better than nothing|có còn hơn không
-be careful with|cẩn thận với
+have to leave at that time as|phải đi vào lúc đó vì
+some of you want to go|một số bạn muốn đi
+I know it's not as good as|Tôi biết nó không tốt bằng
+it's better than nothing|có còn hơn không
+and they'll give you your discount|và họ sẽ giảm giá cho bạn
 ## 14.3
-didn't go too well|không suôn sẻ lắm
-get around the table|ngồi vừa quanh bàn
-sent it back|trả lại món đó
-until the bill arrived|cho đến khi hóa đơn được đưa ra
-Well, that's something at least|Ít ra cũng được thế
+it didn't go too well|nó không suôn sẻ lắm
+couldn't get around the table|không ngồi đủ quanh bàn
+so he sent it back|nên anh ấy trả lại món đó
+because of all the problems with|vì tất cả những rắc rối với
+that's something at least|ít ra cũng được như vậy
 ## 14.4
-The trouble is|Vấn đề là
-wouldn't like to be near it|không muốn ở gần nó
-all the time|suốt, lúc nào cũng
-in the middle of a city|ở giữa một thành phố
-do the rest|làm phần còn lại
+The trouble is I've got|Rắc rối là mình bị
+be near it if it was hungry|ở gần nó nếu nó đang đói
+some of the things on our list|vài thứ trong danh sách của mình
+that you were in the middle of|rằng bạn đang ở giữa
+took a while to get there|mất một lúc mới đến nơi
 ## 14.5
-spends all his time|dành toàn bộ thời gian
-keep telling him to|cứ bảo nó
-do much exercise|tập thể dục nhiều
-mixed up|nhầm lẫn
-can't get any of them to|không thể bảo đứa nào
+spends all his time in front of|dành hết thời gian trước
+keep telling him to go outside|cứ bảo nó ra ngoài chơi
+doesn't do much exercise|không tập thể dục nhiều
+You're getting Ellie and Sophie mixed up|Bạn nhầm Ellie với Sophie rồi
+can't get any of them to do|không thể bắt đứa nào làm
 ## 15.1
-Why don't we go for a coffee|Sao mình không đi uống cà phê nhỉ?
-get everything ready|chuẩn bị mọi thứ
-get it ready for you|chuẩn bị nó cho con
-in the sale|đang giảm giá
-By the end of the game|Đến cuối trận
+Why don't we go for a coffee|Sao mình không đi uống cà phê?
+want to help to get everything ready|muốn giúp chuẩn bị mọi thứ
+I'll get it ready for you|mẹ sẽ chuẩn bị cho con
+have any sun all weekend, did we|có chút nắng nào cả cuối tuần, phải không?
+By the end of the game it was|Đến cuối trận thì trời đang
 ## 15.2
-make another one|làm một cuốn khác
-rather than photos|thay vì ảnh chụp
-the best of all|bức đẹp nhất trong tất cả
-enter it into|đưa nó vào (cuộc thi)
-in black and white|đen trắng
+make another one, ready for|làm một cuốn khác, sẵn sàng cho
+interesting and less expensive to make|thú vị và làm ít tốn kém hơn
+must enter it into our|phải gửi nó tham gia ... của chúng tôi
+we had to change the date as we|chúng tôi phải đổi ngày vì chúng tôi
+and the best of all will be|và (bức) đẹp nhất sẽ được
 ## 15.3
-the idea of staying|ý tưởng ở lại
-go on holiday with|đi nghỉ cùng
-as we're going in a group|vì chúng ta đi theo nhóm
-belongs to the farm|thuộc về trang trại
-prepare food for us|chuẩn bị đồ ăn cho chúng ta
+I like the idea of staying on|Mình thích ý tưởng ở lại
+But won't it be expensive|Nhưng chẳng phải sẽ đắt sao?
+as we're going in a group|vì chúng mình đi theo nhóm
+we aren't allowed to do what we like|chúng mình không được làm theo ý thích
+Some people there will prepare food for us|Vài người ở đó sẽ chuẩn bị đồ ăn cho chúng mình
 ## 15.4
-pleased to be back|vui vì được về
-get the bill|lấy hóa đơn
-all about the same price|tất cả đều gần bằng giá nhau
-exactly what I want|đúng cái tôi muốn
-pay extra for|trả thêm tiền cho
+Did you have a good time|Bạn có vui không?
+there are some things you can't eat|có vài thứ em không ăn được
+they were all about the same price|tất cả đều gần như cùng giá
+that there is enough space left|rằng còn đủ chỗ trống
+at least we won't have to pay|ít ra chúng ta sẽ không phải trả
 ## 15.5
 talked to us about|nói với chúng mình về
-an hour of History|một tiếng học Lịch sử
-most of the lesson|phần lớn bài học
-made us wear|bắt chúng mình đeo
-a list of all the words|danh sách tất cả các từ
+some of his paintings were|một vài bức tranh của ông ấy
+Then I had an hour of History|Rồi mình học một tiếng môn Sử
+didn't understand most of the lesson|không hiểu phần lớn bài học
+made us laugh all the time|lúc nào cũng làm chúng mình cười
 ## 16.1
-I like eating out|Mình thích đi ăn ngoài
+I like eating out on|Mình thích đi ăn ngoài vào
+as there are lots of things to see|vì có nhiều thứ để xem
 won't have to get up too early|sẽ không phải dậy quá sớm
-all the time|lúc nào cũng
 changed my mind about|đổi ý về
-too cold to wear a skirt|quá lạnh để mặc váy
+it's too cold to wear a skirt|trời quá lạnh để mặc váy
 ## 16.2
-As you all know|Như các bạn đều biết
 at the end of the spring term|vào cuối học kỳ mùa xuân
-would like to stop teaching|muốn nghỉ dạy
-at least|ít nhất
-DVD player instead|thay vào đó là đầu DVD
+he would like to stop teaching|thầy muốn nghỉ dạy
+and someone else suggested|và một người khác gợi ý
+decided to buy him a nice|quyết định mua cho thầy một ... đẹp
+meet at school at around|gặp nhau ở trường vào khoảng
 ## 16.3
-Have you heard about|Bạn đã nghe về ... chưa?
-not too interested in|không hứng thú lắm với
-told me to look online|bảo mình xem trên mạng
-changed their plans|đã thay đổi kế hoạch
-That's a pity|Tiếc thật
+Have you heard about the arts|Bạn đã nghe về ... nghệ thuật chưa?
+not too interested in painting and|không hứng thú lắm với hội họa và
+He told me to look online|Anh ấy bảo mình lên mạng xem
+Most of it is classical|Phần lớn là nhạc cổ điển
+That's why she's asked me to do|Đó là lý do em ấy nhờ mình lo phần
 ## 16.4
-Doesn't she look pretty|Trông cô ấy xinh nhỉ?
-just as the doors were closing|đúng lúc cửa đang đóng
-climbing through the window|trèo qua cửa sổ
-I must be more careful in|Mình phải cẩn thận hơn trong
-isn't doing so well in|học không tốt lắm ở
+just as the doors were closing|ngay khi cửa đang đóng
+She's forgotten to take her key with her|Cô ấy quên mang theo chìa khóa
+there was an extra stamp on|có thêm một con tem trên
+isn't doing so well in most of her|học không tốt lắm ở hầu hết ... của bạn ấy
+she's a bit busy at the moment|lúc này bạn ấy hơi bận
 ## 16.5
-I didn't think I would be|Mình không nghĩ mình sẽ được
-hasn't finished it yet|chưa làm xong nó
-there are only four other|chỉ có bốn ... khác
-better at singing|hát giỏi hơn
-Making sure that|Đảm bảo rằng
+I didn't think I would be in|Mình đã không nghĩ là mình sẽ có trong
+hasn't finished it yet|vẫn chưa làm xong nó
+there are only four other actors|chỉ có bốn diễn viên khác
+they're better at singing and|họ hát và ... giỏi hơn
+doesn't want to be on the stage|không muốn ở trên sân khấu
 ## 17.1
-We will have to take the bus|Chúng ta sẽ phải đi xe buýt
-were too scared to|quá sợ để
-plenty of time to|nhiều thời gian để
-the second lesson for today|tiết học thứ hai hôm nay
-Only a few people|Chỉ một vài người
+were too scared to sleep in|quá sợ không dám ngủ trong
+had a family room for all of us|có phòng gia đình cho tất cả chúng tôi
+that it has been cancelled|rằng nó đã bị hủy
+have plenty of time to get there|có nhiều thời gian để đến đó
+I'm called from my office|bố được gọi ra khỏi văn phòng
 ## 17.2
+changed the day of our sports day|đổi ngày hội thể thao của trường
 won't be ready until|sẽ chưa xong cho đến
-in which teachers can take part|mà giáo viên có thể tham gia
-beside the library until|cạnh thư viện cho đến
-one more new event|thêm một hoạt động mới
+that all of you will be interested in|rằng tất cả các em sẽ quan tâm đến
+put on the wall beside|dán lên tường bên cạnh
 at the end of the day|vào cuối ngày
 ## 17.3
-It's going to be a week late|Nó sẽ muộn một tuần
-at least we can invite|ít nhất mình có thể mời
-quite far from here|khá xa đây
-problems with his neighbours|rắc rối với hàng xóm
-have the party in the garden|tổ chức tiệc trong vườn
+at least we can invite all our friends|ít ra mình có thể mời tất cả bạn bè
+it's not as large as yours|nó không rộng bằng (nhà) bạn
+have problems with his neighbours if it|gặp rắc rối với hàng xóm nếu nó
+finished at three in the morning|kết thúc lúc ba giờ sáng
+I would have the party in|mình sẽ tổ chức tiệc ở
 ## 17.4
-left it on a table|để quên nó trên bàn
-What's the matter|Có chuyện gì vậy?
-He was just in pain|Ông ấy chỉ bị đau thôi
-didn't pass his driving test|không thi đỗ bằng lái
-go on a bit further|đi thêm một chút nữa
+but I left it on a table|nhưng con để quên nó trên bàn
+as bad as they thought at first|tệ như lúc đầu họ nghĩ
+didn't need to go to hospital|không cần phải đi bệnh viện
+Mario didn't pass his driving test|Mario thi trượt bằng lái
+go on a bit further|đi tiếp thêm một chút
 ## 17.5
-at the coach station|ở bến xe khách
-as usual|như thường lệ
-Quite the opposite|Hoàn toàn ngược lại
-nowhere to sit|không có chỗ ngồi
-get back on the coach|lên lại xe khách
+meet some of the teachers at|gặp một vài thầy cô ở
+but we couldn't open the windows|nhưng tụi mình không mở được cửa sổ
+Quite the opposite, actually|Thật ra là hoàn toàn ngược lại
+didn't enjoy it at all|không thích nó chút nào
+to get back on the coach and|khi lên lại xe khách và
 ## 18.1
-after a couple of hours|sau vài tiếng
-What about going to|Hay là đi ... nhé?
-the same price|cùng giá
-go for a picnic|đi dã ngoại
-ask him to call you back|bảo ông ấy gọi lại cho bạn
+after a couple of hours it was|sau vài tiếng thì trời
+it's going to be|(trời) sẽ
+Was this T-shirt the same price|Áo thun này có cùng giá không?
+go for a picnic with my cousins|đi dã ngoại với anh chị em họ
+ask him to call you back at|nhắn ông ấy gọi lại cho anh lúc
 ## 18.2
-interested in the new|quan tâm đến ... mới
-look at the rainforest|xem khu rừng nhiệt đới
-at the information desk|ở quầy thông tin
-were hoping to have it ready|đã hy vọng chuẩn bị xong
-collect your coats from|lấy áo khoác từ
+most of you are interested in|hầu hết các bạn quan tâm đến
+a week before the school holidays|một tuần trước kỳ nghỉ của trường
+may write down information in your|có thể ghi thông tin vào ... của các bạn
+were hoping to have it ready by|đã hy vọng hoàn thành nó trước
+collect your coats from the entrance|lấy áo khoác ở lối vào
 ## 18.3
-forget to ask|quên yêu cầu
-explains things in class|giải thích bài trong lớp
-spends a lot of time|dành nhiều thời gian
+don't always understand when he|không phải lúc nào cũng hiểu khi thầy
+spends a lot of time explaining things|dành nhiều thời gian giải thích
+Why doesn't someone tell him that|Sao không ai nói với thầy điều đó?
 are afraid to say anything|sợ không dám nói gì
-leave it a week or two|cứ để một hai tuần
+leave it a week or two|để đó một hai tuần
 ## 18.4
 none left on the shelf|không còn cái nào trên kệ
-left my sports kit there|để quên đồ thể thao ở đó
-Take off your ring|Tháo nhẫn ra
-have a late night|thức khuya
-do something about it|làm gì đó về chuyện này
+But I don't think it's a good idea|Nhưng em không nghĩ đó là ý hay
+that way I'll lose it|như vậy em sẽ làm mất nó
+but if I have a late night|nhưng nếu mình thức khuya
+do something about it|làm gì đó để giải quyết việc này
 ## 18.5
-something from the past|thứ gì đó từ quá khứ
-part of a dinosaur egg|một phần quả trứng khủng long
-the year she was born|năm bạn ấy sinh ra
-What about Tania|Còn Tania thì sao?
-just have to wait and see|đành phải chờ xem
+talk about something from the past|nói về một thứ từ quá khứ
+interesting camera that your dad has|chiếc máy ảnh thú vị mà bố bạn có
+got part of a dinosaur egg|có một phần quả trứng khủng long
+as her mum wrote it at school|vì mẹ bạn ấy viết nó hồi đi học
+have to wait and see it in|phải đợi và xem nó ở
 ## 19.1
-put it back on|đặt nó lại trên
-I'm not sure what to buy|Cháu không biết nên mua gì
-for a really good price|với giá rất tốt
-jumped off the table|nhảy khỏi bàn
-it's worth buying|nó đáng mua
+leave it there or put it back on|để nó ở đó hay đặt lại lên
+got it for a really good price|mua được nó với giá rất hời
+but it was on sale|nhưng nó đang giảm giá
+jumped off the table and knocked|nhảy khỏi bàn và làm đổ
+do you think it's worth buying it|bố nghĩ nó đáng mua không?
 ## 19.2
-think about a career|nghĩ về nghề nghiệp
-find out about many|tìm hiểu về nhiều
-It is never too early to|Không bao giờ là quá sớm để
-would like more details|muốn biết thêm chi tiết
+need to think about a career, too|cũng cần nghĩ về nghề nghiệp
+be able to find out about many|có thể tìm hiểu về nhiều
+will be for anyone interested in|sẽ dành cho bất cứ ai quan tâm đến
+add your name to a list of|thêm tên em vào danh sách
 at the back of the hall|ở cuối hội trường
 ## 19.3
-good enough|đủ giỏi
-twice a week|hai lần một tuần
-It's not just that|Không chỉ vì vậy
-too far to walk|quá xa để đi bộ
-won't take part|sẽ không tham gia
+your name isn't on the list|tên em không có trong danh sách
+do you think I'm good enough|cô có nghĩ em đủ giỏi không?
+Not as much as studying|Không nhiều bằng việc học
+Why don't you ask her if she|Sao em không hỏi em ấy xem em ấy
+do it before the end of|làm việc đó trước cuối
 ## 19.4
-There's only one left|Chỉ còn một cái
-for another reason|vì lý do khác
-come to school on foot|đi bộ đến trường
-as good as yours|tốt như của bạn
-park a new car outside|đỗ một chiếc xe mới bên ngoài
+There's only one left and it's|Chỉ còn một cái và nó
+stay home for another reason|ở nhà vì một lý do khác
+had to go on a trip|phải đi công tác
+if my grades were as good as yours|nếu điểm của mình tốt như của bạn
+has lent it to him and he can|đã cho thầy mượn nó và thầy có thể
 ## 19.5
-put in the|bỏ vào
-how we live our lives|cách chúng ta sống
+things to put in|đồ để bỏ vào
+can learn a lot from a photo|có thể học được nhiều từ một bức ảnh
 by looking at a fashion book|bằng cách xem sách thời trang
-as much as I love|nhiều như mình thích
-got there first|nghĩ ra trước
+What did you think of Jack's|Bạn nghĩ gì về ... của Jack?
+as much as I love going out|nhiều bằng việc mình thích đi chơi
 ## 20.1
-I've just seen one about|mình vừa thấy một cuốn về
-made me laugh most|làm mình cười nhiều nhất
-What's on TV|Trên TV có gì?
-I'm looking forward to|Bố đang mong chờ
-haven't played tennis|chưa chơi quần vợt
+I've just seen one about art on|mình vừa xem một cái về nghệ thuật trên
+is what I'm most interested in|là thứ mình quan tâm nhất
+about the life of an astronaut|về cuộc đời một phi hành gia
+have to be at work until|phải đi làm đến
+But we haven't played tennis for|Nhưng chúng mình đã không chơi quần vợt
 ## 20.2
-looking forward to|mong chờ
-on sale in the gym|được bán ở phòng thể dục
-two free tickets|hai vé miễn phí
-help make costumes|giúp may trang phục
-tidy up afterwards|dọn dẹp sau đó
+are all looking forward to|đều đang mong chờ
+at the end of term|vào cuối học kỳ
+on sale in the gym during|được bán ở phòng thể dục trong
+most of you are quite excited about it|hầu hết các em khá hào hứng về nó
+others to help tidy up afterwards|những người khác giúp dọn dẹp sau đó
 ## 20.3
-still in the post|vẫn đang gửi qua bưu điện
-some nice food myself|tự làm vài món ngon
-just a few friends|chỉ vài người bạn
-if the weather's nice|nếu thời tiết đẹp
-have offered to play music|đã đề nghị chơi nhạc
+but they're still in the post|nhưng chúng vẫn đang gửi qua bưu điện
+can only make things that are easy|chỉ làm được món dễ
+going to ask everyone to bring some|định nhờ mọi người mang một ít
+if I invite my whole class, or any|nếu mình mời cả lớp, hay bất kỳ
+friends have offered to play music|bạn đã đề nghị chơi nhạc giúp
 ## 20.4
 fell out of my pocket|rơi ra khỏi túi mình
-get up early tomorrow|dậy sớm ngày mai
+tried to ring her but her phone|cố gọi cho em ấy nhưng điện thoại em ấy
 Did you leave it at home again|Em lại để quên nó ở nhà à?
-a lot of experience|nhiều kinh nghiệm
-all those ones over there|tất cả mấy cái đằng kia
+but I couldn't answer some of|nhưng em không trả lời được một số
+a lot of experience working as|nhiều kinh nghiệm làm nghề
 ## 20.5
-trying to get fit|đang cố rèn luyện sức khỏe
-come first|về nhất
-broke her leg|bị gãy chân
-be interested in that|quan tâm đến môn đó
-too late to enter for that|quá muộn để đăng ký môn đó
+going to take part in it|sẽ tham gia nó
+I'd be interested in that|Mình sẽ thích môn đó
+it's too late to enter for that|đã quá trễ để đăng ký môn đó
+I'll help give the prizes at the end|Mình sẽ giúp trao giải vào cuối buổi
+Jill did that last year|năm ngoái Jill đã làm việc đó
 ## 21.1
-broke down|bị hỏng
-at half price|với nửa giá
-pick up the rubbish|nhặt rác
-He's over there|Thầy ấy ở đằng kia
-to be safe|cho chắc
+that I would be here on time|rằng em sẽ đến đây đúng giờ
+had to wait to catch the bus|phải đợi để bắt xe buýt
+get everything at half price|mua mọi thứ với nửa giá
+What did you do at the weekend|Cuối tuần bạn đã làm gì?
+have it in the dining room|tổ chức nó trong phòng ăn
 ## 21.2
-wanted the trip to be on|muốn chuyến đi vào
-the following month|tháng sau đó
+excited to hear that there will be|hào hứng khi biết rằng sẽ có
+farm isn't near a train|nông trại không gần (ga) tàu
 There'll also be a lot of us|Chúng ta cũng sẽ rất đông
-In total|Tổng cộng
+students who are in her class|học sinh trong lớp của cô
 alone or in small groups|một mình hoặc theo nhóm nhỏ
 ## 21.3
-get married|kết hôn
-for another week|thêm một tuần nữa
-until the last moment|đến phút chót
-because of it|vì chuyện đó
-help me relax|giúp mình thư giãn
+is going to get married in|sắp kết hôn ở
+stay over there for another week|ở lại đó thêm một tuần nữa
+leave things until the last moment|để mọi việc đến phút chót mới làm
+failed any exams because of it|trượt kỳ thi nào vì điều đó
+I'd only be interested in the first|Mình chỉ thích cái đầu tiên
 ## 21.4
-asked for too much money|đòi quá nhiều tiền
-At that age|Ở tuổi đó
-There wasn't much to do|Không còn nhiều việc phải làm
-better than I thought|tốt hơn mình nghĩ
-made no difference|không thay đổi được gì
+At that age I was only interested in|Ở tuổi đó mình chỉ thích
+At least I could do some work|Ít ra mình có thể làm một chút bài
+There wasn't much to do|Không có nhiều việc phải làm
+better than I thought it would be|tốt hơn mình nghĩ
+but it made no difference|nhưng cũng chẳng thay đổi được gì
 ## 21.5
-on a desert island|trên hoang đảo
-think about what I would take|nghĩ xem mình sẽ mang gì
-no one thought of|không ai nghĩ đến
-lie your head on|gối đầu lên
-a bit silly|hơi ngớ ngẩn
+goes camping a lot and always|hay đi cắm trại và luôn luôn
+think about what I would take|nghĩ xem mình sẽ mang theo gì
+no one thought of the most|không ai nghĩ đến thứ ... nhất
+pillow to lie your head on|chiếc gối để gối đầu
+but it wasn't for the rain|nhưng nó không phải để che mưa
 ## 22.1
-such a nice day|một ngày thật đẹp
-come and meet me|đến gặp mình
+Why don't you come and meet me here|Sao bạn không đến gặp mình ở đây?
 Let me have a look|Để mình xem nào
+have a lot of homework on|có nhiều bài tập về nhà vào
 just for once|chỉ một lần thôi
-so scared all the time|sợ suốt cả buổi
+you were so scared all the time|lúc nào bạn cũng sợ hãi
 ## 22.2
-tell you about our plans|nói với các bạn về kế hoạch
-For this reason|Vì lý do này
-something to eat|đồ gì đó để ăn
-a break from studying|nghỉ giải lao khi học
-For one week from that date|Trong một tuần kể từ ngày đó
+tell you about our plans for|kể cho các bạn về kế hoạch cho
+students aren't interested in reading|học sinh không hứng thú đọc
+something to eat when you want a break|thứ gì đó để ăn khi bạn muốn nghỉ
+a sale of old library books|đợt bán sách cũ của thư viện
+have any ideas about the new|có ý tưởng nào về ... mới
 ## 22.3
-It's a shame we didn't|Tiếc là chúng ta đã không
-too late now to do anything|giờ quá muộn để làm gì
-much to eat for breakfast|nhiều đồ ăn cho bữa sáng
-fix it for you|sửa nó cho mẹ
-always try on many different|luôn thử nhiều ... khác nhau
+It's a shame we didn't get up earlier|Tiếc là chúng ta không dậy sớm hơn
+too late now to do anything about it|giờ đã quá muộn để làm gì
+have much to eat for breakfast|ăn sáng nhiều
+where they can fix it for you|nơi họ có thể sửa nó cho bạn
+You'd get bored if you came|Bạn sẽ chán nếu bạn đi
 ## 22.4
-Please stay away from|Vui lòng tránh xa
-spent the whole weekend|dành cả cuối tuần
-trying to cut it|cố cắt nó
-more interested in sport|thích thể thao hơn
-before the end of the film|trước khi phim kết thúc
+about what it's like to work in|về việc làm việc ở ... như thế nào
+that it would be better for them|rằng sẽ tốt hơn cho họ
+broke my fork trying to cut it|gãy nĩa khi cố cắt nó
+always more interested in sport than|luôn thích thể thao hơn là
+Everyone tries to get them at|Mọi người đều cố bắt (taxi) vào
 ## 22.5
-arrived late on Sunday|đến muộn vào Chủ nhật
-lots of water sports|nhiều môn thể thao dưới nước
-went on a coach trip|đi tham quan bằng xe khách
-sounds a bit boring|nghe hơi chán
-I spent a lot of money|Mình đã tiêu nhiều tiền
+What did you do on|Bạn đã làm gì vào
+went on a coach trip|đi một chuyến xe khách
+That sounds a bit boring|Nghe hơi chán
+that I thought was a bit|mà mình thấy hơi
+spent a lot of money buying presents|tốn nhiều tiền mua quà
 ## 23.1
-should be there by|nên có mặt ở đó trước
-could be worse|có thể còn tệ hơn
-have a look in|xem trong
-something a bit warmer|thứ gì đó ấm hơn một chút
+have an hour to get to the plane|có một tiếng để ra máy bay
+it could be worse|còn có thể tệ hơn
+Let's have a look in|Mình xem thử trong ... nhé
+for something a bit warmer|cái gì đó ấm hơn một chút
 couldn't have been better|không thể tuyệt hơn
 ## 23.2
-most of you are interested in|hầu hết các em quan tâm
-I'm glad to say|Thầy vui mừng thông báo
+most of you are interested in going on|hầu hết các em muốn đi
 at the latest|muộn nhất là
-as we are a large group|vì chúng ta là một nhóm đông
-if you haven't paid already|nếu các em chưa trả
+must have everyone on it by|phải để mọi người lên xe trước
+but as we are a large group|nhưng vì chúng ta là nhóm đông
+if you haven't paid already|nếu các em chưa trả tiền
 ## 23.3
-some of us are going to|vài đứa bọn mình sẽ đi
-I'd love to come with you|Mình rất muốn đi cùng bạn
-I'd rather watch|mình thích xem ... hơn
-We'd better watch|Chúng ta nên xem
-plenty of time before|nhiều thời gian trước
+some of us are going to|vài người chúng mình sẽ đi
+Who'd think I'd win|Ai ngờ mình lại thắng
+but I'd rather watch|nhưng mình thích xem ... hơn
+We'd better watch something|Chúng mình nên xem gì đó
+should be there at around|nên có mặt ở đó vào khoảng
 ## 23.4
 kept breaking down|cứ hỏng hoài
-quite a few jobs|khá nhiều việc làm
+told me there are quite a few jobs|nói với mình rằng có khá nhiều việc làm
 have a better time than that|có khoảng thời gian vui hơn thế
-got stuck in traffic|bị kẹt xe
-look great on you|rất hợp với bạn
+I got stuck in traffic|Mình bị kẹt xe
+if I turn into|nếu mình rẽ vào
 ## 23.5
-getting ready for our|chuẩn bị cho ... của chúng mình
-make sure there'll be no|đảm bảo sẽ không có
-suggested having some|đã đề nghị có vài
-as an actress last year|làm diễn viên năm ngoái
-get one from him|lấy một vé từ bạn ấy
+We're getting ready for our end|Chúng mình đang chuẩn bị cho ... cuối
+great work as an actress last year|rất tốt vai trò diễn viên năm ngoái
+Robert did that last time|Lần trước Robert làm việc đó
+who's going to act in the play|ai sẽ diễn trong vở kịch
+should get one from him then|vậy nên mua một cái từ bạn ấy
 ## 24.1
-standing next to him|đứng cạnh ông ấy
-going back to the store|quay lại cửa hàng
-I'm on a diet|Mình đang ăn kiêng
-of all sorts|đủ loại
-pick you up any time|đón anh bất cứ lúc nào
+I would, as I was going to|tôi sẽ (mua), vì tôi định đi
+call him and then I'll take|gọi cho anh ấy rồi tôi sẽ dẫn
+I guess I'll have the burger|chắc mình sẽ ăn bánh burger
+shirts of all sorts|áo sơ mi đủ loại
+pick you up any time you finish|đón bạn bất cứ lúc nào bạn xong
 ## 24.2
-asked me to look for|nhờ mình tìm
-as no one's been interested in it|vì chưa ai quan tâm đến nó
-for almost a year|gần một năm
-at this price|với giá này
-suits you both|phù hợp cho cả hai
+you asked me to look for|bạn nhờ mình tìm
+as no one's been interested in it|vì không ai quan tâm đến nó
+had it for almost a year|có nó gần một năm
+sell it to someone else at this price|bán nó cho người khác với giá này
+time that suits you both|thời gian phù hợp với cả hai người
 ## 24.3
-We really enjoyed it|Chúng ta đã rất thích
-wasn't sure I was going to|đã không chắc mình sẽ
-a bit boring|hơi chán
-catch a cold|bị cảm lạnh
-just to be sure|cho chắc
+wasn't sure I was going to like|không chắc mình sẽ thích
+now I know how exciting it is|giờ mình biết nó thú vị thế nào
+bought fish and fried it|mua cá và chiên nó
+was afraid you'd catch a cold|sợ bạn bị cảm lạnh
+I can't wait to do it again|Mình nóng lòng muốn làm lại lần nữa
 ## 24.4
-drive her into town|chở con bé vào thành phố
-called in sick|gọi điện xin nghỉ ốm
-a couple of months|một vài tháng
-star in the ad|đóng vai chính trong quảng cáo
-laughing out loud|cười to
+drive her into town to meet her friends|chở nó vào phố gặp bạn
+called in sick and I had to|gọi điện xin nghỉ ốm và tôi phải
+after a couple of months|sau vài tháng
+a person to star in the ad|một người để đóng quảng cáo
+didn't stop laughing out loud|không ngừng cười to
 ## 24.5
-learn how to ride|học cưỡi ngựa
-he's asked him to teach him|cậu ấy đã nhờ chú dạy
-thinking of trying|đang nghĩ đến việc thử
-Does she still want to|Bạn ấy vẫn muốn ... chứ?
-try anything new|thử điều gì mới
+we'd be interested in|chúng mình sẽ thích
+he's asked him to teach him how to|bạn ấy đã nhờ chú dạy cách
+thinking of trying something a bit different|đang định thử cái gì đó hơi khác
+I could teach him how to ride|mình có thể dạy bạn ấy cách đi
+does he want to try anything new|bạn ấy có muốn thử cái gì mới không?
 ## 25.1
-a bit of pizza|một ít pizza
-had arranged to play|đã hẹn chơi
-rather than going by train|thay vì đi tàu
-it's been changed to|nó đã được đổi sang
-the only thing I'd like to do|điều duy nhất mình muốn làm
+You ate most of it|Bạn ăn gần hết còn gì
+I should have ordered fish and|Đáng lẽ mình nên gọi cá và
+I had arranged to play|mình đã hẹn chơi
+time on the invitation at least|ít ra là giờ ghi trên thiệp mời
+the only thing I'd like to do is|điều duy nhất mình muốn làm là
 ## 25.2
-perfect for us|hoàn hảo cho chúng ta
-let Mr Fowler know|báo cho ông Fowler biết
-leaves us just a week|chỉ còn cho chúng ta một tuần
-found out about a website|đã tìm thấy một trang web
-won first prize|giành giải nhất
+It's perfect for us as we|Nó rất hợp với chúng ta vì chúng ta
+that leaves us just a week to decide|vậy chúng ta chỉ còn một tuần để quyết định
+also found out about a website|cũng tìm được một trang web
+meet after work at|gặp nhau sau giờ làm ở
+to talk a bit more about it|để nói thêm một chút về nó
 ## 25.3
-who lives next door|người sống cạnh nhà
-in the sky|trên bầu trời
-do anything to avoid|làm mọi thứ để tránh
-not keen on|không thích
-give it a try|thử xem sao
+Or was it a class trip|Hay đó là chuyến đi của lớp?
+asked me to go with him and his|rủ mình đi cùng bạn ấy và ... của bạn ấy
+I'd do anything to avoid|mình sẽ làm bất cứ gì để tránh
+not keen on the idea|không thích ý tưởng đó
+thought I'd give it a try|nghĩ là mình sẽ thử xem sao
 ## 25.4
-too far away from|quá xa
-a stomach ache again|lại đau bụng
-shouldn't have pushed me|không nên ép mình
-Other than that|Ngoài chuyện đó ra
-in such a hurry|vội như vậy
+It was just too far away from|Chỉ là nó quá xa
+didn't you have a car to get around|bạn không có xe để đi lại à?
+Don't tell me you've got|Đừng nói với anh là em bị
+he shouldn't have pushed me so much|đáng lẽ anh ta không nên ép tôi quá
+stop being in such a hurry|đừng vội vàng như thế nữa
 ## 25.5
-isn't anything special|không có gì đặc biệt
-have you watched any good films|bạn có xem phim nào hay không
-Didn't you also watch|Không phải bạn cũng đã xem ... sao?
-have you laughing all day|làm bạn cười cả ngày
-I almost forgot|mình suýt quên
+I'd love to rent|Mình rất muốn thuê
+film isn't anything special|bộ phim không có gì đặc biệt
+Didn't you also watch|Chẳng phải bạn cũng đã xem ... sao?
+Isn't that an adventure film|Đó không phải phim phiêu lưu à?
+it will have you laughing all day|nó sẽ làm bạn cười cả ngày
 ## 26.1
-I've got an appointment with|anh có hẹn với
-they're all sold out|chúng đã bán hết
-not that often|không thường xuyên lắm
-the lives of police officers|cuộc sống của các cảnh sát
-It hasn't rained in a while|Lâu rồi trời chưa mưa
+I've got an appointment with|mình có hẹn với
+I'm afraid they're all sold out|tôi e là đã bán hết rồi
+Do they ever have any problems|Họ có bao giờ gặp vấn đề không?
+It's a film about the lives of|Đó là phim về cuộc sống của
+It hasn't rained in a while|Đã một thời gian trời không mưa
 ## 26.2
-at the hotel entrance|ở cửa khách sạn
-leave your passports behind|để hộ chiếu lại
-a good set menu|một thực đơn cố định ngon
-anything you like for|bất cứ thứ gì bạn thích với giá
-you are free to go|bạn được tự do đi
+you are all at the hotel entrance|tất cả các bạn có mặt ở cửa khách sạn
+But don't forget your cameras|Nhưng đừng quên máy ảnh của các bạn
+have an early lunch at a nice|ăn trưa sớm ở một ... đẹp
+can have anything you like for|có thể chọn bất cứ thứ gì bạn thích với giá
+meet again at the end of|gặp lại nhau ở cuối
 ## 26.3
-now that it's on the|vì giờ nó diễn ra vào ngày
-giving away plane tickets|tặng vé máy bay
-quite a success|khá là thành công
-look after them|trông chúng
-the night before|tối hôm trước
+now that it's on|vì giờ nó diễn ra vào ngày
+he was giving away plane tickets|ông ấy sẽ tặng vé máy bay
+asked my mum to look after them|nhờ mẹ mình trông chúng
+wants me to talk to the others|muốn mình nói chuyện với những người khác
+calling them the night before but he|gọi cho họ vào tối hôm trước nhưng ông ấy
 ## 26.4
-drive me to the dentist|chở mình đến nha sĩ
-come along later|đến sau
-how much this car is|chiếc xe này giá bao nhiêu
-easier to get around|dễ đi lại hơn
+I'm still at work at the moment|Lúc này em vẫn đang ở chỗ làm
+could come along later in the evening|có thể đến sau vào buổi tối
+but there was no information on it|nhưng không có thông tin về nó
+easier to get around when the|đi lại dễ hơn khi
 as soon as I finish with|ngay khi tôi xong việc với
 ## 26.5
-for a boat ride|để đi thuyền
-It was nothing like|Nó chẳng giống ... chút nào
-I wouldn't mind some|Mình không ngại một chút
-Who would have thought|Ai mà nghĩ được
-if it stayed as it is|nếu nó cứ như vậy
+it wasn't as hot as Monday|trời không nóng bằng thứ Hai
+there weren't any clouds in the sky|trên trời không có đám mây nào
+I wouldn't mind some light rain|Mưa nhẹ thì mình không ngại
+Who would have thought|Ai mà ngờ
+if it stayed as it is|nếu nó cứ như bây giờ
 ## 27.1
-get changed before|thay đồ trước khi
-Wish me luck|Chúc mình may mắn nhé
-all four of us|cả bốn chúng mình
+gives me half an hour to get changed|cho mình nửa tiếng để thay đồ
+a room for all four of us|một phòng cho cả bốn chúng tôi
+there weren't any available in|không còn cái nào trống ở
 do something outdoors|làm gì đó ngoài trời
-must have taken it again|chắc là lại lấy nó
+must have taken it again and left it|chắc lại lấy nó và để nó
 ## 27.2
-get up from your desks|đứng dậy khỏi bàn
-Leave all your things behind|Để lại tất cả đồ đạc
-pick things up|nhặt đồ lên
-take the stairs instead|thay vào đó hãy đi cầu thang bộ
-Got that|Hiểu chưa?
+need to tell you what to do|cần nói cho các bạn biết phải làm gì
+but you mustn't run anywhere|nhưng các bạn không được chạy
+for friends or pick things up|bạn bè hay nhặt đồ
+move out of the building|ra khỏi tòa nhà
+the end of the day as usual|cuối ngày như thường lệ
 ## 27.3
-just outside the office|ngay ngoài văn phòng
-no one to talk to|không có ai để nói chuyện
-one of the main reasons|một trong những lý do chính
-change her mind|đổi ý
+stop just outside the office|trạm (xe buýt) ngay bên ngoài văn phòng
+I have no one to talk to|mình không có ai để nói chuyện
+one of the main reasons I left|một trong những lý do chính khiến mình nghỉ
+would give us something new to|sẽ cho chúng mình cái gì mới để
 I couldn't agree more|Mình hoàn toàn đồng ý
 ## 27.4
-kept getting better and better|cứ ngày càng hay hơn
-made me agree to go|bắt mình đồng ý đi
-doesn't leave us much time|không còn nhiều thời gian cho chúng ta
-do your best|cố gắng hết sức
-used to work with|đã từng làm việc với
+it just kept getting better and better|nó cứ hay dần lên
+you made me agree to go|bạn đã làm mình đồng ý đi
+wait for us outside|đợi chúng ta bên ngoài
+That doesn't leave us much time|Như vậy chúng ta không còn nhiều thời gian
+She used to work with|Cô ấy từng làm cùng
 ## 27.5
-feeling a bit down|thấy hơi buồn
-fell off his bike|ngã xe đạp
-in a lot of pain|rất đau
-had a temperature|bị sốt
-in less pain|đỡ đau hơn
+feeling a bit down after|hơi buồn sau
+fell off his bike and broke his arm|ngã xe đạp và gãy tay
+was in a lot of pain|rất đau đớn
+At least she didn't break anything|Ít ra cô ấy không gãy gì
+Aren't you feeling any better|Bạn vẫn chưa thấy đỡ hơn à?
 ## 28.1
-Maybe we should stay in|Có lẽ chúng ta nên ở nhà
-that lives alone in Alaska|sống một mình ở Alaska
-She's got loads of those|Mẹ có cả đống rồi
-would you rather I roasted|hay anh thích em nướng
-turn on the oven|bật lò nướng
+I'll invite everyone for|mình sẽ mời mọi người đến ...
+family that lives alone in|gia đình sống một mình ở
+Did you get something in the end|Cuối cùng bạn có mua được gì không?
+would you rather I roasted some|hay anh muốn em nướng
+I can't turn on the oven|mình không bật được lò nướng
 ## 28.2
-stay open for the summer|mở cửa suốt mùa hè
-at the corner of|ở góc đường
-picked up at the ticket office|lấy ở quầy vé
-under the age of|dưới độ tuổi
-happy to help|sẵn lòng giúp
+find the cinema on your left|thấy rạp phim ở bên trái
+everything you need to know about us|mọi điều các bạn cần biết về chúng tôi
+at the corner of|ở góc (đường)
+can be picked up at|có thể lấy ở
+under the age of|dưới (độ) tuổi
 ## 28.3
-go out of fashion|lỗi mốt
-Which one would you rather|Anh muốn ... cái nào hơn?
-try them on|thử chúng
-they're on sale|chúng đang giảm giá
-that much with me|nhiều như vậy theo người
+They never go out of fashion|Chúng không bao giờ lỗi mốt
+would you rather try on|bạn muốn thử ... hơn?
+I'd like to try them on|tôi muốn thử chúng
+that they're on sale|rằng chúng đang giảm giá
+I guess I could come back on|chắc tôi có thể quay lại vào
 ## 28.4
-That doesn't happen often|Chuyện đó không hay xảy ra
-taking off my gloves|tháo găng tay
-never seemed to work for me|dường như không hiệu quả với mình
-tired of being on my own|chán việc chỉ có một mình
-or repair their old one|hoặc sửa chiếc cũ
+That's why at first I was thinking about|Vì thế lúc đầu mình đã nghĩ đến việc
+had lunch there an hour ago|ăn trưa ở đó cách đây một tiếng
+had taken it off and put it in|đã tháo nó ra và bỏ vào
+never seemed to work for me|dường như không bao giờ hiệu quả với tôi
+got tired of being on my own|chán cảnh một mình
 ## 28.5
-How about doing something|Hay là làm gì đó nhé?
-No way|Không đời nào!
-It will take ages to|Sẽ mất rất lâu để
-got no money left|hết sạch tiền
-not exciting at all|chẳng thú vị chút nào
+How about doing something this|Hay là làm gì đó ... này đi?
+haven't cleaned it yet|chưa làm sạch nó
+It will take ages to get a seat|Sẽ mất rất lâu mới có chỗ ngồi
+I've got no money left|mình hết sạch tiền rồi
+that's not exciting at all, is it|chẳng thú vị chút nào, phải không?
 ## 29.1
-is no easy task|không phải việc dễ
-I'd better take some medicine|mình nên uống thuốc
-was going to be on|đã dự định vào
-not watching another match|không xem thêm trận nào nữa
-paid just under|đã trả gần
+washing a car is no easy task|rửa xe không phải việc dễ
+But at least washing a car|Nhưng ít ra rửa xe
+I'd better take some medicine before|mình nên uống thuốc trước khi
+it was going to be on|lẽ ra nó sẽ diễn ra vào
+I paid just under|Mình đã trả gần
 ## 29.2
-tell you a bit about|kể cho các bạn một chút về
+going to tell you a bit about their|sẽ kể cho các bạn một chút về ... của họ
 any date that suits you|bất kỳ ngày nào phù hợp với bạn
-between eighteen and twenty|từ mười tám đến hai mươi
-as an assistant|làm trợ lý
-be good at sports|giỏi thể thao
+But to work there as an assistant|Nhưng để làm trợ lý ở đó
+don't need to be good at sports|không cần giỏi thể thao
+you'll get some homework and during|bạn sẽ có bài tập về nhà và trong
 ## 29.3
-helps you improve your|giúp bạn cải thiện
-used to listen to|đã từng nghe
-got tired of it|đã chán nó
-It's funny you should say that|Buồn cười là bạn lại nói vậy
-get started|bắt đầu
+the one we used to listen to on|chương trình chúng mình từng nghe trên
+I got tired of it|Mình chán nó rồi
+It's funny you should say that|Lạ là bạn lại nói vậy
+spend a lot of time on it|dành nhiều thời gian cho nó
+three quarters of an hour|bốn mươi lăm phút
 ## 29.4
-so lucky we got|quá may mắn vì đã mua được
-in becoming a football player|trở thành cầu thủ bóng đá
-almost had an accident|suýt gặp tai nạn
-trying to help us|cố giúp bố mẹ
+It could be worse|Còn có thể tệ hơn
+was interested in becoming|muốn trở thành
+almost had an accident back there|suýt gây tai nạn ở đằng kia
+in the afternoons but I'm really worried|vào buổi chiều nhưng mẹ thực sự lo lắng
 you are done with it now|giờ bạn đã làm xong rồi
 ## 29.5
-had trouble typing on|gặp khó khăn khi gõ trên
-thinking about signing you up|nghĩ đến việc đăng ký cho bạn
-she arranged for us to|chị ấy đã sắp xếp để chúng mình
-to wear around my neck|để đeo quanh cổ
-try it on my middle finger|thử nó vào ngón giữa
+I had trouble typing on|mình gặp khó khăn khi gõ trên
+What did your Dad get you|Bố bạn mua gì cho bạn?
+thinking about signing you up for|định đăng ký cho bạn học
+but she arranged for us to see|nhưng chị ấy đã sắp xếp cho chúng mình xem
+should try it on my middle finger|nên đeo thử nó vào ngón giữa
 ## 30.1
-the following day|ngày hôm sau
-Loads of things|Rất nhiều thứ
-buy her a book on|mua cho chị ấy một quyển sách về
-is still in the car|vẫn ở trong xe
-Let's look it up|Hãy tra thử xem
+is thinking of surprising him with|định làm anh ấy bất ngờ với
+we'd better think of|chúng ta nên nghĩ ra
+I'm not that good at|mình không giỏi ... đến thế
+so I had them on|nên mình đã đi chúng
+Let's look it up|Mình tra thử đi
 ## 30.2
-We missed you today|Hôm nay chúng tôi đã nhớ bạn
-give a short talk|nói một bài ngắn
-in front of everyone|trước mọi người
-no more than|không quá
-go over our ideas|xem lại các ý tưởng
+We missed you today at the office|Hôm nay ở văn phòng vắng bạn
+give a short talk based on our notes|nói ngắn dựa trên ghi chú của chúng ta
+That will give all of us some|Như vậy tất cả chúng ta sẽ có một ít
+let her know about this|báo cho cô ấy biết việc này
+to go over our ideas|để xem lại các ý tưởng của chúng ta
 ## 30.3
-such a pity|thật tiếc
-stuck on the train|bị kẹt trên tàu
-just across the street|ngay bên kia đường
-find out more about|tìm hiểu thêm về
-get really crowded|trở nên rất đông
+It's such a pity you have to|Thật tiếc là bạn phải
+we'll be stuck on the train|chúng mình sẽ bị kẹt trên tàu
+have to find out more about|phải tìm hiểu thêm về
+don't forget to get one of those|không quên lấy một cuốn như vậy
+that can ruin a day in|có thể làm hỏng một ngày ở
 ## 30.4
-half as funny as him|vui tính bằng một nửa anh ấy
-did our best|đã cố gắng hết sức
-at the latest|muộn nhất
-in such a good neighbourhood|ở một khu phố tốt như vậy
-work long hours|làm việc nhiều giờ
+he isn't half as funny as him|anh ấy không hài hước bằng một nửa anh kia
+We need you to pay for your|Chúng tôi cần các bạn trả tiền
+at the latest|muộn nhất là
+in such a good neighbourhood|trong một khu tốt như vậy
+have a lot of experience working as|có nhiều kinh nghiệm làm nghề
 ## 30.5
-went for a walk by|đã đi dạo bên
-used to live|đã từng sống
-so we watched a play instead|nên thay vào đó chúng em xem kịch
-when we got there|khi chúng em đến đó
-among the trees|giữa những hàng cây
+went for a walk by|đi dạo bên
+used to live many years ago|từng sống cách đây nhiều năm
+so we watched a play instead|nên chúng em xem kịch thay vào đó
+but when we got there it was|nhưng khi chúng em đến thì nó
+And on the last day of your|Còn vào ngày cuối của
 ## 31.1
-let's hurry up|nhanh lên nào
-on that day|vào ngày đó
+Could you give me a lift to|Mẹ chở con đến ... được không?
+but I have a guitar lesson on|nhưng mình có buổi học ghi-ta vào
 had to study all afternoon|phải học cả buổi chiều
-going to pick you up|sẽ đón bạn
-like to have something light|muốn ăn món gì nhẹ
+Isn't your dad going to pick you up|Bố bạn không đón bạn à?
+to have something light|ăn món gì đó nhẹ
 ## 31.2
-instead of the usual|thay vì ... như thường lệ
-have to pay the full price|phải trả đủ giá
-at the end of her lesson|vào cuối giờ học của cô ấy
-by quarter past eight|trước tám giờ mười lăm
-take longer to get there|mất nhiều thời gian hơn để đến đó
+instead of the usual|thay vì mức bình thường là
+will have to pay the full price|sẽ phải trả nguyên giá
+so you can't give him the money|nên các em không thể đưa tiền cho thầy
+at the end of her lesson|vào cuối giờ học của cô
+it would take longer to get there|sẽ mất nhiều thời gian hơn để đến đó
 ## 31.3
-you've just come back|bạn vừa mới về
+I hear you've just come back|Nghe nói bạn vừa mới về
 Is it far from here|Nó có xa đây không?
-half an hour by car|nửa tiếng đi ô tô
-It was fully booked|Nó đã kín phòng
-what was the weather like|thời tiết thế nào?
+just half an hour by car|chỉ nửa tiếng đi ô tô
+I was afraid it would rain a lot|Mình đã sợ trời sẽ mưa nhiều
+There's still a lot of time|Vẫn còn nhiều thời gian
 ## 31.4
-found out lots of|đã tìm hiểu được nhiều
-at first|lúc đầu
-take the books back|trả sách
-We're playing against|chúng ta sẽ đấu với
-go for a bike ride|đạp xe đi chơi
+found out lots of interesting|biết được nhiều (điều) thú vị
+at first but then it got a bit|lúc đầu nhưng rồi nó trở nên hơi
+I can't do that as I have to|Mẹ không làm được vì mẹ phải
+Shall we go for a bike ride|Mình đi đạp xe nhé?
+but it stopped after a few|nhưng nó đã tạnh sau vài
 ## 31.5
-different types of music|các thể loại nhạc khác nhau
-go on stage|lên sân khấu
-has broken his arm|đã bị gãy tay
-has to play the violin instead|phải chơi vĩ cầm thay thế
-get a ticket from|lấy vé từ
+we're including different types of|chúng em có nhiều thể loại
+doesn't want to go on stage|không muốn lên sân khấu
+has broken his arm so he's|bị gãy tay nên bạn ấy
+she has to play the violin instead|bạn ấy phải chơi vĩ cầm thay vào đó
+where can I get a ticket from|cô có thể mua vé ở đâu?
 ## 32.1
-as usual|như thường lệ
-it finished after midnight|nó kết thúc sau nửa đêm
-It was too scary|Nó đáng sợ quá
-pick you up from home|đón bạn ở nhà
-for a change|để đổi mới
+Can't you get the school bus, as usual|Con không đi xe buýt trường như mọi khi được à?
+but it finished after midnight|nhưng nó kết thúc sau nửa đêm
+It was too scary, but it had some|Nó đáng sợ quá, nhưng nó có vài
+come and pick you up from home|đến đón bạn ở nhà
+I'll get that one for a change|Mình sẽ mua cái đó để đổi kiểu
 ## 32.2
 get there in about half an hour|đến đó trong khoảng nửa tiếng
-to choose from|để lựa chọn
-while after lunch|còn sau bữa trưa
-fill in a form|điền vào mẫu đơn
+several activities to choose from|nhiều hoạt động để lựa chọn
+while after lunch those who are|còn sau bữa trưa những ai
+have to fill in a form where|phải điền vào mẫu đơn mà trong đó
 as we did last year|như chúng ta đã làm năm ngoái
 ## 32.3
-decided to learn how to cook|quyết định học nấu ăn
-a great opportunity|một cơ hội tuyệt vời
-from morning to evening|từ sáng đến tối
+as I don't want to be a chef|vì mình không muốn làm đầu bếp
+it was a great opportunity|đó là một cơ hội tuyệt vời
+it took me only three hours to|mình chỉ mất ba tiếng để
 When I got back in the evening|Khi mình về nhà vào buổi tối
-by myself|một mình
+have an interesting cookbook with a lot|có một cuốn sách nấu ăn thú vị với nhiều
 ## 32.4
-live on stage|trực tiếp trên sân khấu
-as a tour guide|làm hướng dẫn viên du lịch
+seeing a band live on stage|xem ban nhạc diễn trực tiếp trên sân khấu
+but he was born in|nhưng thầy sinh ra ở
 it will take too long|nó sẽ mất quá nhiều thời gian
-get away from the city|rời khỏi thành phố
-get ready for the play|chuẩn bị cho vở kịch
+I can't wait to get away from|Mình nóng lòng muốn rời khỏi
+but I actually enjoyed seeing our|nhưng thật ra mình thích xem ... của chúng ta
 ## 32.5
 do some research on|tìm hiểu về
-I've got to write a few pages|con phải viết vài trang
-he has to study spiders|bạn ấy phải nghiên cứu về nhện
-has already finished|đã hoàn thành rồi
-how they make honey|cách chúng làm ra mật
+I've got to write a few pages for|con phải viết vài trang cho
+What are your classmates doing|Các bạn cùng lớp con đang làm gì?
+when he was in|khi ông ấy ở
+has already finished his project on|đã làm xong dự án về
 ## 33.1
-putting my jacket on|mặc áo khoác vào
-the same as you|giống như bạn
+while I was putting my jacket on|trong lúc mình đang mặc áo khoác
+I've already had salad for lunch|Trưa nay mình đã ăn rau trộn rồi
 Has it stopped raining yet|Trời đã tạnh mưa chưa?
-lend you my umbrella|cho bạn mượn ô của mình
-running around for an hour|chạy quanh cả tiếng đồng hồ
+I left it at home because it wasn't|mình để nó ở nhà vì trời không
+running around for an hour|chạy vòng quanh suốt một tiếng
 ## 33.2
-at the meeting point|ở điểm tập trung
-a pair of shorts|một chiếc quần đùi
+must be at the meeting point at|phải có mặt ở điểm hẹn lúc
+to wear is a pair of|mặc là một chiếc
 will take place on|sẽ diễn ra vào
-come second and third|về nhì và về ba
-add you to the list|thêm bạn vào danh sách
+get a T-shirt as a souvenir|nhận áo thun làm quà lưu niệm
+and I will add you to the list|và tôi sẽ thêm em vào danh sách
 ## 33.3
 haven't seen you for a long time|lâu rồi không gặp bạn
-a different part of the town|một khu khác của thị trấn
-such a bad thing|chuyện quá tệ
-looking like other people|trông giống người khác
-I don't mind wearing|Mình không ngại mặc
+to a different part of the town|đến một khu khác của thị trấn
+not such a bad thing|không phải chuyện tệ đến thế
+have to think about what I have to|phải nghĩ xem mình phải
+I don't mind wearing a uniform|Mình không ngại mặc đồng phục
 ## 33.4
-going to record it|sẽ ghi lại nó
-more than anything|hơn hết
-on the way there|trên đường đến đó
-That's why we went to another|Đó là lý do chúng mình đến ... khác
-about the same age as us|gần bằng tuổi chúng mình
+so I'll see it another time|nên mình sẽ xem nó lúc khác
+had a lot of fun with the other|đã rất vui với các ... khác
+That's why we went to another|Đó là lý do nhà mình đi đến một ... khác
+about the same age as us|khoảng cùng tuổi với chúng mình
+couldn't believe it when you told me|không thể tin nổi khi bạn nói với mình
 ## 33.5
-Not really|Không hẳn
-brought a lot of things to eat|đã mang nhiều đồ ăn
-had no time to cook|không có thời gian nấu
-put potatoes in them|cho khoai tây vào
+brought a lot of things to eat|mang nhiều đồ ăn
+because she had no time to cook|vì bạn ấy không có thời gian nấu
+you didn't get a birthday cake|bạn không có bánh sinh nhật à
+put potatoes in them|bỏ khoai tây vào chúng
 I couldn't believe it|Mình không thể tin nổi
 ## 34.1
-at twenty past six|lúc sáu giờ hai mươi
-already tried those on|đã thử đôi đó rồi
-What does your uncle look like|Chú của bạn trông thế nào?
-went on Thursday instead|đi vào thứ Năm thay vào đó
-I can imagine|Mình có thể tưởng tượng được
+meet at the bus station at|gặp nhau ở bến xe buýt lúc
+I've already tried those on|Tôi đã thử đôi đó rồi
+What does your uncle look like|Chú bạn trông như thế nào?
+But wasn't his birthday on|Nhưng chẳng phải sinh nhật anh ấy vào ... sao?
+flying over it were amazing|bay qua nó thật tuyệt vời
 ## 34.2
-that the school is offering|mà trường đang tổ chức
-last until|kéo dài đến
-such as the drums|như là trống
-all for beginners|tất cả dành cho người mới bắt đầu
-at once|cùng một lúc
+that the school is offering this|mà trường tổ chức vào ... này
+several musical instruments such as|nhiều nhạc cụ như
+As the courses are all for beginners|Vì tất cả khóa học đều cho người mới bắt đầu
+borrow an instrument from|mượn một nhạc cụ của
+the whole course at once|cả khóa học một lần
 ## 34.3
-agree with you|đồng ý với bạn
-what I liked best was|điều mình thích nhất là
-At least we've learnt|Ít nhất chúng ta đã học được
-I'm not into|Mình không thích
-Let's go see something funny|Hãy đi xem gì đó vui
+what I liked best was|cái mình thích nhất là
+A film about the life of|Một bộ phim về cuộc đời của
+At least we've learnt something|Ít ra chúng mình đã học được điều gì đó
+it will help us with|nó sẽ giúp chúng mình trong
+I'm not into historical films|mình không thích phim lịch sử
 ## 34.4
-have some fish instead|thay vào đó ăn cá
-walked past it|đi ngang qua nó
+I always have a burger after that|sau đó mình luôn ăn một cái bánh kẹp
+they're not as good as|chúng không ngon bằng
+when I walked past it last month|khi mình đi ngang qua nó tháng trước
 didn't let me play|không cho mình chơi
-right now|ngay bây giờ
-a few problems|một vài vấn đề
+but it had a few problems|nhưng nó có vài vấn đề
 ## 34.5
-guess what|đoán xem
-took the plane|đi máy bay
-as usual|như thường lệ
-planning to go to|định đi đến
-spent a few weeks in|ở vài tuần tại
+but he took the plane|nhưng bạn ấy đi máy bay
+Seeing my classmates again after|Gặp lại các bạn cùng lớp sau
+are planning to go to|đang dự định đi
+visited a lot of Irish towns|đã thăm nhiều thị trấn ở Ireland
+just spent a few weeks in|chỉ ở vài tuần tại
 ## 35.1
-What do you want to have|Bạn muốn ăn gì
+What do you want to have for|Bạn muốn ăn gì cho
 You might fall off|Bạn có thể bị ngã đấy
-at the moment|lúc này
-She's got to go to|Bạn ấy phải đi đến
-they were in the way|chúng vướng chỗ
+are very popular at the moment|hiện đang rất được ưa chuộng
+Has she had an accident|Bạn ấy bị tai nạn à?
+but they were in the way|nhưng chúng làm vướng chỗ
 ## 35.2
-take pictures about nature|chụp ảnh về thiên nhiên
-want to take part in|muốn tham gia
-only one will be chosen|chỉ một tấm sẽ được chọn
-get a backpack|nhận một chiếc ba lô
-if you have any questions|nếu các bạn có câu hỏi nào
+going to tell you about this year's|sẽ kể cho các em về ... năm nay
+animals or plants and send it to|động vật hoặc cây cối và gửi nó đến
+who want to take part in|những ai muốn tham gia
+but only one will be chosen|nhưng chỉ một (ảnh) sẽ được chọn
+to answer all of them|trả lời tất cả chúng
 ## 35.3
-are over|đã kết thúc
-finally booked flights to|cuối cùng đặt vé bay đến
+but we finally booked flights to|nhưng cuối cùng nhà mình đặt vé máy bay đi
 How long did you stay there|Bạn ở đó bao lâu?
 At times it was a bit scary|Đôi lúc nó hơi đáng sợ
-a lot of other wild animals|nhiều loài thú hoang khác
+and a lot of other wild animals|và nhiều loài thú hoang khác
+but it wasn't a dangerous one|nhưng nó không phải con nguy hiểm
 ## 35.4
-pick me up from|đón mình từ
-until he fell over|cho đến khi cậu ấy ngã
+told her to pick me up from|bảo mẹ đón mình ở
+until he fell over and then he|cho đến khi anh ấy ngã và rồi anh ấy
 took me ages to read|mình đọc mất rất lâu
-to be honest|nói thật thì
-give it back to you|trả nó lại cho bạn
+to be honest|thành thật mà nói
+had to give it back to you today|hôm nay phải trả nó lại cho bạn
 ## 35.5
-got really angry|đã rất tức giận
-start chatting|bắt đầu nói chuyện
-not very keen on|không thích lắm
-hopeless at English|rất kém tiếng Anh
-He's really into Science|Bạn ấy rất mê Khoa học
+not very keen on|không thích lắm môn
+Italian and she loves it|tiếng Ý và bạn ấy rất thích nó
+obviously good at languages|rõ ràng giỏi ngoại ngữ
+who is hopeless at English|bạn ấy rất kém tiếng Anh
+Your Maths teacher will be pleased about that|Giáo viên Toán của con sẽ vui về điều đó
 ## 36.1
-staying next to a lake|đang ở cạnh một cái hồ
-on my way back from|trên đường về từ
-won't be back from|sẽ chưa về từ
-relaxing in the sun|thư giãn dưới nắng
+return a couple of books|trả vài cuốn sách
+I'll get it on my way back from|con sẽ mua nó trên đường về từ
+won't be back from the school trip|sẽ chưa về từ chuyến đi của trường
+prefers relaxing in the sun|thích thư giãn dưới nắng hơn
 gave me a lift|cho con đi nhờ xe
 ## 36.2
 just write your name on|chỉ cần viết tên vào
-both indoor and outdoor|cả trong nhà lẫn ngoài trời
-is served at|được phục vụ ở
-Don't eat too much or|Đừng ăn quá nhiều, nếu không
-goes into your final score|được tính vào điểm cuối cùng
+As we do both indoor and outdoor|Vì chúng ta chơi cả trong nhà lẫn ngoài trời
+Lunch is served at|Bữa trưa được phục vụ ở
+Don't eat too much or you won't be|Đừng ăn quá nhiều nếu không các em sẽ không
+get a mark and each mark goes into|được một điểm và mỗi điểm sẽ tính vào
 ## 36.3
-met on holiday|đã gặp trong kỳ nghỉ
-They've never been here|Họ chưa từng đến đây
-start the day by going on|bắt đầu ngày mới bằng việc đi
-found it a bit boring|thấy nó hơi chán
-email it to them|gửi email nó cho họ
+They've never been here so I|Họ chưa từng đến đây nên mẹ
+start the day by going on|bắt đầu ngày bằng việc đi
+I found it a bit boring|con thấy nó hơi chán
+I could drive them all to|mẹ có thể lái xe đưa tất cả họ đến
+and then email it to them|rồi gửi email cho họ
 ## 36.4
-should have invited more|nên mời thêm nhiều
-live closer to|sống gần ... hơn
-took me ages to finish it|mình mất rất lâu mới làm xong
+she should have invited more people|đáng lẽ bạn ấy nên mời thêm người
+bored of teaching and had changed her|chán dạy học và đã đổi
+It took me ages to finish it|Mình mất rất lâu mới làm xong
 in the middle of a field|ở giữa cánh đồng
-like to be an actor one day|muốn trở thành diễn viên một ngày nào đó
+I'd really like to be an actor|mình rất muốn trở thành diễn viên
 ## 36.5
-went really well|diễn ra rất tốt
-making their own clothes|tự làm quần áo
-crazy about shoes|mê giày
+Oh, it went really well|Ồ, nó diễn ra rất tốt đẹp
+used her father's old coat to make|dùng áo khoác cũ của bố để làm
+she is crazy about shoes|bạn ấy mê giày
 out of an old dress|từ một chiếc váy cũ
-be famous one day|nổi tiếng một ngày nào đó
+And did anyone like your|Và có ai thích ... của bạn không?
 ## 37.1
 Did everyone in the class go|Cả lớp có đi không?
-What's that under your book|Cái gì dưới quyển sách của bạn kia?
-there's a special offer|có khuyến mãi đặc biệt
-do something sweet|làm món gì ngọt
-Let's go out to the shops|Hãy ra ngoài đi mua sắm
+It was just here a minute ago|Nó vừa ở đây một phút trước
+What's that under your book|Cái gì ở dưới quyển sách của bạn kia?
+but there's a special offer|nhưng đang có giảm giá đặc biệt
+Let's go out to the shops|Mình đi ra cửa hàng đi
 ## 37.2
-starting from next week|bắt đầu từ tuần sau
-have a piano at home|có đàn piano ở nhà
-The best time to call him|Thời điểm tốt nhất để gọi thầy ấy
+starting from next week|bắt đầu từ tuần tới
+if you have a piano at home|nếu ở nhà các em có đàn dương cầm
 once you know the basics|khi các em đã biết những điều cơ bản
 Did you get it right|Các em đã ghi đúng chưa?
+The best time to call him is|Thời gian tốt nhất để gọi thầy là
 ## 37.3
-What shall we see|Chúng ta sẽ xem gì?
-shut at the moment|hiện đang đóng cửa
-get the bus with you|bắt xe buýt cùng bạn
-Let me think|Để mình nghĩ xem
-at twenty to six|lúc sáu giờ kém hai mươi
+is shut at the moment|lúc này đang đóng cửa
+but there are lots of buses|nhưng có nhiều xe buýt
+get the bus with you|đi xe buýt cùng bạn
+What time shall I meet you|Mấy giờ mình gặp bạn?
+get a drink and a snack|mua nước uống và đồ ăn vặt
 ## 37.4
-having lunch with us at home|ăn trưa ở nhà với chúng ta
-Hurry up|Nhanh lên!
-work as a dog-sitter|làm người trông chó
-might be too big for|có thể quá to so với
-that goes with them|hợp với chúng
+having lunch with us at home|ăn trưa với nhà mình ở nhà
+I asked him if he can drive us|Mình đã hỏi bạn ấy có thể chở chúng mình
+work as a dog|làm việc (trông) chó
+it might be too big for|nó có thể quá to so với
+that goes with them, too|cũng hợp với chúng
 ## 37.5
-gave me for Christmas|tặng mình dịp Giáng sinh
-asked for one|đã xin một cái
-What did your sister get you|Chị bạn tặng bạn gì?
-quite a surprise|khá là bất ngờ
-I bet your brother got you|Mình cá là anh bạn đã tặng bạn
+What did you get from your|Bạn được ... tặng gì?
+did your sister get you this year|năm nay chị bạn tặng gì cho bạn
+It was quite a surprise|Thật là khá bất ngờ
+I haven't read it yet|Mình chưa đọc nó
+I bet your brother got you|Mình cá là anh bạn tặng bạn
 ## 38.1
-meet in front of|gặp nhau trước
-at twenty to ten|lúc mười giờ kém hai mươi
-at the doctor's|ở phòng khám bác sĩ
-that's a shame|tiếc quá
+meet in front of the library|gặp nhau trước thư viện
+when I was at the doctor's|khi mình ở phòng khám bác sĩ
+but before that he taught English|nhưng trước đó ông ấy dạy tiếng Anh
+now I can't find it|giờ tôi không tìm thấy nó
 which has got both on it|có cả hai thứ trên đó
 ## 38.2
-have a look at|xem qua
-straight to|thẳng đến
-on the same floor|trên cùng một tầng
-a lot of facilities|nhiều tiện nghi
-a very busy schedule|lịch trình rất bận
+Let's have a look at|Chúng ta cùng xem
+we'll go straight to|chúng ta sẽ đi thẳng đến
+with a lot of facilities|với nhiều tiện nghi
+have time for any of those|có thời gian cho bất kỳ thứ nào trong đó
+did you get the address right|các em đã ghi đúng địa chỉ chưa?
 ## 38.3
-looking for a present for|tìm một món quà cho
-What else have you got|Bạn còn gì khác không?
-you can't play it anymore|bạn không thể chơi nó nữa
+looking for a present for my|tìm một món quà cho ... tôi
+What else have you got|Anh còn món gì khác không?
+you can't play it anymore|bạn không chơi nó được nữa
 stuff from the past|đồ từ ngày xưa
-It still works too|Nó vẫn còn dùng được
+and get it next Tuesday after|và lấy nó thứ Ba tới sau
 ## 38.4
-trying on a pair of|đang thử một chiếc
-This machine isn't working|Cái máy này bị hỏng
+trying on a pair of|đang thử một chiếc (quần)
+This machine isn't working and|Máy này bị hỏng và
 get off at the next stop|xuống ở trạm kế tiếp
-left it at home|để quên nó ở nhà
-I'm afraid not|Tôi e là không
+you had left it at home|bạn đã để quên nó ở nhà
+I'm afraid not. The one that|Tôi e là không. Chuyến mà
 ## 38.5
-she's joined a gym|chị ấy đã đăng ký phòng tập
-be free then|rảnh lúc đó
-we're all going out to|cả nhà mình sẽ ra ngoài đến
-She can't even play|Chị ấy thậm chí không biết chơi
-see her next week instead|gặp chị ấy tuần sau thay vào đó
+suppose I'll have to see her|chắc mình phải gặp chị ấy
+she's joined a gym and she|chị ấy đã đăng ký tập gym và chị ấy
+Do you think she'll be free then|Bạn có nghĩ lúc đó chị ấy rảnh không?
+because we're all going out to|vì cả nhà mình sẽ đi
+try and see her next week instead|thử gặp chị ấy vào tuần sau vậy
 ## 39.1
-one of each|mỗi loại một cốc
-on my mobile|trong điện thoại của mình
-by mistake|do nhầm lẫn
-Good for her|Giỏi quá!
-look after my younger brother|trông em trai mình
+I'll take one of each, please|Cho tôi mỗi loại một cái
+Someone took it by mistake|Ai đó đã lấy nhầm nó
+I'll need to fill in a form|Tôi sẽ cần điền vào mẫu đơn
+Good for her! What's she doing now|Hay quá! Giờ bạn ấy đang làm gì?
+stay at home next Saturday and look after|ở nhà thứ Bảy tới và trông
 ## 39.2
-open its door next month|mở cửa vào tháng sau
-at the end of King Street|ở cuối phố King
-one floor up from|cao hơn một tầng so với
-half past ten at night|mười giờ rưỡi đêm
+find us at the end of|tìm thấy chúng tôi ở cuối
+one floor up from our very|trên một tầng so với ... rất ... của chúng tôi
+past ten at night|(giờ) hơn mười giờ đêm
+so why not join now|vậy sao không tham gia ngay?
 It will only cost you|Bạn chỉ mất
 ## 39.3
-one more player|thêm một cầu thủ
-a lot of the others|nhiều người khác
-down by the river|ở phía bờ sông
-aren't enough of us for|chúng ta không đủ người cho
+because a lot of the others are busy|vì nhiều bạn khác bận
+it's the one down by the river|đó là (trường) ở dưới gần bờ sông
+There aren't enough of us for|Chúng ta không đủ người để đi
 most of them come from|hầu hết họ đến từ
+but not as good as|nhưng không giỏi bằng
 ## 39.4
-have time|có thời gian
-find out how they end|biết chúng kết thúc thế nào
-made her feel ill|làm con bé thấy khó chịu
-take turns to|lần lượt
-laughed a lot during the show|đã cười nhiều trong lúc xem
+can't wait to find out how they end|nóng lòng muốn biết chúng kết thúc thế nào
+about anything that isn't clear|về bất cứ điều gì chưa rõ
+made her feel ill the last time she|làm bạn ấy bị khó chịu lần trước khi bạn ấy
+take turns to wash|thay phiên nhau rửa
+laughed a lot during the show|cười rất nhiều trong suốt chương trình
 ## 39.5
 start thinking about that|bắt đầu nghĩ về điều đó
-does really well at school|học rất giỏi ở trường
-gave him the idea|đã gợi ý cho cậu ấy
-write for a newspaper|viết cho một tờ báo
-I suppose so|Con nghĩ vậy
+Our teacher gave him the idea|Cô giáo đã gợi ý cho bạn ấy
+wants to write for|muốn viết cho
+I suppose so. And Helen's|Chắc vậy. Còn Helen thì
+most important job of all|công việc quan trọng nhất trong tất cả
 ## 40.1
 with the trousers and sweater on|mặc quần dài và áo len
-not feeling very well|không được khỏe
-at a quarter past eight|lúc tám giờ mười lăm
+earlier, but he isn't there now|lúc nãy, nhưng giờ em ấy không ở đó
 There isn't even any wind|Thậm chí không có chút gió nào
-want to give him his present on|muốn tặng quà cho bố vào
+have a party for him on|tổ chức tiệc cho bố vào
+want to give him his present on his|muốn tặng quà cho bố vào ... của bố
 ## 40.2
-those of you who don't|những ai trong các bạn không biết
-it's behind the town hall|nó ở phía sau tòa thị chính
-At the start of the show|Lúc bắt đầu buổi diễn
-instead of the normal price|thay vì giá thông thường
-won't be on sale|sẽ không được bán
+And now for some information about|Và bây giờ là một số thông tin về
+for those of you who don't|với những bạn nào không (biết)
+At the start of the show|Vào đầu buổi diễn
+instead of the normal price of|thay vì giá bình thường là
+won't be on sale that day|sẽ không được bán vào hôm đó
 ## 40.3
-Have you started the project|Bạn đã bắt đầu làm dự án chưa?
-anything about that|gì về điều đó
-made some notes|đã ghi chú lại
+don't know anything about that|không biết gì về cái đó
+Have you got a book about it then|Vậy bạn có cuốn sách nào về nó không?
+heard something on the radio and made|nghe được vài thứ trên đài và đã ghi
 On the last day of the month|Vào ngày cuối tháng
-only got seven days|chỉ còn bảy ngày
+work on the project together after lessons|cùng làm dự án sau giờ học
 ## 40.4
-all of the songs on it|tất cả bài hát trong đó
-about to land at|sắp hạ cánh ở
-fell over a lot|ngã rất nhiều
-small sea creatures|sinh vật biển nhỏ
+listened to all of the songs on it|nghe tất cả bài hát trong đó
+We're about to land at|Chúng ta sắp hạ cánh xuống
+I fell over a lot|mình bị ngã nhiều
 she lost hers on the bus|mẹ làm mất cái của mẹ trên xe buýt
+And I can get her a new|Và bố có thể mua cho mẹ một ... mới
 ## 40.5
-That was kind of him|Cậu ấy thật tốt bụng
-box of oranges|hộp cam
-asked me what I wanted|đã hỏi con muốn gì
-the book I needed for|quyển sách con cần cho
-don't ever wear a watch|không bao giờ đeo đồng hồ
+That was kind of him|Bạn ấy thật tốt bụng
+beautiful box of oranges|hộp cam đẹp
+told him I'd like a new|nói với bạn ấy con muốn một ... mới
+look what Anna got me|xem Anna tặng con cái gì này
+but I don't ever wear a watch|nhưng con không bao giờ đeo đồng hồ
 ## 41.1
-doesn't interest me|không làm mình hứng thú
-this other one in your size|cái khác này đúng cỡ của bạn
-come round in about an hour|ghé qua trong khoảng một tiếng nữa
-one of those litre bottles|một trong những chai một lít kia
-go and get it|đi lấy nó
+doesn't interest me really|thật ra mình không hứng thú
+got that sweater in|có cái áo len đó cỡ
+I'll come round in about an hour|Khoảng một tiếng nữa mình sẽ ghé qua
+one of those litre bottles of|một chai một lít như thế
+I'll go and get it|Con sẽ đi lấy nó
 ## 41.2
-As well as our usual|Bên cạnh ... như thường lệ của chúng tôi
-which is all about weather|nói hoàn toàn về thời tiết
-an excellent variety of|đa dạng các loại
-we are pleased to say|chúng tôi vui mừng thông báo
-between the ages of|trong độ tuổi từ
+As well as our usual|Ngoài ... thường lệ của chúng tôi
+which is all about weather|nói toàn về thời tiết
+and an excellent variety of|và rất nhiều loại ... ngon
+are good at science and between|giỏi khoa học và trong khoảng
+in the afternoon of|vào buổi chiều ngày
 ## 41.3
-I've been ill|Mình bị ốm
+we don't have to be there until|chúng mình không cần có mặt ở đó cho đến
 the ones that write|những người viết
-look at all the shops|ngắm tất cả cửa hàng
-at the school gates|ở cổng trường
-one pound extra|thêm một bảng
+look at all the shops on the way|ngắm các cửa hàng trên đường đi
+I'll be at the school gates at about|Mình sẽ ở cổng trường vào khoảng
+don't mind waiting outside for|không ngại đợi bên ngoài
 ## 41.4
 ask for an appointment|xin lịch hẹn
 Let me have a look|Để bố xem nào
-will be delayed because|sẽ bị hoãn vì
-Let's switch it on|Hãy bật nó lên
-went the wrong way down|đi ngược chiều
+if I don't take it to school|nếu con không mang nó đến trường
+Let's switch it on|Bật nó lên đi
+went the wrong way down|đi ngược chiều trên
 ## 41.5
-a lot to do|nhiều việc phải làm
-get a table for you to study on|mua một cái bàn để con học
-Can I come with you|Con đi cùng được không?
-some fruit and snacks|một ít trái cây và đồ ăn vặt
+got a lot to do next week|có nhiều việc phải làm tuần sau
+get a table for you to study on|mua cái bàn cho con học
+What do you want to get|Con muốn mua gì?
+so I can use it at the weekend|để con dùng nó vào cuối tuần
 at the end of the month|vào cuối tháng
 ## 42.1
 There are always lots of people|Lúc nào cũng có nhiều người
-took it out of the car|lấy nó ra khỏi xe
-put them in the fridge|cho chúng vào tủ lạnh
-walk into town|đi bộ vào trung tâm
-spend all evening doing|dành cả buổi tối làm
+took it out of the car|mang nó ra khỏi xe
+put them in the fridge|bỏ chúng vào tủ lạnh
+so shall I meet you at|vậy mình gặp bạn ở ... nhé?
+Did you spend all evening doing|Bạn có dành cả buổi tối để làm ... không?
 ## 42.2
-on at the moment|hiện đang diễn ra
-interested in it|quan tâm đến nó
-fill in the travel form|điền đơn đi du lịch
-isn't big enough|không đủ lớn
-free to get into|vào cửa miễn phí
+There's an exhibition on at the moment|Hiện đang có một cuộc triển lãm
+would be very interested in it|sẽ rất thích nó
+to fill in the travel form and|điền vào mẫu đơn đi lại và
+so you just have to pay|nên các em chỉ phải trả
+for travel and a bit more for food|tiền đi lại và thêm một ít tiền ăn
 ## 42.3
-an old book of hers|một quyển sách cũ của bà ấy
-even better than|thậm chí còn hay hơn
-There's a special discount|Có giảm giá đặc biệt
-get off at the corner of|xuống ở góc phố
-write that down|ghi điều đó lại
+read an old book of hers|đọc một cuốn sách cũ của bà ấy
+I was reading about it in|Mình đã đọc về nó trên
+get off at the corner of|xuống ở góc (đường)
+It's down there on the right|Nó ở dưới đó, bên phải
+I'll write that down|Mình sẽ ghi lại
 ## 42.4
-had really bad toothache|bị đau răng rất nặng
-lose marks|bị mất điểm
-I've just got in|Mình vừa về đến nhà
+a test of your thoughts and ideas|bài kiểm tra suy nghĩ và ý tưởng
+I've just got in|Mình vừa mới về đến
 it could do with a wash|nó cần được rửa
-drop me at the train station|thả con ở ga tàu
+Is it on the way|Nó có tiện đường không?
+but you could drop me at|nhưng bố có thể thả con xuống ở
 ## 42.5
-Who are they from|Chúng là của ai gửi?
-went on a walking holiday|đi nghỉ kiểu đi bộ đường dài
-asked her for a postcard|xin bạn ấy một tấm bưu thiếp
-on the top of a hill|trên đỉnh đồi
-went flying in this|đã bay trên cái này
+went on a walking holiday|đi nghỉ và đi bộ đường dài
+asked her for a postcard of some|xin bạn ấy một tấm bưu thiếp có hình
+It's a pity that it's asleep|Tiếc là nó đang ngủ
+is on the top of a hill|nằm trên đỉnh đồi
+went flying in this, but it was|đã bay trên chiếc này, nhưng nó
 ## 43.1
-go somewhere on a day trip|đi đâu đó trong ngày
-not keen on the colour|không thích màu này
-after work|sau giờ làm
+go somewhere on a day trip|đi đâu đó chơi trong ngày
+not keen on the colour|không thích màu đó
 with a beard and fair hair|có râu và tóc vàng
-arrived at half past|đến lúc rưỡi
+but it didn't come|nhưng nó không đến
+and I arrived at half past|và mình đến lúc (chín) rưỡi
 ## 43.2
-tell you something about|kể cho các bạn đôi điều về
-next to the lake|cạnh cái hồ
-in the gift shop|ở cửa hàng quà lưu niệm
-come back again|quay trở lại
-a special offer in August|khuyến mãi đặc biệt vào tháng Tám
+tell you something about the tour|nói với các bạn đôi điều về chuyến tham quan
+and souvenirs in the gift shop|và đồ lưu niệm ở cửa hàng quà tặng
+all the sites with names and|tất cả các địa điểm có tên và
+There is a lot to see at|Có nhiều thứ để xem ở
+There is a special offer in August|Có ưu đãi đặc biệt vào tháng Tám
 ## 43.3
-have to be between|phải trong khoảng
-the closing date|hạn chót
-only got two days|chỉ còn hai ngày
-make it to the final|vào được vòng cuối
-turn left into|rẽ trái vào
+What do you have to do|Bạn phải làm gì?
+so you've only got two days|vậy bạn chỉ còn hai ngày
+or you can take it to their office|hoặc bạn có thể mang nó đến văn phòng họ
+I would make it to the final|mình sẽ vào được vòng cuối
+turn left into Jessie|rẽ trái vào (đường) Jessie
 ## 43.4
-dates back to|có từ
-what it was like in our town|thị trấn mình đã như thế nào
-It took me ages to do it|Em mất rất lâu mới làm xong
-put the tents up|dựng lều xong
-find out about my town|tìm hiểu về thị trấn của cháu
+This part dates back to|Phần này có từ
+what it was like in our town|thị trấn mình ngày xưa như thế nào
+It took me ages to do it|Em làm mất rất lâu
+put the tents up and made the beds|dựng lều và dọn giường xong
+there are also a lot of books on|cũng có nhiều sách về
 ## 43.5
-Have you joined any clubs yet|Bạn đã tham gia câu lạc bộ nào chưa?
-taught him how to do it|đã dạy cậu ấy cách làm
-a really good basketball player|một cầu thủ bóng rổ rất giỏi
-decided to join|quyết định tham gia
-knows a lot about films|biết nhiều về phim
+I'm in the rock climbing club|Mình ở trong câu lạc bộ leo núi
+taught him how to do it|dạy bạn ấy cách làm
+There are so many good things to do|Có rất nhiều thứ hay để làm
+but then she decided to join|nhưng rồi bạn ấy quyết định tham gia
+knows a lot about films and|biết nhiều về phim và
 ## 44.1
-for about half an hour|trong khoảng nửa tiếng
-work on our project|làm dự án của chúng ta
-she can take us|mẹ có thể chở chúng ta
-didn't have any|không có
-which one to get me|nên mua cho mình cái nào
+be there for about half an hour|ở đó khoảng nửa tiếng
+Shall we work on our project on|Chúng mình làm dự án vào ... nhé?
+that she can take us|rằng mẹ có thể chở chúng mình
+but they didn't have any|nhưng họ không còn
+didn't know which one to get me|không biết nên mua cái nào cho mình
 ## 44.2
-what's on in August|có sự kiện gì vào tháng Tám
+what's on in August|có sự kiện gì trong tháng Tám
 will not take place at|sẽ không diễn ra ở
-only a few tickets left|chỉ còn lại vài vé
-don't forget to bring|đừng quên mang theo
-have a great time|có khoảng thời gian tuyệt vời
+There are only a few tickets left|Chỉ còn lại vài vé
+but it's a great day out|nhưng đó là một ngày đi chơi tuyệt vời
+and of course a lot of|và tất nhiên là nhiều
 ## 44.3
 Do you fancy going on|Bạn có muốn đi ... không?
-one of our cousins|một người anh em họ của chúng mình
-got a lot of bread for|có nhiều bánh mì để
-There's no point|Không cần đâu / Chẳng ích gì
-meet you at the station|gặp bạn ở ga
+to meet one of our cousins|gặp một người anh họ của chúng mình
+got a lot of bread for|có nhiều bánh mì để làm
+for us with our student card|cho chúng mình khi có thẻ học sinh
+There's no point. I can meet you at|Không cần đâu. Mình có thể gặp bạn ở
 ## 44.4
-had to lend me some money|đã phải cho mình vay tiền
-come and get us|đến đón chúng con
-Can we go to the beach instead|Thay vào đó mình đi biển được không?
-locked in a case at night|được khóa trong tủ kính ban đêm
-it's just starting to rain|trời vừa bắt đầu mưa
+why did you get that one|sao bạn lại mua cái đó?
+had to lend me some money|phải cho mình mượn ít tiền
+be able to come and get us|có thể đến đón chúng con
+are locked in a case at night|được khóa trong tủ vào ban đêm
+because it's just starting to rain|vì trời vừa bắt đầu mưa
 ## 44.5
-spent five days at|đã ở năm ngày tại
-went out on his boat|đi chơi bằng thuyền của cậu ấy
-usually like swimming much|thường thích bơi lắm
+went out on his boat|đi chơi trên thuyền của bạn ấy
+Did you swim as well|Bạn có bơi nữa không?
+What else did you do|Bạn còn làm gì nữa?
 went off to the hills|đi lên vùng đồi
-I haven't got it yet|mình vẫn chưa nhận được nó
+I haven't got it yet|mình chưa nhận được nó

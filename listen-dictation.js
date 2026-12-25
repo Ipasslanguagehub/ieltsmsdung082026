@@ -41,6 +41,9 @@
 
   function draw(el, o){
     const {items, st} = o, N = items.length;
+    // the phrases of this part were changed since the student last typed here: start with empty gaps (the last score stays)
+    const sig = items.map(x => x.p).join('|');
+    if(st.p !== sig){ if(st.p || st.v){ delete st.v; delete st.done; delete st.key; delete st.seen; } st.p = sig; }
     st.v = st.v || items.map(() => '');
     const right = () => items.filter((x, i) => same(x.p, st.v[i])).length;
     el.innerHTML = `<section class="ldict" aria-label="Listening dictation">
@@ -53,7 +56,7 @@
     gaps(box, o.script, items);
     const hearBtn = (i, t) => `<button type="button" class="ldhear" data-ldhear="${i}" title="Listen to this part of the recording" aria-label="Listen to phrase ${i + 1}">🔊${t || ''}</button>`;
     box.querySelectorAll('.ldgap').forEach(g => { const i = +g.dataset.i, n = items[i].p.split(/\s+/).length;
-      g.innerHTML = `<b class="ldn">${i + 1}</b>${hearBtn(i)}<input type="text" class="ldin" data-i="${i}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:${Math.max(9, Math.min(26, items[i].p.length + 4))}ch" placeholder="${n} words" aria-label="Phrase ${i + 1}, ${n} words"><span class="ldfb" aria-live="polite"></span>`;
+      g.innerHTML = `<b class="ldn">${i + 1}</b>${hearBtn(i)}<input type="text" class="ldin" data-i="${i}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:${Math.max(9, Math.min(40, items[i].p.length + 4))}ch" placeholder="${n} words" aria-label="Phrase ${i + 1}, ${n} words"><span class="ldfb" aria-live="polite"></span>`;
       g.querySelector('input').value = st.v[i] || ''; });
     const input = i => box.querySelector(`.ldin[data-i="${i}"]`);
 
