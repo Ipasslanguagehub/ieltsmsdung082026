@@ -2005,18 +2005,18 @@ function renderFill(){
     box.querySelectorAll('.gap').forEach(g => { g.textContent = g.dataset.ans; g.classList.remove('empty','bad'); g.classList.add('ok'); g.removeAttribute('data-drop'); delete g.dataset.filled; });
     bank.innerHTML = ''; if(!f.checked){ f.checked = true; f.gapsTotal += f.gaps; }
     $('fMsg').innerHTML = 'Here is the full answer. <button class="btn ghost sm" type="button" id="fHear">🔊 Listen</button>';
-    $('fHear').onclick = () => hearFill(fill.items[fill.i].q, text);
+    $('fHear').onclick = () => hearFill(fill.items[fill.i], text);
   };
   $('fNext').onclick = () => { f.i = (f.i + 1) % f.items.length; renderFill(); };
 }
 // The full answer: its recording if there is one
-function hearFill(q, text){ const c = clipFor(q); if(c) playClip(c, $('fHear')); else speak(text, $('fHear')); }
+function hearFill(it, text){ const c = part===2 ? it.sm === sampleFor(current) && clipFor(current) : clipFor(it.q); if(c) playClip(c, $('fHear')); else speak(text, $('fHear')); }
 function fillAnswerDone(){
   const f = fill; f.done++;
   if(part===2) cardFilled(f.i, f.items.length); else hwActivityDone('fill', f.firstRight, f.gapsTotal);
   const text = f.items[f.i].sm.a;
   $('fMsg').innerHTML = `🎉 All correct! <button class="btn ghost sm" type="button" id="fHear">🔊 Listen</button>`;
-  $('fHear').onclick = () => hearFill(fill.items[fill.i].q, text);
+  $('fHear').onclick = () => hearFill(fill.items[fill.i], text);
   $('fBank').innerHTML = '<span class="note">' + (part===2 ? 'Great! Now use these words in your own answer: 3 Practise the test.' : 'Great – press “Next answer” for another one, or roll the dice and use these words yourself.') + '</span>';
 }
 
